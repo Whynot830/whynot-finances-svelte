@@ -17,6 +17,7 @@
   import * as InputGroup from '$lib/components/ui/input-group/index.js';
   import * as Combobox from '$lib/components/ui/combobox/index.js';
   import * as Command from '$lib/components/ui/command/index.js';
+  import { IconPicker, IconDisplay } from '$lib/components/ui/icon-picker/index.js';
   import ThemeSwitch from '$lib/components/theme/theme-switch.svelte';
   import ExampleChart from '$lib/components/example-chart.svelte';
   import {
@@ -47,7 +48,36 @@
   let comboboxOpen = $state(false);
   let selectedFruit = $state('');
 
+  // Icon picker state
+  let selectedIcon = $state<string | null>(null);
+
   const selectedFruitLabel = $derived(fruits.find((f) => f.value === selectedFruit)?.label);
+
+  // Database test state
+  let testing = $state(false);
+  let result = $state<{
+    success: boolean;
+    message: string;
+    data?: { currentTime?: string; pgVersion?: string };
+    error?: string;
+  } | null>(null);
+
+  async function testDatabase() {
+    testing = true;
+    result = null;
+    try {
+      const response = await fetch('/api/db/test');
+      result = await response.json();
+    } catch (error) {
+      result = {
+        success: false,
+        message: 'Failed to connect to API',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      };
+    } finally {
+      testing = false;
+    }
+  }
 </script>
 
 <div class="container mx-auto space-y-12 p-8">
@@ -205,6 +235,34 @@
           </Select.Root>
         </div>
 
+        <!-- Icon Picker (default trigger) -->
+        <div class="grid w-full max-w-sm items-center gap-1.5">
+          <Label>Icon Picker (default)</Label>
+          <IconPicker
+            bind:value={selectedIcon}
+            placeholder="Select an icon"
+            searchPlaceholder="Search for an icon..."
+          />
+          {#if selectedIcon}
+            <p class="text-xs text-muted-foreground">Selected: {selectedIcon}</p>
+          {/if}
+        </div>
+
+        <!-- Icon Picker (custom trigger) -->
+        <div class="grid w-full max-w-sm items-center gap-1.5">
+          <Label>Icon Picker (custom trigger)</Label>
+          <IconPicker bind:value={selectedIcon}>
+            {#snippet trigger({ props })}
+              <Button {...props} variant="outline">
+                {#if selectedIcon}
+                  <IconDisplay name={selectedIcon} class="mr-2 size-4" />
+                {/if}
+                {selectedIcon ?? 'Select Icon'}
+              </Button>
+            {/snippet}
+          </IconPicker>
+        </div>
+
         <!-- Combobox -->
         <div class="grid w-full max-w-sm items-center gap-1.5">
           <Label>Combobox (Responsive)</Label>
@@ -214,7 +272,7 @@
                 <Button
                   {...props}
                   variant="outline"
-                  class="w-[200px] justify-between"
+                  class=" justify-between"
                   role="combobox"
                   aria-expanded={comboboxOpen}
                 >
