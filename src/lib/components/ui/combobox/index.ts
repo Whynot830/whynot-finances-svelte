@@ -1,13 +1,13 @@
-import Root from "./combobox.svelte";
-import Trigger from "./combobox-trigger.svelte";
-import Content from "./combobox-content.svelte";
+import Root from './combobox.svelte';
+import Trigger from './combobox-trigger.svelte';
+import Content from './combobox-content.svelte';
 
 export {
-	Root,
-	Trigger,
-	Content,
-	// Алиасы
-	Root as Combobox,
-	Trigger as ComboboxTrigger,
-	Content as ComboboxContent,
+  Root,
+  Trigger,
+  Content,
+  // Алиасы
+  Root as Combobox,
+  Trigger as ComboboxTrigger,
+  Content as ComboboxContent
 };
