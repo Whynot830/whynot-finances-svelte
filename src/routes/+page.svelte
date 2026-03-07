@@ -15,10 +15,22 @@
   import * as Sheet from '$lib/components/ui/sheet/index.js';
   import * as Select from '$lib/components/ui/select/index.js';
   import * as InputGroup from '$lib/components/ui/input-group/index.js';
+  import * as Combobox from '$lib/components/ui/combobox/index.js';
+  import * as Command from '$lib/components/ui/command/index.js';
   import ThemeSwitch from '$lib/components/theme/theme-switch.svelte';
   import ExampleChart from '$lib/components/example-chart.svelte';
-  import { Plus, Wallet, User, LogOut, Mail, UserPlus } from '@lucide/svelte';
+  import {
+    Plus,
+    Wallet,
+    User,
+    LogOut,
+    Mail,
+    UserPlus,
+    Check,
+    ChevronsUpDown
+  } from '@lucide/svelte';
   import Calendar from '$lib/components/ui/calendar/calendar.svelte';
+  import { cn } from '$lib/utils.js';
 
   let checked = $state(true);
   let switchChecked = $state(true);
@@ -30,6 +42,12 @@
     { value: 'grapes', label: 'Grapes' },
     { value: 'pineapple', label: 'Pineapple' }
   ];
+
+  // Combobox state
+  let comboboxOpen = $state(false);
+  let selectedFruit = $state('');
+
+  const selectedFruitLabel = $derived(fruits.find((f) => f.value === selectedFruit)?.label);
 </script>
 
 <div class="container mx-auto space-y-12 p-8">
@@ -185,6 +203,54 @@
               </Select.Group>
             </Select.Content>
           </Select.Root>
+        </div>
+
+        <!-- Combobox -->
+        <div class="grid w-full max-w-sm items-center gap-1.5">
+          <Label>Combobox (Responsive)</Label>
+          <Combobox.Root bind:open={comboboxOpen}>
+            <Combobox.Trigger>
+              {#snippet children({ props }: { props: any })}
+                <Button
+                  {...props}
+                  variant="outline"
+                  class="w-[200px] justify-between"
+                  role="combobox"
+                  aria-expanded={comboboxOpen}
+                >
+                  {selectedFruitLabel || 'Select a fruit...'}
+                  <ChevronsUpDown class="ml-2 size-4 shrink-0 opacity-50" />
+                </Button>
+              {/snippet}
+            </Combobox.Trigger>
+            <Combobox.Content class="">
+              <Command.Root>
+                <Command.Input placeholder="Search fruit..." />
+                <Command.List>
+                  <Command.Empty>No fruit found.</Command.Empty>
+                  <Command.Group>
+                    {#each fruits as fruit (fruit.value)}
+                      <Command.Item
+                        value={fruit.value}
+                        onSelect={() => {
+                          selectedFruit = fruit.value;
+                          comboboxOpen = false;
+                        }}
+                      >
+                        <Check
+                          class={cn(
+                            'mr-2 size-4',
+                            selectedFruit !== fruit.value && 'text-transparent'
+                          )}
+                        />
+                        {fruit.label}
+                      </Command.Item>
+                    {/each}
+                  </Command.Group>
+                </Command.List>
+              </Command.Root>
+            </Combobox.Content>
+          </Combobox.Root>
         </div>
 
         <!-- Textarea -->
