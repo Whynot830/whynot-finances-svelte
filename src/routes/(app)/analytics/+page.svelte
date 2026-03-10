@@ -316,7 +316,9 @@
         {#if loading}
           <Skeleton class="h-56 w-full" />
         {:else if areaChartData.length === 0}
-          <div class="flex h-full min-h-48 items-center justify-center text-muted-foreground">
+          <div
+            class="flex h-full min-h-48 items-center justify-center text-sm text-muted-foreground"
+          >
             No data
           </div>
         {:else}
@@ -390,7 +392,9 @@
         {#if loading}
           <Skeleton class="h-56 w-full" />
         {:else if pieDataFiltered.length === 0}
-          <div class="flex h-full min-h-48 items-center justify-center text-muted-foreground">
+          <div
+            class="flex h-full min-h-48 items-center justify-center text-sm text-muted-foreground"
+          >
             No data for this month
           </div>
         {:else}

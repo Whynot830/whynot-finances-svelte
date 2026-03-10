@@ -4,19 +4,13 @@ import { db } from '$lib/server/db';
 import { transactions, categories } from '$lib/server/db/schema';
 import { eq, and, gte, lte, sql } from 'drizzle-orm';
 
-// GET /api/analytics
-// Returns:
-//   - monthlyTotals: [{month, total}] for all months from startDate
-//   - categoryTotals: [{categoryId, name, icon, color, total}] for a given month
-//   - monthlyCategoryBreakdown: [{month, categoryId, name, color, total}] by month
-export const GET: RequestHandler = async ({ url }) => {
+export const GET: RequestHandler = async ({ url, locals }) => {
   try {
-    const userId = 'temp-user-id';
+    if (!locals.user) return error(401, { message: 'Unauthorized' });
+    const userId = locals.user.id;
 
-    // Optional month filter for pie chart (YYYY-MM)
-    const monthParam = url.searchParams.get('month'); // e.g. "2026-03"
+    const monthParam = url.searchParams.get('month');
 
-    // --- 1. Monthly totals (all months with transactions, from Jan 2020) ---
     const startDate = new Date(2020, 0, 1);
 
     const monthlyRows = await db
@@ -29,7 +23,6 @@ export const GET: RequestHandler = async ({ url }) => {
       .groupBy(sql`to_char(${transactions.createdAt}, 'YYYY-MM')`)
       .orderBy(sql`to_char(${transactions.createdAt}, 'YYYY-MM')`);
 
-    // --- 2. Category totals for selected month (pie chart) ---
     let categoryStart: Date;
     let categoryEnd: Date;
 
@@ -63,7 +56,6 @@ export const GET: RequestHandler = async ({ url }) => {
       .groupBy(categories.id, categories.name, categories.icon, categories.color)
       .orderBy(sql`sum(${transactions.amount}) desc`);
 
-    // --- 3. Monthly breakdown by category (stacked bar / multi-line) ---
     const breakdownRows = await db
       .select({
         month: sql<string>`to_char(${transactions.createdAt}, 'YYYY-MM')`,

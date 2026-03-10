@@ -5,11 +5,10 @@ import { categories } from '$lib/server/db/schema';
 import { eq, and } from 'drizzle-orm';
 
 // GET /api/categories - Get all categories for current user
-export const GET: RequestHandler = async () => {
+export const GET: RequestHandler = async ({ locals }) => {
   try {
-    // TODO: Get userId from Better Auth session
-    // For now, using a placeholder - will be replaced with actual auth
-    const userId = 'temp-user-id'; // locals.session?.user?.id;
+    if (!locals.user) return error(401, { message: 'Unauthorized' });
+    const userId = locals.user.id;
 
     const userCategories = await db
       .select()
@@ -28,15 +27,14 @@ export const GET: RequestHandler = async () => {
 };
 
 // POST /api/categories - Create a new category
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async ({ request, locals }) => {
   try {
-    // TODO: Get userId from Better Auth session
-    const userId = 'temp-user-id'; // locals.session?.user?.id;
+    if (!locals.user) return error(401, { message: 'Unauthorized' });
+    const userId = locals.user.id;
 
     const body = await request.json();
     const { name, icon, color } = body;
 
-    // Validation
     if (!name || typeof name !== 'string' || name.trim().length === 0) {
       return error(400, { message: 'Category name is required' });
     }
@@ -45,7 +43,6 @@ export const POST: RequestHandler = async ({ request }) => {
       return error(400, { message: 'Category color is required' });
     }
 
-    // Check name uniqueness
     const [existing] = await db
       .select({ id: categories.id })
       .from(categories)
@@ -56,7 +53,6 @@ export const POST: RequestHandler = async ({ request }) => {
       return error(409, { message: 'A category with this name already exists' });
     }
 
-    // Create category
     const [newCategory] = await db
       .insert(categories)
       .values({

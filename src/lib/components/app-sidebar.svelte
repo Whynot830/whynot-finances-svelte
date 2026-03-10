@@ -1,17 +1,12 @@
 <script lang="ts">
   import { page } from '$app/state';
-  import {
-    LayoutDashboard,
-    Tags,
-    BarChart3,
-    Receipt,
-    CircleDollarSign,
-    ChartColumn,
-    RussianRuble,
-    LayoutGrid
-  } from '@lucide/svelte';
+  import { enhance } from '$app/forms';
+  import { Tags, ChartColumn, RussianRuble, LayoutGrid, LogOut } from '@lucide/svelte';
   import * as Sidebar from '$lib/components/ui/sidebar';
+  import * as Tooltip from '$lib/components/ui/tooltip';
   import ThemeSwitch from '$lib/components/theme/theme-switch.svelte';
+  import { buttonVariants } from './ui/button';
+  import { cn } from '$lib/utils';
 
   const sidebar = Sidebar.useSidebar();
 
@@ -21,10 +16,12 @@
     { title: 'Categories', url: '/categories', icon: Tags },
     { title: 'Analytics', url: '/analytics', icon: ChartColumn }
   ];
+
+  const user = $derived(page.data.user);
 </script>
 
 <Sidebar.Root>
-  <Sidebar.Header class="border-b px-4 py-3">
+  <Sidebar.Header class="border-b">
     <div class="flex items-center gap-2">
       <div
         class=" flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground"
@@ -70,10 +67,40 @@
     </Sidebar.Group>
   </Sidebar.Content>
 
-  <Sidebar.Footer class="border-t p-3">
-    <div class="flex items-center justify-between px-1">
+  <Sidebar.Footer class="gap-4 border-t px-3">
+    <div class="flex items-center justify-between">
       <span class="text-sm text-muted-foreground">Theme</span>
       <ThemeSwitch />
     </div>
+    {#if user}
+      <div class="flex items-center gap-2">
+        {#if user.image}
+          <img src={user.image} alt={user.name} class="size-7 rounded-full" />
+        {:else}
+          <div
+            class="flex size-7 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground"
+          >
+            {user.name?.charAt(0)?.toUpperCase() ?? '?'}
+          </div>
+        {/if}
+        <div class="min-w-0 flex-1">
+          <p class="truncate text-sm font-medium">{user.name}</p>
+          <p class="truncate text-xs text-muted-foreground">{user.email}</p>
+        </div>
+        <form method="post" action="/logout" use:enhance>
+          <Tooltip.Provider>
+            <Tooltip.Root>
+              <Tooltip.Trigger
+                type="submit"
+                class={cn(buttonVariants({ variant: 'ghost', size: 'icon' }))}
+              >
+                <LogOut class="size-4" />
+              </Tooltip.Trigger>
+              <Tooltip.Content>Sign out</Tooltip.Content>
+            </Tooltip.Root>
+          </Tooltip.Provider>
+        </form>
+      </div>
+    {/if}
   </Sidebar.Footer>
 </Sidebar.Root>

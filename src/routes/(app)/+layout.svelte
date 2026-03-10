@@ -9,7 +9,7 @@
   import { formatAmount } from '$lib/utils/format';
   import { Plus } from '@lucide/svelte';
   import favicon from '$lib/assets/favicon.svg';
-  import '../styles/app.css';
+  import '../../styles/app.css';
 
   let { children } = $props();
 

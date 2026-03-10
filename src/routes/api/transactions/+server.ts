@@ -5,19 +5,17 @@ import { transactions, categories } from '$lib/server/db/schema';
 import { eq, and, desc, gte, lte } from 'drizzle-orm';
 
 // GET /api/transactions - Get all transactions for current user (with optional filters)
-export const GET: RequestHandler = async ({ url }) => {
+export const GET: RequestHandler = async ({ url, locals }) => {
   try {
-    // TODO: Get userId from Better Auth session
-    const userId = 'temp-user-id'; // locals.session?.user?.id;
+    if (!locals.user) return error(401, { message: 'Unauthorized' });
+    const userId = locals.user.id;
 
-    // Parse query parameters
     const categoryId = url.searchParams.get('categoryId');
     const startDate = url.searchParams.get('startDate');
     const endDate = url.searchParams.get('endDate');
     const limit = parseInt(url.searchParams.get('limit') || '100');
     const offset = parseInt(url.searchParams.get('offset') || '0');
 
-    // Build base query
     let whereConditions = [eq(transactions.userId, userId)];
 
     if (categoryId) {
@@ -35,7 +33,6 @@ export const GET: RequestHandler = async ({ url }) => {
       whereConditions.push(lte(transactions.createdAt, new Date(endDate)));
     }
 
-    // Execute query with join and ordering
     const userTransactions = await db
       .select({
         id: transactions.id,
@@ -58,7 +55,6 @@ export const GET: RequestHandler = async ({ url }) => {
       .limit(limit)
       .offset(offset);
 
-    // Get total count for pagination
     const countResult = await db
       .select()
       .from(transactions)
@@ -82,15 +78,14 @@ export const GET: RequestHandler = async ({ url }) => {
 };
 
 // POST /api/transactions - Create a new transaction
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async ({ request, locals }) => {
   try {
-    // TODO: Get userId from Better Auth session
-    const userId = 'temp-user-id'; // locals.session?.user?.id;
+    if (!locals.user) return error(401, { message: 'Unauthorized' });
+    const userId = locals.user.id;
 
     const body = await request.json();
     const { categoryId, amount, description, createdAt } = body;
 
-    // Validation
     if (!categoryId || typeof categoryId !== 'number') {
       return error(400, { message: 'Category ID is required and must be a number' });
     }
@@ -99,7 +94,6 @@ export const POST: RequestHandler = async ({ request }) => {
       return error(400, { message: 'Amount is required and must be a positive number' });
     }
 
-    // Verify category exists and belongs to user
     const [category] = await db
       .select()
       .from(categories)
@@ -110,7 +104,6 @@ export const POST: RequestHandler = async ({ request }) => {
       return error(404, { message: 'Category not found' });
     }
 
-    // Create transaction (amount stored in kopecks)
     const [newTransaction] = await db
       .insert(transactions)
       .values({

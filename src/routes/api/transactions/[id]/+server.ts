@@ -5,15 +5,15 @@ import { transactions, categories } from '$lib/server/db/schema';
 import { eq, and } from 'drizzle-orm';
 
 // GET /api/transactions/:id - Get a single transaction
-export const GET: RequestHandler = async ({ params }) => {
+export const GET: RequestHandler = async ({ params, locals }) => {
   try {
     const transactionId = parseInt(params.id);
     if (isNaN(transactionId)) {
       return error(400, { message: 'Invalid transaction ID' });
     }
 
-    // TODO: Get userId from Better Auth session
-    const userId = 'temp-user-id'; // locals.session?.user?.id;
+    if (!locals.user) return error(401, { message: 'Unauthorized' });
+    const userId = locals.user.id;
 
     const [transaction] = await db
       .select({
@@ -52,20 +52,19 @@ export const GET: RequestHandler = async ({ params }) => {
 };
 
 // PUT /api/transactions/:id - Update a transaction
-export const PUT: RequestHandler = async ({ params, request }) => {
+export const PUT: RequestHandler = async ({ params, request, locals }) => {
   try {
     const transactionId = parseInt(params.id);
     if (isNaN(transactionId)) {
       return error(400, { message: 'Invalid transaction ID' });
     }
 
-    // TODO: Get userId from Better Auth session
-    const userId = 'temp-user-id'; // locals.session?.user?.id;
+    if (!locals.user) return error(401, { message: 'Unauthorized' });
+    const userId = locals.user.id;
 
     const body = await request.json();
     const { categoryId, amount, description, createdAt } = body;
 
-    // Check if transaction exists and belongs to user
     const [existingTransaction] = await db
       .select()
       .from(transactions)
@@ -76,14 +75,12 @@ export const PUT: RequestHandler = async ({ params, request }) => {
       return error(404, { message: 'Transaction not found' });
     }
 
-    // Validation and build update data
     const updateData: Partial<typeof transactions.$inferInsert> = {};
 
     if (categoryId !== undefined) {
       if (typeof categoryId !== 'number') {
         return error(400, { message: 'Category ID must be a number' });
       }
-      // Verify category exists and belongs to user
       const [category] = await db
         .select()
         .from(categories)
@@ -111,7 +108,6 @@ export const PUT: RequestHandler = async ({ params, request }) => {
       updateData.createdAt = new Date(createdAt);
     }
 
-    // Update transaction
     const [updatedTransaction] = await db
       .update(transactions)
       .set(updateData)
@@ -132,17 +128,16 @@ export const PUT: RequestHandler = async ({ params, request }) => {
 };
 
 // DELETE /api/transactions/:id - Delete a transaction
-export const DELETE: RequestHandler = async ({ params }) => {
+export const DELETE: RequestHandler = async ({ params, locals }) => {
   try {
     const transactionId = parseInt(params.id);
     if (isNaN(transactionId)) {
       return error(400, { message: 'Invalid transaction ID' });
     }
 
-    // TODO: Get userId from Better Auth session
-    const userId = 'temp-user-id'; // locals.session?.user?.id;
+    if (!locals.user) return error(401, { message: 'Unauthorized' });
+    const userId = locals.user.id;
 
-    // Check if transaction exists and belongs to user
     const [existingTransaction] = await db
       .select()
       .from(transactions)
@@ -153,7 +148,6 @@ export const DELETE: RequestHandler = async ({ params }) => {
       return error(404, { message: 'Transaction not found' });
     }
 
-    // Delete transaction
     await db
       .delete(transactions)
       .where(and(eq(transactions.id, transactionId), eq(transactions.userId, userId)));

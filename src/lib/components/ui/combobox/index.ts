@@ -6,7 +6,6 @@ export {
   Root,
   Trigger,
   Content,
-  // Алиасы
   Root as Combobox,
   Trigger as ComboboxTrigger,
   Content as ComboboxContent

@@ -40,9 +40,16 @@
     open?: boolean;
   } = $props();
 
+  // superForm инициализируется один раз; при смене initialData компонент пересоздаётся через
+  // {#key} в родителе. $effect сбрасывает форму при изменении initialData.
+  // svelte-ignore state_referenced_locally
   const form = superForm(defaults(initialData, zod4(transactionSchema)), {
     SPA: true,
     validators: zod4Client(transactionSchema)
+  });
+
+  $effect(() => {
+    form.reset({ data: initialData });
   });
 
   const { form: formData, enhance, validateForm } = form;
@@ -161,7 +168,7 @@
               <Command.Root class="max-md:rounded-none">
                 <Command.Input placeholder="Search categories..." />
                 <Command.List>
-                  <Command.Empty>No categories found.</Command.Empty>
+                  <Command.Empty>No categories found</Command.Empty>
                   <Command.Group>
                     {#each categories as cat (cat.id)}
                       <Command.Item
