@@ -282,7 +282,6 @@
                       ? categorizedIcons[item.categoryIndex].name
                       : undefined}
                     class:top-0={item.type === 'category'}
-                    // class:bg-background={item.type === 'category'}
                     class:z-10={item.type === 'category'}
                     style="position: absolute; left: 0; width: 100%; height: {virtualItem.size}px; transform: translateY({virtualItem.start}px)"
                   >

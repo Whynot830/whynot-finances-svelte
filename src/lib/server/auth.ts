@@ -10,11 +10,22 @@ export const auth = betterAuth({
   secret: env.BETTER_AUTH_SECRET,
   database: drizzleAdapter(db, { provider: 'pg' }),
   emailAndPassword: { enabled: true },
+  session: {
+    expiresIn: 60 * 60 * 24 * 30,
+    updateAge: 60 * 60 * 24
+  },
+  advanced: {
+    useSecureCookies: process.env.NODE_ENV === 'production'
+  },
   socialProviders: {
     github: {
       clientId: env.GITHUB_CLIENT_ID,
       clientSecret: env.GITHUB_CLIENT_SECRET
+    },
+    google: {
+      clientId: env.GOOGLE_CLIENT_ID,
+      clientSecret: env.GOOGLE_CLIENT_SECRET
     }
   },
-  plugins: [sveltekitCookies(getRequestEvent)] // make sure this is the last plugin in the array
+  plugins: [sveltekitCookies(getRequestEvent)]
 });

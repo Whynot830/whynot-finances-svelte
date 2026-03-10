@@ -1,25 +1,30 @@
 import { pgTable, serial, varchar, text, integer, timestamp, index } from 'drizzle-orm/pg-core';
+import { user } from './auth.schema';
 
-// Categories table
+export * from './auth.schema';
+
 export const categories = pgTable(
   'categories',
   {
     id: serial('id').primaryKey(),
-    userId: varchar('user_id', { length: 255 }).notNull(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
     name: varchar('name', { length: 255 }).notNull(),
-    icon: varchar('icon', { length: 100 }), // Lucide icon name (PascalCase)
+    icon: varchar('icon', { length: 50 }),
     color: varchar('color', { length: 50 }).notNull(), // CSS color (e.g., #ef4444)
     createdAt: timestamp('created_at').defaultNow().notNull()
   },
   (table) => [index('categories_user_id_idx').on(table.userId)]
 );
 
-// Transactions table
 export const transactions = pgTable(
   'transactions',
   {
     id: serial('id').primaryKey(),
-    userId: varchar('user_id', { length: 255 }).notNull(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
     categoryId: integer('category_id')
       .references(() => categories.id, { onDelete: 'restrict' })
       .notNull(),
@@ -33,6 +38,3 @@ export const transactions = pgTable(
     index('transactions_created_at_idx').on(table.createdAt)
   ]
 );
-
-// Better Auth schema will be exported here after running: npm run auth:schema
-// export * from './auth.schema';

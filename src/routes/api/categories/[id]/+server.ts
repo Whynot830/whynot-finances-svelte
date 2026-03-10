@@ -5,15 +5,15 @@ import { categories, transactions } from '$lib/server/db/schema';
 import { eq, and } from 'drizzle-orm';
 
 // GET /api/categories/:id - Get a single category
-export const GET: RequestHandler = async ({ params }) => {
+export const GET: RequestHandler = async ({ params, locals }) => {
   try {
     const categoryId = parseInt(params.id);
     if (isNaN(categoryId)) {
       return error(400, { message: 'Invalid category ID' });
     }
 
-    // TODO: Get userId from Better Auth session
-    const userId = 'temp-user-id'; // locals.session?.user?.id;
+    if (!locals.user) return error(401, { message: 'Unauthorized' });
+    const userId = locals.user.id;
 
     const [category] = await db
       .select()
@@ -38,20 +38,19 @@ export const GET: RequestHandler = async ({ params }) => {
 };
 
 // PUT /api/categories/:id - Update a category
-export const PUT: RequestHandler = async ({ params, request }) => {
+export const PUT: RequestHandler = async ({ params, request, locals }) => {
   try {
     const categoryId = parseInt(params.id);
     if (isNaN(categoryId)) {
       return error(400, { message: 'Invalid category ID' });
     }
 
-    // TODO: Get userId from Better Auth session
-    const userId = 'temp-user-id'; // locals.session?.user?.id;
+    if (!locals.user) return error(401, { message: 'Unauthorized' });
+    const userId = locals.user.id;
 
     const body = await request.json();
     const { name, icon, color } = body;
 
-    // Check if category exists and belongs to user
     const [existingCategory] = await db
       .select()
       .from(categories)
@@ -62,13 +61,11 @@ export const PUT: RequestHandler = async ({ params, request }) => {
       return error(404, { message: 'Category not found' });
     }
 
-    // Validation
     const updateData: Partial<typeof categories.$inferInsert> = {};
     if (name !== undefined) {
       if (typeof name !== 'string' || name.trim().length === 0) {
         return error(400, { message: 'Category name cannot be empty' });
       }
-      // Check name uniqueness (exclude current category)
       const [duplicate] = await db
         .select({ id: categories.id })
         .from(categories)
@@ -90,7 +87,6 @@ export const PUT: RequestHandler = async ({ params, request }) => {
       updateData.color = color.trim();
     }
 
-    // Update category
     const [updatedCategory] = await db
       .update(categories)
       .set(updateData)
@@ -111,17 +107,16 @@ export const PUT: RequestHandler = async ({ params, request }) => {
 };
 
 // DELETE /api/categories/:id - Delete a category
-export const DELETE: RequestHandler = async ({ params }) => {
+export const DELETE: RequestHandler = async ({ params, locals }) => {
   try {
     const categoryId = parseInt(params.id);
     if (isNaN(categoryId)) {
       return error(400, { message: 'Invalid category ID' });
     }
 
-    // TODO: Get userId from Better Auth session
-    const userId = 'temp-user-id'; // locals.session?.user?.id;
+    if (!locals.user) return error(401, { message: 'Unauthorized' });
+    const userId = locals.user.id;
 
-    // Check if category exists and belongs to user
     const [existingCategory] = await db
       .select()
       .from(categories)
@@ -132,7 +127,6 @@ export const DELETE: RequestHandler = async ({ params }) => {
       return error(404, { message: 'Category not found' });
     }
 
-    // Check if category has transactions
     const [transaction] = await db
       .select()
       .from(transactions)
@@ -145,7 +139,6 @@ export const DELETE: RequestHandler = async ({ params }) => {
       });
     }
 
-    // Delete category
     await db
       .delete(categories)
       .where(and(eq(categories.id, categoryId), eq(categories.userId, userId)));

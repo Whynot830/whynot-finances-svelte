@@ -5,11 +5,7 @@ import { sql } from 'drizzle-orm';
 
 export const GET: RequestHandler = async () => {
   try {
-    // Простой тест подключения - выполним простой SQL запрос
-    // В Drizzle с postgres-js execute() возвращает массив строк напрямую
     const result = await db.execute(sql`SELECT NOW() as current_time, version() as pg_version`);
-
-    // result - это массив строк, берем первую строку
     const row = result[0] as { current_time: Date; pg_version: string } | undefined;
 
     return json({

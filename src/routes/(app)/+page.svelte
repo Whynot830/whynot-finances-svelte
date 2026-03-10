@@ -13,7 +13,7 @@
   import TransactionDeleteDialog from '$lib/components/transaction-delete-dialog.svelte';
   import { Skeleton } from '$lib/components/ui/skeleton';
   import { headerExtras, openAddExpense } from '$lib/stores/header-store';
-  import { readableColor } from '../lib/utils';
+  import { readableColor } from '$lib/utils';
 
   let categories = $state<Category[]>([]);
   let transactions = $state<Transaction[]>([]);
@@ -101,7 +101,6 @@
   });
 
   beforeNavigate(({ from, to }) => {
-    // Only clear when actually leaving home (not when clicking Home while already on home)
     if (from?.url.pathname === '/' && to?.url.pathname !== '/') {
       headerExtras.set({ showAddButton: false, thisMonth: null, loading: false });
     }

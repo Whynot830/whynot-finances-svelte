@@ -8,6 +8,7 @@
   import * as Dialog from '$lib/components/ui/dialog';
   import * as AlertDialog from '$lib/components/ui/alert-dialog';
   import * as Select from '$lib/components/ui/select';
+  import * as Empty from '$lib/components/ui/empty';
   import { IconPicker } from '$lib/components/ui/icon-picker';
   import CategoryIcon from '$lib/components/category-icon.svelte';
   import { createSvelteTable, FlexRender } from '$lib/components/ui/data-table';
@@ -227,183 +228,183 @@
 <div class="flex h-full flex-col sm:p-4 md:p-6">
   {#if loading}
     <Skeleton class="flex-1" />
+  {:else if categories.length === 0}
+    <Empty.Root class="border-2 border-dashed">
+      <Empty.Media variant="icon">
+        <Tags />
+      </Empty.Media>
+      <Empty.Header>
+        <Empty.Title>No categories yet</Empty.Title>
+        <Empty.Description>Create your first category to start tracking expenses</Empty.Description>
+      </Empty.Header>
+      <Empty.Content>
+        <Button onclick={openCreate}>
+          <Plus />
+          Add category
+        </Button>
+      </Empty.Content>
+    </Empty.Root>
   {:else}
     <Card.Root class="flex min-h-0 flex-1 flex-col gap-4.5 max-sm:rounded-none">
       <Card.Content class="flex min-h-0 flex-1 flex-col overflow-hidden p-0">
-        {#if categories.length === 0}
-          <div class="flex flex-1 flex-col items-center justify-center gap-4 py-12">
-            <Tags class="size-12 text-muted-foreground" />
-            <div class="text-center">
-              <p class="font-medium">No categories yet</p>
-              <p class="text-sm text-muted-foreground">
-                Create your first category to start tracking expenses
-              </p>
+        <div class="min-h-0 flex-1 overflow-auto">
+          <table class="w-full text-sm">
+            <thead class="sticky top-0 z-10 border-b bg-muted">
+              {#each table.getHeaderGroups() as headerGroup}
+                <tr>
+                  {#each headerGroup.headers as header}
+                    <th
+                      class="px-3 py-2 font-medium text-muted-foreground md:px-4 md:py-3 {header
+                        .column.id === 'icon'
+                        ? 'text-center'
+                        : 'text-left'}"
+                    >
+                      {#if !header.isPlaceholder}
+                        <FlexRender
+                          content={header.column.columnDef.header}
+                          context={header.getContext()}
+                        />
+                      {/if}
+                    </th>
+                  {/each}
+                </tr>
+              {/each}
+            </thead>
+            <tbody>
+              {#each table.getRowModel().rows as row (row.id)}
+                {@const cat = row.original}
+                <tr class="border-b transition-colors hover:bg-muted/30">
+                  {#each row.getVisibleCells() as cell}
+                    <td
+                      class="px-3 py-2 font-medium md:px-4 md:py-3 {cell.column.id === 'icon'
+                        ? 'text-center'
+                        : ''}"
+                    >
+                      {#if cell.column.id === 'name'}
+                        {cat.name}
+                      {:else if cell.column.id === 'icon'}
+                        <div class="flex justify-center">
+                          <CategoryIcon icon={cat.icon} color={cat.color} size="lg" />
+                        </div>
+                      {:else if cell.column.id === 'color'}
+                        <div class="flex items-center gap-2">
+                          <div
+                            class="size-4 shrink-0 rounded-full"
+                            style="background-color: {cat.color}"
+                          ></div>
+                          <span class="font-mono text-sm font-medium text-muted-foreground"
+                            >{cat.color}</span
+                          >
+                        </div>
+                      {:else if cell.column.id === 'actions'}
+                        <div class="flex justify-end gap-1">
+                          <Button
+                            variant="secondary"
+                            size="icon"
+                            onclick={() => openEdit(cat)}
+                            aria-label="Edit category"
+                          >
+                            <Pencil />
+                          </Button>
+                          <Button
+                            variant="destructive"
+                            size="icon"
+                            onclick={() => openDelete(cat)}
+                            aria-label="Delete category"
+                          >
+                            <Trash2 />
+                          </Button>
+                        </div>
+                      {:else}
+                        <FlexRender
+                          content={cell.column.columnDef.cell}
+                          context={cell.getContext()}
+                        />
+                      {/if}
+                    </td>
+                  {/each}
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+        <div
+          class="flex shrink-0 items-center justify-between gap-2 border-t px-6 pt-3 sm:gap-4 md:gap-6"
+        >
+          <p class="text-xs text-muted-foreground">
+            {table.getRowModel().rows.length} of {table.getFilteredRowModel().rows.length} categories
+          </p>
+          <div class="flex items-center gap-2 sm:gap-4 md:gap-6">
+            <div class="flex items-center gap-2 text-xs">
+              <Select.Root
+                type="single"
+                value={String(pagination.pageSize)}
+                onValueChange={(v) => {
+                  if (v != null) {
+                    pagination = { pageIndex: 0, pageSize: Number(v) };
+                  }
+                }}
+              >
+                <Select.Trigger class="w-14" size="sm">
+                  {pagination.pageSize}
+                </Select.Trigger>
+                <Select.Content>
+                  {#each PAGE_SIZE_OPTIONS as size}
+                    <Select.Item value={String(size)} label={String(size)}>{size}</Select.Item>
+                  {/each}
+                </Select.Content>
+              </Select.Root>
+              <span class="text-muted-foreground">per page</span>
             </div>
-            <Button onclick={openCreate}>
-              <Plus />
-              Create category
-            </Button>
-          </div>
-        {:else}
-          <div class="min-h-0 flex-1 overflow-auto">
-            <table class="w-full text-sm">
-              <thead class="sticky top-0 z-10 border-b bg-muted">
-                {#each table.getHeaderGroups() as headerGroup}
-                  <tr>
-                    {#each headerGroup.headers as header}
-                      <th
-                        class="px-3 py-2 font-medium text-muted-foreground md:px-4 md:py-3 {header
-                          .column.id === 'icon'
-                          ? 'text-center'
-                          : 'text-left'}"
-                      >
-                        {#if !header.isPlaceholder}
-                          <FlexRender
-                            content={header.column.columnDef.header}
-                            context={header.getContext()}
-                          />
-                        {/if}
-                      </th>
-                    {/each}
-                  </tr>
-                {/each}
-              </thead>
-              <tbody>
-                {#each table.getRowModel().rows as row (row.id)}
-                  {@const cat = row.original}
-                  <tr class="border-b transition-colors hover:bg-muted/30">
-                    {#each row.getVisibleCells() as cell}
-                      <td
-                        class="px-3 py-2 font-medium md:px-4 md:py-3 {cell.column.id === 'icon'
-                          ? 'text-center'
-                          : ''}"
-                      >
-                        {#if cell.column.id === 'name'}
-                          {cat.name}
-                        {:else if cell.column.id === 'icon'}
-                          <div class="flex justify-center">
-                            <CategoryIcon icon={cat.icon} color={cat.color} size="lg" />
-                          </div>
-                        {:else if cell.column.id === 'color'}
-                          <div class="flex items-center gap-2">
-                            <div
-                              class="size-4 shrink-0 rounded-full"
-                              style="background-color: {cat.color}"
-                            ></div>
-                            <span class="font-mono text-sm font-medium text-muted-foreground"
-                              >{cat.color}</span
-                            >
-                          </div>
-                        {:else if cell.column.id === 'actions'}
-                          <div class="flex justify-end gap-1">
-                            <Button
-                              variant="secondary"
-                              size="icon"
-                              onclick={() => openEdit(cat)}
-                              aria-label="Edit category"
-                            >
-                              <Pencil />
-                            </Button>
-                            <Button
-                              variant="destructive"
-                              size="icon"
-                              onclick={() => openDelete(cat)}
-                              aria-label="Delete category"
-                            >
-                              <Trash2 />
-                            </Button>
-                          </div>
-                        {:else}
-                          <FlexRender
-                            content={cell.column.columnDef.cell}
-                            context={cell.getContext()}
-                          />
-                        {/if}
-                      </td>
-                    {/each}
-                  </tr>
-                {/each}
-              </tbody>
-            </table>
-          </div>
-          <div
-            class="flex shrink-0 items-center justify-between gap-2 border-t px-6 pt-3 sm:gap-4 md:gap-6"
-          >
-            <p class="text-xs text-muted-foreground">
-              {table.getRowModel().rows.length} of {table.getFilteredRowModel().rows.length} categories
-            </p>
-            <div class="flex items-center gap-2 sm:gap-4 md:gap-6">
-              <div class="flex items-center gap-2 text-xs">
-                <Select.Root
-                  type="single"
-                  value={String(pagination.pageSize)}
-                  onValueChange={(v) => {
-                    if (v != null) {
-                      pagination = { pageIndex: 0, pageSize: Number(v) };
-                    }
-                  }}
+            {#if table.getPageCount() > 1}
+              <div class="flex items-center gap-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  class="size-8"
+                  disabled={!table.getCanPreviousPage()}
+                  onclick={() => table.setPageIndex(0)}
+                  aria-label="First page"
                 >
-                  <Select.Trigger class="w-14" size="sm">
-                    {pagination.pageSize}
-                  </Select.Trigger>
-                  <Select.Content>
-                    {#each PAGE_SIZE_OPTIONS as size}
-                      <Select.Item value={String(size)} label={String(size)}>{size}</Select.Item>
-                    {/each}
-                  </Select.Content>
-                </Select.Root>
-                <span class="text-muted-foreground">per page</span>
+                  <ChevronsLeft />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  class="size-8"
+                  disabled={!table.getCanPreviousPage()}
+                  onclick={() => table.previousPage()}
+                  aria-label="Previous page"
+                >
+                  <ChevronLeft />
+                </Button>
+                <span class="shrink-0 px-2 text-center text-sm whitespace-nowrap">
+                  {pagination.pageIndex + 1} / {table.getPageCount()}
+                </span>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  class="size-8"
+                  disabled={!table.getCanNextPage()}
+                  onclick={() => table.nextPage()}
+                  aria-label="Next page"
+                >
+                  <ChevronRight />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  class="size-8"
+                  disabled={!table.getCanNextPage()}
+                  onclick={() => table.setPageIndex(table.getPageCount() - 1)}
+                  aria-label="Last page"
+                >
+                  <ChevronsRight />
+                </Button>
               </div>
-              {#if table.getPageCount() > 1}
-                <div class="flex items-center gap-1">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    class="size-8"
-                    disabled={!table.getCanPreviousPage()}
-                    onclick={() => table.setPageIndex(0)}
-                    aria-label="First page"
-                  >
-                    <ChevronsLeft />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    class="size-8"
-                    disabled={!table.getCanPreviousPage()}
-                    onclick={() => table.previousPage()}
-                    aria-label="Previous page"
-                  >
-                    <ChevronLeft />
-                  </Button>
-                  <span class="shrink-0 px-2 text-center text-sm whitespace-nowrap">
-                    {pagination.pageIndex + 1} / {table.getPageCount()}
-                  </span>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    class="size-8"
-                    disabled={!table.getCanNextPage()}
-                    onclick={() => table.nextPage()}
-                    aria-label="Next page"
-                  >
-                    <ChevronRight />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    class="size-8"
-                    disabled={!table.getCanNextPage()}
-                    onclick={() => table.setPageIndex(table.getPageCount() - 1)}
-                    aria-label="Last page"
-                  >
-                    <ChevronsRight />
-                  </Button>
-                </div>
-              {/if}
-            </div>
+            {/if}
           </div>
-        {/if}
+        </div>
       </Card.Content>
     </Card.Root>
   {/if}
