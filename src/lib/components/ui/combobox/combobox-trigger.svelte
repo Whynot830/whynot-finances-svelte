@@ -1,6 +1,6 @@
 <script lang="ts">
-  import * as Popover from '$lib/components/ui/popover/index.js';
-  import * as Drawer from '$lib/components/ui/drawer/index.js';
+  import * as Popover from '$lib/components/ui/popover';
+  import * as Drawer from '$lib/components/ui/drawer';
   import { useCombobox } from './context.svelte.js';
   import type { Snippet } from 'svelte';
 

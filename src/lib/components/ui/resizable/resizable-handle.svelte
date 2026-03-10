@@ -1,5 +1,5 @@
 <script lang="ts">
-  import GripVerticalIcon from '@lucide/svelte/icons/grip-vertical';
+  import { GripVertical } from '@lucide/svelte';
   import * as ResizablePrimitive from 'paneforge';
   import { cn, type WithoutChildrenOrChild } from '$lib/utils.js';
 
@@ -24,7 +24,7 @@
 >
   {#if withHandle}
     <div class="z-10 flex h-4 w-3 items-center justify-center rounded-xs border bg-border">
-      <GripVerticalIcon class="size-2.5" />
+      <GripVertical class="size-2.5" />
     </div>
   {/if}
 </ResizablePrimitive.PaneResizer>
