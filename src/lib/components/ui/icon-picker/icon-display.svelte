@@ -1,19 +1,21 @@
 <script lang="ts">
   import { icons } from '@lucide/svelte';
+  import { Box } from '@lucide/svelte';
   import type { Component } from 'svelte';
 
   interface Props {
-    name: string | null;
+    name?: string | null;
     class?: string;
   }
 
   let { name, class: className = '' }: Props = $props();
 
-  const IconComponent = $derived(
-    name && name in icons ? (icons as Record<string, Component<{ class?: string }>>)[name] : null
-  );
+  const IconComponent = $derived.by(() => {
+    if (name && name in icons) {
+      return (icons as Record<string, Component<{ class?: string }>>)[name];
+    }
+    return Box;
+  });
 </script>
 
-{#if IconComponent}
-  <IconComponent class={className} />
-{/if}
+<IconComponent class={className} />

@@ -1,9 +1,9 @@
 <script lang="ts">
   import { icons } from '@lucide/svelte';
-  import * as Combobox from '$lib/components/ui/combobox/index.js';
-  import { Button, buttonVariants } from '$lib/components/ui/button/index.js';
-  import { Input } from '$lib/components/ui/input/index.js';
-  import * as Tooltip from '$lib/components/ui/tooltip/index.js';
+  import * as Combobox from '$lib/components/ui/combobox';
+  import { Button, buttonVariants } from '$lib/components/ui/button';
+  import { Input } from '$lib/components/ui/input';
+  import * as Tooltip from '$lib/components/ui/tooltip';
   import { ChevronsUpDown, X } from '@lucide/svelte';
   import { iconsData } from '$lib/data/icons-data.js';
   import { kebabToPascal } from '$lib/utils/icon-utils.js';
@@ -214,7 +214,7 @@
           <Button
             {...triggerProps}
             variant="outline"
-            class="w-full justify-start gap-2 px-3"
+            class="w-full justify-start gap-2 px-3 text-base md:text-sm"
             role="combobox"
             aria-expanded={open}
           >
@@ -232,11 +232,24 @@
     <Combobox.Content class="min-w-64 py-2">
       {#if searchable}
         <div
-          class={cn('px-2', {
+          class={cn('flex gap-2 px-2', {
             'mb-2': !categorized || searchQuery.trim() !== ''
           })}
         >
           <Input placeholder={searchPlaceholder} bind:value={searchQuery} />
+
+          <Tooltip.Provider>
+            <Tooltip.Root>
+              <Tooltip.Trigger
+                disabled={!value}
+                class={cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'shrink-0')}
+                onclick={handleClear}
+              >
+                <X class="size-4" />
+              </Tooltip.Trigger>
+              <Tooltip.Content>Clear icon</Tooltip.Content>
+            </Tooltip.Root>
+          </Tooltip.Provider>
         </div>
       {/if}
       {#if categorized && searchQuery.trim() === ''}
@@ -244,7 +257,6 @@
           {#each categorizedIcons as { name } (name)}
             <Button
               variant="outline"
-              size="sm"
               class="shrink-0 text-xs"
               onclick={(e) => {
                 e.stopPropagation();
@@ -290,17 +302,7 @@
                               })}
                               onclick={() => handleSelect(icon)}
                             >
-                              <!-- <button
-                                type="button"
-                                class={cn(
-                                  'flex size-10 items-center justify-center rounded-md border p-2 transition hover:bg-foreground/10',
-                                  value === kebabToPascal(icon.name) &&
-                                    'border-accent bg-accent text-accent-foreground'
-                                )}
-                                onclick={() => handleSelect(icon)}
-                              > -->
                               <IconDisplay name={kebabToPascal(icon.name)} class="size-5" />
-                              <!-- </button> -->
                             </Tooltip.Trigger>
                             <Tooltip.Content>
                               <p>{icon.name}</p>
@@ -318,9 +320,4 @@
       </div>
     </Combobox.Content>
   </Combobox.Root>
-  {#if value}
-    <Button variant="ghost" size="icon" class="shrink-0" onclick={handleClear} title="Clear icon">
-      <X class="size-4" />
-    </Button>
-  {/if}
 </div>

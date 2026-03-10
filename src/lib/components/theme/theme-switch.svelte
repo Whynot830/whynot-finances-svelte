@@ -1,8 +1,8 @@
 <script lang="ts">
   import { Monitor, Moon, Sun } from '@lucide/svelte';
   import { theme } from './theme.js';
-  import { Button } from '$lib/components/ui/button/index.js';
-  import * as Tooltip from '$lib/components/ui/tooltip/index.js';
+  import { Button } from '$lib/components/ui/button';
+  import * as Tooltip from '$lib/components/ui/tooltip';
 
   let { class: className = '' } = $props();
 </script>

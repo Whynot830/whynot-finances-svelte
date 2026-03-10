@@ -86,7 +86,7 @@
 <TooltipPrimitive.Root variant="none">
   <div
     class={cn(
-      'grid min-w-[9rem] items-start gap-1.5 rounded-lg border border-border/50 bg-popover px-2.5 py-1.5 text-xs shadow-lg',
+      'grid min-w-36 items-start gap-1.5 rounded-lg border border-border/50 bg-popover px-2.5 py-1.5 text-xs shadow-lg',
       className
     )}
     {...restProps}
@@ -95,7 +95,7 @@
       {@render TooltipLabel()}
     {/if}
     <div class="grid gap-1.5">
-      {#each tooltipCtx.payload as item, i (item.key + i)}
+      {#each tooltipCtx.payload as item, i (`payload-${i}-${item.key ?? item.name ?? ''}`)}
         {@const key = `${nameKey || item.key || item.name || 'value'}`}
         {@const itemConfig = getPayloadConfigFromPayload(chart.config, item, key)}
         {@const indicatorColor = color || item.payload?.color || item.color}
@@ -129,23 +129,23 @@
             {/if}
             <div
               class={cn(
-                'flex flex-1 shrink-0 justify-between leading-none',
+                'flex flex-1 shrink-0 justify-between gap-x-4 leading-none',
                 nestLabel ? 'items-end' : 'items-center'
               )}
             >
-              <div class="grid gap-1.5">
+              <div class="grid min-w-0 gap-1.5">
                 {#if nestLabel}
                   {@render TooltipLabel()}
                 {/if}
-                <span class="text-muted-foreground">
+                <span class="min-w-0 truncate text-muted-foreground">
                   {itemConfig?.label || item.name}
                 </span>
               </div>
-              {#if item.value !== undefined}
-                <span class="font-mono font-medium text-foreground tabular-nums">
-                  {item.value.toLocaleString()}
-                </span>
-              {/if}
+              <span class="shrink-0 font-mono font-medium text-foreground tabular-nums">
+                {item.value !== undefined && item.value !== null
+                  ? item.value.toLocaleString()
+                  : '0'}
+              </span>
             </div>
           {/if}
         </div>

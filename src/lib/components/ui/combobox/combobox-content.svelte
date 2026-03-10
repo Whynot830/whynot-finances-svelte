@@ -1,6 +1,6 @@
 <script lang="ts">
-  import * as Popover from '$lib/components/ui/popover/index.js';
-  import * as Drawer from '$lib/components/ui/drawer/index.js';
+  import * as Popover from '$lib/components/ui/popover';
+  import * as Drawer from '$lib/components/ui/drawer';
   import { cn } from '$lib/utils.js';
   import { useCombobox } from './context.svelte.js';
   import type { Snippet } from 'svelte';
@@ -23,7 +23,7 @@
   </Popover.Content>
 {:else}
   <Drawer.Content {...props}>
-    <div class={cn('mt-4 border-t p-4', className)}>
+    <div class={cn('mt-4 border-t', className)}>
       {@render children?.()}
     </div>
   </Drawer.Content>

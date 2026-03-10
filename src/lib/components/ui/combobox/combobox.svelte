@@ -9,8 +9,8 @@
 </script>
 
 <script lang="ts">
-  import * as Popover from '$lib/components/ui/popover/index.js';
-  import * as Drawer from '$lib/components/ui/drawer/index.js';
+  import * as Popover from '$lib/components/ui/popover';
+  import * as Drawer from '$lib/components/ui/drawer';
   import { setCombobox } from './context.svelte.js';
 
   let { open = $bindable(false), onOpenChange, children }: ComboboxRootProps = $props();
