@@ -3,6 +3,7 @@ export type Category = {
   name: string;
   icon: string | null;
   color: string;
+  createdAt?: string;
 };
 
 export type Transaction = {

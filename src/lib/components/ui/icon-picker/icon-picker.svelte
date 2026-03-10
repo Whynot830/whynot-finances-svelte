@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { icons } from '@lucide/svelte';
+  import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';
+  import X from '@lucide/svelte/icons/x';
   import * as Combobox from '$lib/components/ui/combobox';
   import { Button, buttonVariants } from '$lib/components/ui/button';
   import { Input } from '$lib/components/ui/input';
   import * as Tooltip from '$lib/components/ui/tooltip';
-  import { ChevronsUpDown, X } from '@lucide/svelte';
   import { iconsData } from '$lib/data/icons-data.js';
   import { kebabToPascal } from '$lib/utils/icon-utils.js';
   import IconDisplay from './icon-display.svelte';
@@ -52,10 +52,7 @@
     if (!open) searchQuery = '';
   });
 
-  // Filter to icons that exist in @lucide/svelte (PascalCase keys)
-  const availableIconsData = $derived(
-    iconsData.filter((icon) => kebabToPascal(icon.name) in icons)
-  );
+  const availableIconsData = $derived(iconsData);
   let fuseInstance = $state<Fuse<IconData> | null>(null);
 
   $effect(() => {
@@ -218,7 +215,7 @@
             role="combobox"
             aria-expanded={open}
           >
-            {#if displayValue && displayValue in icons}
+            {#if displayValue}
               <IconDisplay name={displayValue} class="size-5 shrink-0" />
               <span class="truncate">{displayValue}</span>
             {:else}

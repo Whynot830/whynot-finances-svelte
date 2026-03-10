@@ -7,12 +7,19 @@
     open = $bindable(false),
     editingTransaction = null,
     categories = [],
+    saveTransaction,
     onSaved = () => {},
     onCancel = () => {}
   }: {
     open?: boolean;
     editingTransaction?: Transaction | null;
     categories?: Category[];
+    saveTransaction: (data: {
+      categoryId: number;
+      amount: number;
+      description?: string | null;
+      createdAt: string;
+    }) => Promise<void>;
     onSaved?: () => void | Promise<void>;
     onCancel?: () => void;
   } = $props();
@@ -49,6 +56,7 @@
           initialData={getInitialData(editingTransaction)}
           {editingTransaction}
           {categories}
+          {saveTransaction}
           {onSaved}
           {onCancel}
           bind:open

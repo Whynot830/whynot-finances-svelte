@@ -118,6 +118,7 @@
   @font-face {
     font-family: 'Geist';
     src: url('/Geist.ttf');
+    font-display: swap;
   }
 
   * {

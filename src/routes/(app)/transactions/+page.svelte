@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { onMount, untrack } from 'svelte';
+  import { untrack } from 'svelte';
+  import { toast } from 'svelte-sonner';
+  import { transactionsApi, categoriesApi, type CreateTransactionInput } from '$lib/api';
   import * as Card from '$lib/components/ui/card';
   import { Button } from '$lib/components/ui/button';
   import { Badge } from '$lib/components/ui/badge';
@@ -16,23 +18,20 @@
     type ColumnFiltersState,
     type FilterFn
   } from '@tanstack/table-core';
-  import { toast } from 'svelte-sonner';
-  import {
-    ArrowUpDown,
-    ArrowUp,
-    ArrowDown,
-    Check,
-    ChevronsUpDown,
-    ChevronsLeft,
-    ChevronLeft,
-    ChevronRight,
-    ChevronsRight,
-    CalendarRange,
-    X,
-    Pencil,
-    Trash2,
-    Plus
-  } from '@lucide/svelte';
+  import ArrowUpDown from '@lucide/svelte/icons/arrow-up-down';
+  import ArrowUp from '@lucide/svelte/icons/arrow-up';
+  import ArrowDown from '@lucide/svelte/icons/arrow-down';
+  import Check from '@lucide/svelte/icons/check';
+  import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';
+  import ChevronsLeft from '@lucide/svelte/icons/chevrons-left';
+  import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+  import ChevronRight from '@lucide/svelte/icons/chevron-right';
+  import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
+  import CalendarRange from '@lucide/svelte/icons/calendar-range';
+  import X from '@lucide/svelte/icons/x';
+  import Pencil from '@lucide/svelte/icons/pencil';
+  import Trash2 from '@lucide/svelte/icons/trash-2';
+  import Plus from '@lucide/svelte/icons/plus';
   import * as Popover from '$lib/components/ui/popover';
   import * as Combobox from '$lib/components/ui/combobox';
   import * as Command from '$lib/components/ui/command';
@@ -52,9 +51,23 @@
   import TransactionDeleteDialog from '$lib/components/transaction-delete-dialog.svelte';
   import { Skeleton } from '$lib/components/ui/skeleton';
 
-  let transactions = $state<Transaction[]>([]);
-  let categories = $state<Category[]>([]);
-  let loading = $state(true);
+  const transactionsQuery = transactionsApi.queries.useTransactionsList({ limit: 500 });
+  const categoriesQuery = categoriesApi.queries.useCategoriesList();
+  const createTransactionMutation = transactionsApi.mutations.useCreateTransaction();
+  const updateTransactionMutation = transactionsApi.mutations.useUpdateTransaction();
+  const deleteTransactionMutation = transactionsApi.mutations.useDeleteTransaction();
+
+  const transactions = $derived(transactionsQuery.data ?? []);
+  const categories = $derived(categoriesQuery.data ?? []);
+  const loading = $derived(transactionsQuery.isPending || categoriesQuery.isPending);
+
+  async function saveTransaction(data: CreateTransactionInput) {
+    if (editingTransaction) {
+      await updateTransactionMutation.mutateAsync({ ...data, id: editingTransaction.id });
+    } else {
+      await createTransactionMutation.mutateAsync(data);
+    }
+  }
 
   let formOpen = $state(false);
   let editingTransaction = $state<Transaction | null>(null);
@@ -111,18 +124,6 @@
     return true;
   };
 
-  async function loadTransactions() {
-    const res = await fetch('/api/transactions?limit=500');
-    const data = await res.json();
-    if (data.success) transactions = data.data;
-  }
-
-  async function loadCategories() {
-    const res = await fetch('/api/categories');
-    const data = await res.json();
-    if (data.success) categories = data.data;
-  }
-
   function openCreate() {
     editingTransaction = null;
     formOpen = true;
@@ -141,18 +142,12 @@
   async function deleteTransaction(tx: Transaction) {
     if (!tx) return;
     try {
-      const res = await fetch(`/api/transactions/${tx.id}`, { method: 'DELETE' });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        toast.success('Transaction deleted');
-        deleteDialogOpen = false;
-        deletingTransaction = null;
-        await loadTransactions();
-      } else {
-        toast.error(data.message || 'Failed to delete');
-      }
-    } catch {
-      toast.error('Failed to delete transaction');
+      await deleteTransactionMutation.mutateAsync(tx);
+      toast.success('Transaction deleted');
+      deleteDialogOpen = false;
+      deletingTransaction = null;
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to delete transaction');
     }
   }
 
@@ -240,19 +235,6 @@
     if (!d) return undefined;
     return df.format(d.toDate(getLocalTimeZone()));
   }
-
-  async function init() {
-    loading = true;
-    try {
-      await Promise.all([loadTransactions(), loadCategories()]);
-    } catch {
-      toast.error('Failed to load transactions');
-    } finally {
-      loading = false;
-    }
-  }
-
-  onMount(init);
 </script>
 
 <div class="flex h-full flex-col sm:p-4 md:p-6">
@@ -577,12 +559,7 @@
   {/if}
 </div>
 
-<TransactionForm
-  bind:open={formOpen}
-  {editingTransaction}
-  {categories}
-  onSaved={loadTransactions}
-/>
+<TransactionForm bind:open={formOpen} {editingTransaction} {categories} {saveTransaction} />
 
 <TransactionDeleteDialog
   bind:open={deleteDialogOpen}

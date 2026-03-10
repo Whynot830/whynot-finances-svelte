@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { transactionsApi, categoriesApi, analyticsApi } from '$lib/api';
   import * as Card from '$lib/components/ui/card';
   import { Button } from '$lib/components/ui/button';
   import * as Select from '$lib/components/ui/select';
@@ -14,7 +14,8 @@
   import CategoryIcon from '$lib/components/category-icon.svelte';
   import { toast } from 'svelte-sonner';
   import { readableColor } from '$lib/utils.js';
-  import { ChevronLeft, ChevronRight } from '@lucide/svelte';
+  import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+  import ChevronRight from '@lucide/svelte/icons/chevron-right';
 
   type Category = {
     id: number;
@@ -39,15 +40,22 @@
     total: number;
   };
 
-  let transactions = $state<{ id: number; amount: number; createdAt: string }[]>([]);
-  let categories = $state<Category[]>([]);
-  let monthlyTotals = $state<MonthlyTotal[]>([]);
-  let categoryTotals = $state<CategoryTotal[]>([]);
-  let breakdownRows = $state<BreakdownRow[]>([]);
-  let loading = $state(true);
+  let selectedMonth = $state('');
+
+  const analyticsQuery = analyticsApi.queries.useAnalytics(() => selectedMonth || undefined);
+  const transactionsQuery = transactionsApi.queries.useTransactionsList({ limit: 500 });
+  const categoriesQuery = categoriesApi.queries.useCategoriesList();
+
+  const monthlyTotals = $derived(analyticsQuery.data?.monthlyTotals ?? []);
+  const categoryTotals = $derived(analyticsQuery.data?.categoryTotals ?? []);
+  const breakdownRows = $derived(analyticsQuery.data?.monthlyCategoryBreakdown ?? []);
+  const transactions = $derived(transactionsQuery.data ?? []);
+  const categories = $derived(categoriesQuery.data ?? []);
+  const loading = $derived(
+    analyticsQuery.isPending || transactionsQuery.isPending || categoriesQuery.isPending
+  );
 
   let availableMonths = $derived([...new Set(monthlyTotals.map((m) => m.month))].sort());
-  let selectedMonth = $state('');
 
   let selectedPieCategories = $state<Set<number>>(new Set());
   let selectedBarCategories = $state<Set<number>>(new Set());
@@ -55,49 +63,18 @@
   let selectedAreaYear = $state('');
   let selectedBarYear = $state('');
 
-  async function loadAnalytics(month?: string) {
-    const url = month ? `/api/analytics?month=${month}` : '/api/analytics';
-    const res = await fetch(url);
-    const data = await res.json();
-    if (data.success) {
-      monthlyTotals = data.data.monthlyTotals;
-      categoryTotals = data.data.categoryTotals;
-      breakdownRows = data.data.monthlyCategoryBreakdown;
+  $effect(() => {
+    const totals = monthlyTotals;
+    if (totals.length > 0 && !selectedMonth) {
+      selectedMonth = totals[totals.length - 1].month;
+      const latestYear = totals[totals.length - 1].month.slice(0, 4);
+      selectedAreaYear = latestYear;
+      selectedBarYear = latestYear;
     }
-  }
+  });
 
-  async function loadTransactions() {
-    const res = await fetch('/api/transactions?limit=500');
-    const data = await res.json();
-    if (data.success) transactions = data.data;
-  }
-
-  async function loadCategories() {
-    const res = await fetch('/api/categories');
-    const data = await res.json();
-    if (data.success) categories = data.data;
-  }
-
-  async function init() {
-    loading = true;
-    try {
-      await Promise.all([loadAnalytics(), loadTransactions(), loadCategories()]);
-      if (monthlyTotals.length > 0) {
-        selectedMonth = monthlyTotals[monthlyTotals.length - 1].month;
-        const latestYear = monthlyTotals[monthlyTotals.length - 1].month.slice(0, 4);
-        selectedAreaYear = latestYear;
-        selectedBarYear = latestYear;
-      }
-    } catch {
-      toast.error('Failed to load analytics');
-    } finally {
-      loading = false;
-    }
-  }
-
-  async function onMonthChange(month: string) {
+  function onMonthChange(month: string) {
     selectedMonth = month;
-    await loadAnalytics(month);
   }
 
   function prevMonth() {
@@ -187,8 +164,6 @@
       : 0
   );
   const topCategory = $derived(categoryTotals[0] ?? null);
-
-  onMount(init);
 </script>
 
 <div class="container mx-auto max-w-6xl space-y-4 p-4 md:p-8">

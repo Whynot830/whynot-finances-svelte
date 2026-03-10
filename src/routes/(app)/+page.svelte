@@ -1,32 +1,42 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
   import { beforeNavigate } from '$app/navigation';
+  import { toast } from 'svelte-sonner';
+  import type { Transaction } from '$lib/types';
+  import { transactionsApi, categoriesApi, type CreateTransactionInput } from '$lib/api';
   import { Button } from '$lib/components/ui/button';
   import { Badge } from '$lib/components/ui/badge';
   import * as Empty from '$lib/components/ui/empty';
   import { formatAmount, formatDateShort } from '$lib/utils/format';
   import CategoryIcon from '$lib/components/category-icon.svelte';
-  import { Plus, Wallet, Pencil, Trash2, ArrowRight } from '@lucide/svelte';
-  import { toast } from 'svelte-sonner';
-  import type { Category, Transaction } from '$lib/types';
+  import Plus from '@lucide/svelte/icons/plus';
+  import Wallet from '@lucide/svelte/icons/wallet';
+  import Pencil from '@lucide/svelte/icons/pencil';
+  import Trash2 from '@lucide/svelte/icons/trash-2';
+  import ArrowRight from '@lucide/svelte/icons/arrow-right';
   import TransactionForm from '$lib/components/transaction-form.svelte';
   import TransactionDeleteDialog from '$lib/components/transaction-delete-dialog.svelte';
   import { Skeleton } from '$lib/components/ui/skeleton';
   import { headerExtras, openAddExpense } from '$lib/stores/header-store';
   import { readableColor } from '$lib/utils';
 
-  let categories = $state<Category[]>([]);
-  let transactions = $state<Transaction[]>([]);
-  let loadingTx = $state(true);
+  const categoriesQuery = categoriesApi.queries.useCategoriesList();
+  const transactionsQuery = transactionsApi.queries.useTransactionsList({ limit: 20 });
+  const createTransactionMutation = transactionsApi.mutations.useCreateTransaction();
+  const updateTransactionMutation = transactionsApi.mutations.useUpdateTransaction();
+  const deleteTransactionMutation = transactionsApi.mutations.useDeleteTransaction();
+
+  const categories = $derived(categoriesQuery.data ?? []);
+  const transactions = $derived(transactionsQuery.data ?? []);
+  const loadingTx = $derived(transactionsQuery.isPending);
 
   let totalThisMonth = $derived(
     transactions
-      .filter((t) => {
+      .filter((t: Transaction) => {
         const d = new Date(t.createdAt);
         const now = new Date();
         return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
       })
-      .reduce((sum, t) => sum + t.amount, 0)
+      .reduce((sum: number, t: Transaction) => sum + t.amount, 0)
   );
 
   let formOpen = $state(false);
@@ -34,21 +44,11 @@
   let editingTransaction = $state<Transaction | null>(null);
   let deletingTransaction = $state<Transaction | null>(null);
 
-  async function loadData() {
-    loadingTx = true;
-    try {
-      const [catRes, txRes] = await Promise.all([
-        fetch('/api/categories'),
-        fetch('/api/transactions?limit=20')
-      ]);
-      const catData = await catRes.json();
-      const txData = await txRes.json();
-      if (catData.success) categories = catData.data;
-      if (txData.success) transactions = txData.data;
-    } catch {
-      toast.error('Failed to load data');
-    } finally {
-      loadingTx = false;
+  async function saveTransaction(data: CreateTransactionInput) {
+    if (editingTransaction) {
+      await updateTransactionMutation.mutateAsync({ ...data, id: editingTransaction.id });
+    } else {
+      await createTransactionMutation.mutateAsync(data);
     }
   }
 
@@ -70,18 +70,12 @@
   async function deleteTransaction(tx: Transaction) {
     if (!tx) return;
     try {
-      const res = await fetch(`/api/transactions/${tx.id}`, { method: 'DELETE' });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        toast.success('Transaction deleted');
-        deleteDialogOpen = false;
-        deletingTransaction = null;
-        await loadData();
-      } else {
-        toast.error(data.message || 'Failed to delete');
-      }
-    } catch {
-      toast.error('Failed to delete');
+      await deleteTransactionMutation.mutateAsync(tx);
+      toast.success('Transaction deleted');
+      deleteDialogOpen = false;
+      deletingTransaction = null;
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to delete');
     }
   }
 
@@ -105,8 +99,6 @@
       headerExtras.set({ showAddButton: false, thisMonth: null, loading: false });
     }
   });
-
-  onMount(loadData);
 </script>
 
 <div
@@ -188,7 +180,7 @@
   </div>
 </div>
 
-<TransactionForm bind:open={formOpen} {editingTransaction} {categories} onSaved={loadData} />
+<TransactionForm bind:open={formOpen} {editingTransaction} {categories} {saveTransaction} />
 
 <TransactionDeleteDialog
   bind:open={deleteDialogOpen}

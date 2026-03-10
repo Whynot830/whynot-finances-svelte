@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Button } from '$lib/components/ui/button';
   import { cn } from '$lib/utils';
-  import { PanelLeftIcon } from '@lucide/svelte';
+  import PanelLeft from '@lucide/svelte/icons/panel-left';
   import type { ComponentProps } from 'svelte';
   import { useSidebar } from './context.svelte';
 
@@ -30,6 +30,6 @@
   }}
   {...restProps}
 >
-  <PanelLeftIcon />
+  <PanelLeft />
   <span class="sr-only">Toggle Sidebar</span>
 </Button>
