@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Calendar as CalendarPrimitive } from 'bits-ui';
   import { cn, type WithoutChildrenOrChild } from '$lib/utils.js';
-  import { ChevronDown } from '@lucide/svelte';
+  import ChevronDown from '@lucide/svelte/icons/chevron-down';
 
   let {
     ref = $bindable(null),

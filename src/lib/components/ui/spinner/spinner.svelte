@@ -1,6 +1,6 @@
 <script lang="ts">
   import { cn } from '$lib/utils.js';
-  import { Loader2 } from '@lucide/svelte';
+  import Loader2 from '@lucide/svelte/icons/loader-2';
   import type { ComponentProps } from 'svelte';
 
   let { class: className, ...restProps }: ComponentProps<typeof Loader2> = $props();

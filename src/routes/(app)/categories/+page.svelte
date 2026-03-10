@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { categoriesApi, type CreateCategoryInput } from '$lib/api';
   import * as Card from '$lib/components/ui/card';
   import { Button } from '$lib/components/ui/button';
   import { Badge } from '$lib/components/ui/badge';
@@ -13,17 +13,15 @@
   import CategoryIcon from '$lib/components/category-icon.svelte';
   import { createSvelteTable, FlexRender } from '$lib/components/ui/data-table';
   import { createColumnHelper, getCoreRowModel, getPaginationRowModel } from '@tanstack/table-core';
-  import {
-    Plus,
-    Pencil,
-    Trash2,
-    Tags,
-    Loader2,
-    ChevronsLeft,
-    ChevronLeft,
-    ChevronRight,
-    ChevronsRight
-  } from '@lucide/svelte';
+  import Plus from '@lucide/svelte/icons/plus';
+  import Pencil from '@lucide/svelte/icons/pencil';
+  import Trash2 from '@lucide/svelte/icons/trash-2';
+  import Tags from '@lucide/svelte/icons/tags';
+  import Loader2 from '@lucide/svelte/icons/loader-2';
+  import ChevronsLeft from '@lucide/svelte/icons/chevrons-left';
+  import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+  import ChevronRight from '@lucide/svelte/icons/chevron-right';
+  import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
   import { readableColor } from '$lib/utils.js';
   import { toast } from 'svelte-sonner';
   import { superForm } from 'sveltekit-superforms';
@@ -33,17 +31,15 @@
   import { Skeleton } from '$lib/components/ui/skeleton';
   import { beforeNavigate } from '$app/navigation';
   import { openAddCategory } from '$lib/stores/header-store';
+  import type { Category } from '$lib/types';
 
-  type Category = {
-    id: number;
-    name: string;
-    icon: string | null;
-    color: string;
-    createdAt: string;
-  };
+  const categoriesQuery = categoriesApi.queries.useCategoriesList();
+  const createCategoryMutation = categoriesApi.mutations.useCreateCategory();
+  const updateCategoryMutation = categoriesApi.mutations.useUpdateCategory();
+  const deleteCategoryMutation = categoriesApi.mutations.useDeleteCategory();
 
-  let categories = $state<Category[]>([]);
-  let loading = $state(true);
+  const categories = $derived(categoriesQuery.data ?? []);
+  const loading = $derived(categoriesQuery.isPending);
   let saving = $state(false);
   let deleting = $state(false);
 
@@ -78,19 +74,6 @@
     '#64748b',
     '#6b7280'
   ];
-
-  async function loadCategories() {
-    loading = true;
-    try {
-      const res = await fetch('/api/categories');
-      const data = await res.json();
-      if (data.success) categories = data.data;
-    } catch {
-      toast.error('Failed to load categories');
-    } finally {
-      loading = false;
-    }
-  }
 
   function openCreate() {
     editingCategory = null;
@@ -127,29 +110,21 @@
 
     saving = true;
     try {
-      const url = editingCategory ? `/api/categories/${editingCategory.id}` : '/api/categories';
-      const method = editingCategory ? 'PUT' : 'POST';
+      const payload: CreateCategoryInput = {
+        name: formValues.name.trim(),
+        icon: formValues.icon,
+        color: formValues.color
+      };
 
-      const res = await fetch(url, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: formValues.name.trim(),
-          icon: formValues.icon,
-          color: formValues.color
-        })
-      });
-      const data = await res.json();
-
-      if (res.ok && data.success) {
-        toast.success(editingCategory ? 'Category updated' : 'Category created');
-        dialogOpen = false;
-        await loadCategories();
+      if (editingCategory) {
+        await updateCategoryMutation.mutateAsync({ ...payload, id: editingCategory.id });
       } else {
-        toast.error(data.message || 'Failed to save');
+        await createCategoryMutation.mutateAsync(payload);
       }
-    } catch {
-      toast.error('Failed to save');
+      toast.success(editingCategory ? 'Category updated' : 'Category created');
+      dialogOpen = false;
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to save');
     } finally {
       saving = false;
     }
@@ -159,19 +134,12 @@
     if (!deletingCategory) return;
     deleting = true;
     try {
-      const res = await fetch(`/api/categories/${deletingCategory.id}`, { method: 'DELETE' });
-      const data = await res.json();
-
-      if (res.ok && data.success) {
-        toast.success('Category deleted');
-        deleteDialogOpen = false;
-        deletingCategory = null;
-        await loadCategories();
-      } else {
-        toast.error(data.message || 'Failed to delete');
-      }
-    } catch {
-      toast.error('Failed to delete');
+      await deleteCategoryMutation.mutateAsync(deletingCategory);
+      toast.success('Category deleted');
+      deleteDialogOpen = false;
+      deletingCategory = null;
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to delete');
     } finally {
       deleting = false;
     }
@@ -221,8 +189,6 @@
       openAddCategory.set(false);
     }
   });
-
-  onMount(loadCategories);
 </script>
 
 <div class="flex h-full flex-col sm:p-4 md:p-6">

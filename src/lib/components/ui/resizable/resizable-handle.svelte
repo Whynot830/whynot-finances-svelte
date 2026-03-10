@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { GripVertical } from '@lucide/svelte';
+  import GripVertical from '@lucide/svelte/icons/grip-vertical';
   import * as ResizablePrimitive from 'paneforge';
   import { cn, type WithoutChildrenOrChild } from '$lib/utils.js';
 

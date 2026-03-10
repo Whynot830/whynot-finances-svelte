@@ -1,5 +1,9 @@
 <script lang="ts">
-  import { CircleCheck, Info, Loader2, OctagonX, TriangleAlert } from '@lucide/svelte';
+  import CircleCheck from '@lucide/svelte/icons/circle-check';
+  import Info from '@lucide/svelte/icons/info';
+  import Loader2 from '@lucide/svelte/icons/loader-2';
+  import OctagonX from '@lucide/svelte/icons/octagon-x';
+  import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 
   import { Toaster as Sonner, type ToasterProps as SonnerProps } from 'svelte-sonner';
   import { theme } from '$lib/components/theme/theme.js';

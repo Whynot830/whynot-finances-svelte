@@ -9,7 +9,10 @@
   import * as Popover from '$lib/components/ui/popover';
   import { Calendar } from '$lib/components/ui/calendar';
   import { IconDisplay } from '$lib/components/ui/icon-picker';
-  import { Check, ChevronsUpDown, CalendarIcon, Loader2 } from '@lucide/svelte';
+  import Check from '@lucide/svelte/icons/check';
+  import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';
+  import CalendarIcon from '@lucide/svelte/icons/calendar';
+  import Loader2 from '@lucide/svelte/icons/loader-2';
   import { superForm } from 'sveltekit-superforms';
   import { defaults } from 'sveltekit-superforms';
   import { zod4, zod4Client } from 'sveltekit-superforms/adapters';
@@ -23,6 +26,7 @@
     initialData,
     editingTransaction = null,
     categories = [],
+    saveTransaction,
     onSaved = () => {},
     onCancel = () => {},
     open = $bindable(false)
@@ -35,6 +39,12 @@
     };
     editingTransaction?: Transaction | null;
     categories?: Category[];
+    saveTransaction: (data: {
+      categoryId: number;
+      amount: number;
+      description?: string | null;
+      createdAt: string;
+    }) => Promise<void>;
     onSaved?: () => void | Promise<void>;
     onCancel?: () => void;
     open?: boolean;
@@ -79,35 +89,21 @@
 
     saving = true;
     try {
-      const url = editingTransaction
-        ? `/api/transactions/${editingTransaction.id}`
-        : '/api/transactions';
-      const method = editingTransaction ? 'PUT' : 'POST';
       const formValues = $formData as TransactionFormData;
-      const amountRubles = formValues.amount;
       const dateObj = new Date(String(formValues.date) + 'T12:00:00');
+      const payload = {
+        categoryId: formValues.categoryId,
+        amount: Math.round(formValues.amount * 100),
+        description: (formValues.description ?? '')?.trim() || null,
+        createdAt: dateObj.toISOString()
+      };
 
-      const res = await fetch(url, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          categoryId: formValues.categoryId,
-          amount: Math.round(amountRubles * 100),
-          description: (formValues.description ?? '')?.trim() || null,
-          createdAt: dateObj.toISOString()
-        })
-      });
-      const data = await res.json();
-
-      if (res.ok && data.success) {
-        toast.success(editingTransaction ? 'Transaction updated' : 'Expense added');
-        open = false;
-        await onSaved();
-      } else {
-        toast.error(data.message || 'Failed to save');
-      }
-    } catch {
-      toast.error('Failed to save');
+      await saveTransaction(payload);
+      toast.success(editingTransaction ? 'Transaction updated' : 'Expense added');
+      open = false;
+      await onSaved();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to save');
     } finally {
       saving = false;
     }

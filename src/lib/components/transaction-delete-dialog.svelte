@@ -1,7 +1,6 @@
 <script lang="ts">
   import * as AlertDialog from '$lib/components/ui/alert-dialog';
-  import { Button } from '$lib/components/ui/button';
-  import { Loader2 } from '@lucide/svelte';
+  import Loader2 from '@lucide/svelte/icons/loader-2';
   import { formatAmount } from '$lib/utils/format';
   import type { Transaction } from '$lib/types';
 

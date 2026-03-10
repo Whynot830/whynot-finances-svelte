@@ -1,7 +1,11 @@
 <script lang="ts">
   import { page } from '$app/state';
   import { enhance } from '$app/forms';
-  import { Tags, ChartColumn, RussianRuble, LayoutGrid, LogOut } from '@lucide/svelte';
+  import Tags from '@lucide/svelte/icons/tags';
+  import ChartColumn from '@lucide/svelte/icons/chart-column';
+  import RussianRuble from '@lucide/svelte/icons/russian-ruble';
+  import LayoutGrid from '@lucide/svelte/icons/layout-grid';
+  import LogOut from '@lucide/svelte/icons/log-out';
   import * as Sidebar from '$lib/components/ui/sidebar';
   import * as Tooltip from '$lib/components/ui/tooltip';
   import ThemeSwitch from '$lib/components/theme/theme-switch.svelte';
@@ -21,7 +25,7 @@
 </script>
 
 <Sidebar.Root>
-  <Sidebar.Header class="border-b">
+  <Sidebar.Header class="border-b px-4 py-3">
     <div class="flex items-center gap-2">
       <div
         class=" flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground"
