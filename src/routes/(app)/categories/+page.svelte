@@ -1,27 +1,24 @@
 <script lang="ts">
   import { categoriesApi, type CreateCategoryInput } from '$lib/api';
+  import { createDeleteCategoryHandler } from '$lib/actions/categories';
+  import { PRESET_COLORS } from '$lib/constants/colors';
   import * as Card from '$lib/components/ui/card';
   import { Button } from '$lib/components/ui/button';
   import { Badge } from '$lib/components/ui/badge';
   import { Input } from '$lib/components/ui/input';
   import * as Form from '$lib/components/ui/form';
   import * as Dialog from '$lib/components/ui/dialog';
-  import * as AlertDialog from '$lib/components/ui/alert-dialog';
   import * as Select from '$lib/components/ui/select';
   import * as Empty from '$lib/components/ui/empty';
   import { IconPicker } from '$lib/components/ui/icon-picker';
   import CategoryIcon from '$lib/components/category-icon.svelte';
-  import { createSvelteTable, FlexRender } from '$lib/components/ui/data-table';
+  import { createSvelteTable, FlexRender, TablePagination } from '$lib/components/ui/data-table';
   import { createColumnHelper, getCoreRowModel, getPaginationRowModel } from '@tanstack/table-core';
   import Plus from '@lucide/svelte/icons/plus';
   import Pencil from '@lucide/svelte/icons/pencil';
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import Tags from '@lucide/svelte/icons/tags';
   import Loader2 from '@lucide/svelte/icons/loader-2';
-  import ChevronsLeft from '@lucide/svelte/icons/chevrons-left';
-  import ChevronLeft from '@lucide/svelte/icons/chevron-left';
-  import ChevronRight from '@lucide/svelte/icons/chevron-right';
-  import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
   import { readableColor } from '$lib/utils.js';
   import { toast } from 'svelte-sonner';
   import { superForm } from 'sveltekit-superforms';
@@ -32,7 +29,8 @@
   import { beforeNavigate } from '$app/navigation';
   import { openAddCategory } from '$lib/stores/header-store';
   import type { Category } from '$lib/types';
-
+  import CategoryDeleteDialog from '$lib/components/category-delete-dialog.svelte';
+  import { cn } from '$lib/utils';
   const categoriesQuery = categoriesApi.queries.useCategoriesList();
   const createCategoryMutation = categoriesApi.mutations.useCreateCategory();
   const updateCategoryMutation = categoriesApi.mutations.useUpdateCategory();
@@ -41,14 +39,12 @@
   const categories = $derived(categoriesQuery.data ?? []);
   const loading = $derived(categoriesQuery.isPending);
   let saving = $state(false);
-  let deleting = $state(false);
 
   let dialogOpen = $state(false);
   let deleteDialogOpen = $state(false);
   let editingCategory = $state<Category | null>(null);
   let deletingCategory = $state<Category | null>(null);
 
-  const PAGE_SIZE_OPTIONS = [10, 15, 25, 50] as const;
   let pagination = $state({ pageIndex: 0, pageSize: 15 });
 
   function getInitialData(cat: Category | null) {
@@ -61,19 +57,6 @@
     validators: zod4Client(categorySchema)
   });
   const { form: formData, enhance, validateForm } = form;
-
-  const PRESET_COLORS = [
-    '#ef4444',
-    '#f97316',
-    '#eab308',
-    '#22c55e',
-    '#06b6d4',
-    '#3b82f6',
-    '#a855f7',
-    '#ec4899',
-    '#64748b',
-    '#6b7280'
-  ];
 
   function openCreate() {
     editingCategory = null;
@@ -130,20 +113,12 @@
     }
   }
 
-  async function deleteCategory() {
-    if (!deletingCategory) return;
-    deleting = true;
-    try {
-      await deleteCategoryMutation.mutateAsync(deletingCategory);
-      toast.success('Category deleted');
+  const deleteCategory = createDeleteCategoryHandler(deleteCategoryMutation, {
+    onSuccess: () => {
       deleteDialogOpen = false;
       deletingCategory = null;
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to delete');
-    } finally {
-      deleting = false;
     }
-  }
+  });
 
   const colHelper = createColumnHelper<Category>();
   const columns = [
@@ -294,83 +269,7 @@
             </tbody>
           </table>
         </div>
-        <div
-          class="flex shrink-0 items-center justify-between gap-2 border-t px-6 pt-3 sm:gap-4 md:gap-6"
-        >
-          <p class="text-xs text-muted-foreground">
-            {table.getRowModel().rows.length} of {table.getFilteredRowModel().rows.length} categories
-          </p>
-          <div class="flex items-center gap-2 sm:gap-4 md:gap-6">
-            <div class="flex items-center gap-2 text-xs">
-              <Select.Root
-                type="single"
-                value={String(pagination.pageSize)}
-                onValueChange={(v) => {
-                  if (v != null) {
-                    pagination = { pageIndex: 0, pageSize: Number(v) };
-                  }
-                }}
-              >
-                <Select.Trigger class="w-14" size="sm">
-                  {pagination.pageSize}
-                </Select.Trigger>
-                <Select.Content>
-                  {#each PAGE_SIZE_OPTIONS as size}
-                    <Select.Item value={String(size)} label={String(size)}>{size}</Select.Item>
-                  {/each}
-                </Select.Content>
-              </Select.Root>
-              <span class="text-muted-foreground">per page</span>
-            </div>
-            {#if table.getPageCount() > 1}
-              <div class="flex items-center gap-1">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  class="size-8"
-                  disabled={!table.getCanPreviousPage()}
-                  onclick={() => table.setPageIndex(0)}
-                  aria-label="First page"
-                >
-                  <ChevronsLeft />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  class="size-8"
-                  disabled={!table.getCanPreviousPage()}
-                  onclick={() => table.previousPage()}
-                  aria-label="Previous page"
-                >
-                  <ChevronLeft />
-                </Button>
-                <span class="shrink-0 px-2 text-center text-sm whitespace-nowrap">
-                  {pagination.pageIndex + 1} / {table.getPageCount()}
-                </span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  class="size-8"
-                  disabled={!table.getCanNextPage()}
-                  onclick={() => table.nextPage()}
-                  aria-label="Next page"
-                >
-                  <ChevronRight />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  class="size-8"
-                  disabled={!table.getCanNextPage()}
-                  onclick={() => table.setPageIndex(table.getPageCount() - 1)}
-                  aria-label="Last page"
-                >
-                  <ChevronsRight />
-                </Button>
-              </div>
-            {/if}
-          </div>
-        </div>
+        <TablePagination {table} itemLabel="categories" />
       </Card.Content>
     </Card.Root>
   {/if}
@@ -484,26 +383,11 @@
   </Dialog.Content>
 </Dialog.Root>
 
-<AlertDialog.Root bind:open={deleteDialogOpen}>
-  <AlertDialog.Content>
-    <AlertDialog.Header>
-      <AlertDialog.Title>Delete category?</AlertDialog.Title>
-      <AlertDialog.Description>
-        The category "{deletingCategory?.name}" will be permanently deleted. This action cannot be
-        undone. Categories with existing transactions cannot be deleted.
-      </AlertDialog.Description>
-    </AlertDialog.Header>
-    <AlertDialog.Footer>
-      <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
-      <AlertDialog.Action
-        onclick={deleteCategory}
-        class="text-destructive-foreground bg-destructive hover:bg-destructive/90"
-      >
-        {#if deleting}
-          <Loader2 class="mr-2 animate-spin" />
-        {/if}
-        Delete
-      </AlertDialog.Action>
-    </AlertDialog.Footer>
-  </AlertDialog.Content>
-</AlertDialog.Root>
+<CategoryDeleteDialog
+  bind:open={deleteDialogOpen}
+  category={deletingCategory}
+  onConfirm={() => {
+    if (deletingCategory) deleteCategory(deletingCategory);
+  }}
+  onCancel={() => (deletingCategory = null)}
+/>

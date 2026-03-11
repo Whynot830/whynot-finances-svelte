@@ -3,6 +3,7 @@
   import Loader2 from '@lucide/svelte/icons/loader-2';
   import { formatAmount } from '$lib/utils/format';
   import type { Transaction } from '$lib/types';
+  import { buttonVariants } from './ui/button';
 
   let {
     open = $bindable(false),
@@ -37,7 +38,7 @@
         {#if transaction}
           The expense of {formatAmount(transaction.amount)}
           {transaction.description ? ` "${transaction.description}"` : ''}
-          will be permanently deleted. This action cannot be undone.
+          will be permanently deleted. This action cannot be undone
         {/if}
       </AlertDialog.Description>
     </AlertDialog.Header>
@@ -45,7 +46,7 @@
       <AlertDialog.Cancel onclick={onCancel}>Cancel</AlertDialog.Cancel>
       <AlertDialog.Action
         onclick={handleConfirm}
-        class="text-destructive-foreground bg-destructive hover:bg-destructive/90"
+        class={buttonVariants({ variant: 'destructive', size: 'sm' })}
       >
         {#if deleting}
           <Loader2 class="mr-2 animate-spin" />

@@ -10,7 +10,6 @@
   import { headerExtras, openAddExpense, openAddCategory } from '$lib/stores/header-store';
   import { formatAmount } from '$lib/utils/format';
   import Plus from '@lucide/svelte/icons/plus';
-  import favicon from '$lib/assets/favicon.svg';
   import '../../styles/app.css';
 
   const queryClient = new QueryClient({
@@ -36,10 +35,10 @@
 </script>
 
 <QueryClientProvider client={queryClient}>
-  <Toaster richColors position="top-center" />
   <Sidebar.Provider class="h-dvh min-h-0 overflow-hidden">
     <AppSidebar />
     <Sidebar.Inset class="min-h-0">
+      <Toaster richColors position="top-center" />
       <header class="flex shrink-0 items-center gap-2 border-b px-4 py-3">
         <Sidebar.Trigger class="-ml-1" />
         <h1 class="text-lg font-semibold">{pageTitle}</h1>
@@ -81,7 +80,6 @@
 </QueryClientProvider>
 
 <svelte:head>
-  <link rel="icon" href={favicon} />
   <!-- Apply theme before render to prevent flash -->
   {@html `<script>(function(){var t=localStorage.getItem('theme');var d=t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');else document.documentElement.classList.remove('dark');})()</script>`}
 </svelte:head>
