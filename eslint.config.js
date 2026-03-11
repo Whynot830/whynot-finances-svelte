@@ -26,7 +26,7 @@ export default defineConfig(
     },
     rules: {
       // Unused imports rules
-      'unused-imports/no-unused-imports': 'warn',
+      'unused-imports/no-unused-imports': 'error',
       // Import plugin rules
       'import/order': [
         'error',
@@ -49,7 +49,7 @@ export default defineConfig(
       ],
       'import/no-duplicates': 'error',
       '@typescript-eslint/no-unused-vars': [
-        'warn',
+        'error',
         {
           argsIgnorePattern: '^_',
           varsIgnorePattern: '^_',
@@ -74,9 +74,9 @@ export default defineConfig(
     },
     rules: {
       'svelte/valid-compile': 'off',
-      'unused-imports/no-unused-imports': 'off',
+      'unused-imports/no-unused-imports': 'error',
       '@typescript-eslint/no-unused-vars': [
-        'warn',
+        'error',
         {
           argsIgnorePattern: '^_',
           varsIgnorePattern: '^_',

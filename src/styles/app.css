@@ -18,7 +18,7 @@
   --secondary-foreground: oklch(0.01 0.1 110);
   --muted: oklch(0.97 0.15 285);
   --muted-foreground: oklch(0.55 0.01 110);
-  --accent: oklch(0.95 0.1 285);
+  --accent: oklch(0.92 0.1 285);
   --accent-foreground: oklch(0.01 0.05 110);
   --destructive: oklch(0.5 0.275 25);
   --border: oklch(0.2 0.1 285 / 0.075);
@@ -118,7 +118,6 @@
   @font-face {
     font-family: 'Geist';
     src: url('/Geist.ttf');
-    font-display: swap;
   }
 
   * {

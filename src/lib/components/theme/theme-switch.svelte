@@ -15,11 +15,11 @@
       {#snippet child({ props })}
         <Button variant="ghost" size="icon" {...props}>
           {#if $theme === 'dark'}
-            <Moon class="size-[1.2rem]" />
+            <Moon class="size-5" />
           {:else if $theme === 'light'}
-            <Sun class="size-[1.2rem]" />
+            <Sun class="size-5" />
           {:else}
-            <Monitor class="size-[1.2rem]" />
+            <Monitor class="size-5" />
           {/if}
           <span class="sr-only">Toggle theme</span>
         </Button>

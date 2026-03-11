@@ -1,13 +1,16 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { toast } from 'svelte-sonner';
   import { transactionsApi, categoriesApi, type CreateTransactionInput } from '$lib/api';
+  import {
+    createDeleteTransactionHandler,
+    createSaveTransactionHandler
+  } from '$lib/actions/transactions';
   import * as Card from '$lib/components/ui/card';
   import { Button } from '$lib/components/ui/button';
   import { Badge } from '$lib/components/ui/badge';
   import { Input } from '$lib/components/ui/input';
   import { IconDisplay } from '$lib/components/ui/icon-picker';
-  import { createSvelteTable, FlexRender } from '$lib/components/ui/data-table';
+  import { createSvelteTable, FlexRender, TablePagination } from '$lib/components/ui/data-table';
   import {
     createColumnHelper,
     getCoreRowModel,
@@ -23,10 +26,6 @@
   import ArrowDown from '@lucide/svelte/icons/arrow-down';
   import Check from '@lucide/svelte/icons/check';
   import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';
-  import ChevronsLeft from '@lucide/svelte/icons/chevrons-left';
-  import ChevronLeft from '@lucide/svelte/icons/chevron-left';
-  import ChevronRight from '@lucide/svelte/icons/chevron-right';
-  import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
   import CalendarRange from '@lucide/svelte/icons/calendar-range';
   import X from '@lucide/svelte/icons/x';
   import Pencil from '@lucide/svelte/icons/pencil';
@@ -35,7 +34,6 @@
   import * as Popover from '$lib/components/ui/popover';
   import * as Combobox from '$lib/components/ui/combobox';
   import * as Command from '$lib/components/ui/command';
-  import * as Select from '$lib/components/ui/select';
   import { Calendar } from '$lib/components/ui/calendar';
   import {
     getLocalTimeZone,
@@ -61,13 +59,11 @@
   const categories = $derived(categoriesQuery.data ?? []);
   const loading = $derived(transactionsQuery.isPending || categoriesQuery.isPending);
 
-  async function saveTransaction(data: CreateTransactionInput) {
-    if (editingTransaction) {
-      await updateTransactionMutation.mutateAsync({ ...data, id: editingTransaction.id });
-    } else {
-      await createTransactionMutation.mutateAsync(data);
-    }
-  }
+  const saveTransaction = createSaveTransactionHandler(
+    createTransactionMutation,
+    updateTransactionMutation,
+    () => editingTransaction
+  );
 
   let formOpen = $state(false);
   let editingTransaction = $state<Transaction | null>(null);
@@ -77,7 +73,6 @@
   let sorting = $state<SortingState>([{ id: 'createdAt', desc: true }]);
   let columnFilters = $state<ColumnFiltersState>([]);
   let globalFilter = $state('');
-  const PAGE_SIZE_OPTIONS = [10, 15, 25, 50] as const;
   let pagination = $state({ pageIndex: 0, pageSize: 15 });
   let dateFrom = $state<CalendarDateType | undefined>(undefined);
   let dateTo = $state<CalendarDateType | undefined>(undefined);
@@ -139,17 +134,12 @@
     deleteDialogOpen = true;
   }
 
-  async function deleteTransaction(tx: Transaction) {
-    if (!tx) return;
-    try {
-      await deleteTransactionMutation.mutateAsync(tx);
-      toast.success('Transaction deleted');
+  const deleteTransaction = createDeleteTransactionHandler(deleteTransactionMutation, {
+    onSuccess: () => {
       deleteDialogOpen = false;
       deletingTransaction = null;
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to delete transaction');
     }
-  }
+  });
 
   const colHelper = createColumnHelper<Transaction>();
   const columns = [
@@ -477,83 +467,7 @@
             </tbody>
           </table>
         </div>
-        <div
-          class="flex shrink-0 items-center justify-between gap-2 border-t px-6 pt-3 sm:gap-4 md:gap-6"
-        >
-          <p class="text-xs text-muted-foreground">
-            {table.getRowModel().rows.length} of {table.getFilteredRowModel().rows.length} transactions
-          </p>
-          <div class="flex items-center gap-2 sm:gap-4 md:gap-6">
-            <div class="flex items-center gap-2 text-xs">
-              <Select.Root
-                type="single"
-                value={String(pagination.pageSize)}
-                onValueChange={(v) => {
-                  if (v != null) {
-                    pagination = { pageIndex: 0, pageSize: Number(v) };
-                  }
-                }}
-              >
-                <Select.Trigger class="w-14" size="sm">
-                  {pagination.pageSize}
-                </Select.Trigger>
-                <Select.Content>
-                  {#each PAGE_SIZE_OPTIONS as size}
-                    <Select.Item value={String(size)} label={String(size)}>{size}</Select.Item>
-                  {/each}
-                </Select.Content>
-              </Select.Root>
-              <span class="text-muted-foreground">per page</span>
-            </div>
-            {#if table.getPageCount() > 1}
-              <div class="flex items-center gap-1">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  class="size-8"
-                  disabled={!table.getCanPreviousPage()}
-                  onclick={() => table.setPageIndex(0)}
-                  aria-label="First page"
-                >
-                  <ChevronsLeft class="size-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  class="size-8"
-                  disabled={!table.getCanPreviousPage()}
-                  onclick={() => table.previousPage()}
-                  aria-label="Previous page"
-                >
-                  <ChevronLeft class="size-4" />
-                </Button>
-                <span class="shrink-0 px-2 text-center text-sm whitespace-nowrap">
-                  {pagination.pageIndex + 1} / {table.getPageCount()}
-                </span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  class="size-8"
-                  disabled={!table.getCanNextPage()}
-                  onclick={() => table.nextPage()}
-                  aria-label="Next page"
-                >
-                  <ChevronRight class="size-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  class="size-8"
-                  disabled={!table.getCanNextPage()}
-                  onclick={() => table.setPageIndex(table.getPageCount() - 1)}
-                  aria-label="Last page"
-                >
-                  <ChevronsRight class="size-4" />
-                </Button>
-              </div>
-            {/if}
-          </div>
-        </div>
+        <TablePagination {table} itemLabel="transactions" />
       </Card.Content>
     </Card.Root>
   {/if}

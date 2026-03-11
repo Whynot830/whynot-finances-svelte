@@ -1,7 +1,10 @@
 <script lang="ts">
   import { beforeNavigate } from '$app/navigation';
-  import { toast } from 'svelte-sonner';
   import type { Transaction } from '$lib/types';
+  import {
+    createDeleteTransactionHandler,
+    createSaveTransactionHandler
+  } from '$lib/actions/transactions';
   import { transactionsApi, categoriesApi, type CreateTransactionInput } from '$lib/api';
   import { Button } from '$lib/components/ui/button';
   import { Badge } from '$lib/components/ui/badge';
@@ -44,13 +47,11 @@
   let editingTransaction = $state<Transaction | null>(null);
   let deletingTransaction = $state<Transaction | null>(null);
 
-  async function saveTransaction(data: CreateTransactionInput) {
-    if (editingTransaction) {
-      await updateTransactionMutation.mutateAsync({ ...data, id: editingTransaction.id });
-    } else {
-      await createTransactionMutation.mutateAsync(data);
-    }
-  }
+  const saveTransaction = createSaveTransactionHandler(
+    createTransactionMutation,
+    updateTransactionMutation,
+    () => editingTransaction
+  );
 
   function openCreate() {
     editingTransaction = null;
@@ -67,17 +68,12 @@
     deleteDialogOpen = true;
   }
 
-  async function deleteTransaction(tx: Transaction) {
-    if (!tx) return;
-    try {
-      await deleteTransactionMutation.mutateAsync(tx);
-      toast.success('Transaction deleted');
+  const deleteTransaction = createDeleteTransactionHandler(deleteTransactionMutation, {
+    onSuccess: () => {
       deleteDialogOpen = false;
       deletingTransaction = null;
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to delete');
     }
-  }
+  });
 
   $effect(() => {
     headerExtras.set({

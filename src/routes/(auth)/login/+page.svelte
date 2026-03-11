@@ -1,22 +1,21 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
   import type { ActionData } from './$types';
-  import favicon from '$lib/assets/favicon.svg';
   import '../../../styles/app.css';
   import { Button } from '$lib/components/ui/button';
   import { Spinner } from '$lib/components/ui/spinner';
   import * as Card from '$lib/components/ui/card';
+  import ThemeSwitch from '$lib/components/theme/theme-switch.svelte';
 
   let { form }: { form: ActionData } = $props();
   let loadingProvider = $state<'github' | 'google' | null>(null);
 </script>
 
 <svelte:head>
-  <link rel="icon" href={favicon} />
   {@html `<script>(function(){var t=localStorage.getItem('theme');var d=t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');else document.documentElement.classList.remove('dark');})()</script>`}
 </svelte:head>
 
-<div class="flex min-h-dvh items-center justify-center bg-background px-4">
+<div class="relative flex min-h-dvh items-center justify-center bg-background px-4">
   <div class="mb-20 w-full max-w-sm">
     <div class="mb-8 text-center">
       <div class="mb-4 flex justify-center">
@@ -118,5 +117,9 @@
     <p class="mt-4 h-6 text-center text-sm text-destructive">
       {form?.message}
     </p>
+  </div>
+
+  <div class="fixed right-4 bottom-4 z-10">
+    <ThemeSwitch class="border-border shadow-sm" />
   </div>
 </div>
