@@ -43,6 +43,17 @@ export function formatMonth(ym: string): string {
 }
 
 /**
+ * Format YYYY-MM string to month only label (e.g. "Mar").
+ */
+export function formatMonthShort(ym: string): string {
+  const [year, month] = ym.split('-').map(Number);
+  const monthStr = new Intl.DateTimeFormat('en-US', { month: 'short' }).format(
+    new Date(year, month - 1, 1)
+  );
+  return monthStr;
+}
+
+/**
  * Format YYYY-MM string to short chart label (e.g. "Jan '25").
  */
 export function formatMonthChart(ym: string): string {

@@ -1,5 +1,6 @@
 import { createQuery, createMutation, useQueryClient } from '@tanstack/svelte-query';
 import { apiFetch } from './client';
+import { analyticsKeys } from './analytics-api';
 import type { Category, Transaction } from '$lib/types';
 
 export const transactionKeys = {
@@ -61,6 +62,7 @@ export const mutations = {
         }),
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: transactionKeys.all });
+        queryClient.invalidateQueries({ queryKey: analyticsKeys.all });
       }
     }));
   },
@@ -75,6 +77,7 @@ export const mutations = {
         }),
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: transactionKeys.all });
+        queryClient.invalidateQueries({ queryKey: analyticsKeys.all });
       }
     }));
   },
@@ -86,6 +89,7 @@ export const mutations = {
         apiFetch(`/api/transactions/${tx.id}`, { method: 'DELETE' }),
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: transactionKeys.all });
+        queryClient.invalidateQueries({ queryKey: analyticsKeys.all });
       }
     }));
   }

@@ -7,38 +7,15 @@
   import { Skeleton } from '$lib/components/ui/skeleton';
   import { Spinner } from '$lib/components/ui/spinner';
   import { AreaChart, Area, BarChart, ChartClipPath, PieChart, Text } from 'layerchart';
-  import { curveNatural } from 'd3-shape';
+  import { curveCatmullRom } from 'd3-shape';
   import { cubicInOut } from 'svelte/easing';
-  import { formatAmount, formatMonth, formatMonthChart } from '$lib/utils/format';
+  import { formatAmount, formatMonth, formatMonthChart, formatMonthShort } from '$lib/utils/format';
   import { IconDisplay } from '$lib/components/ui/icon-picker';
   import CategoryIcon from '$lib/components/category-icon.svelte';
-  import { toast } from 'svelte-sonner';
   import { readableColor } from '$lib/utils.js';
   import ChevronLeft from '@lucide/svelte/icons/chevron-left';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
-
-  type Category = {
-    id: number;
-    name: string;
-    icon: string | null;
-    color: string;
-  };
-
-  type MonthlyTotal = { month: string; total: number };
-  type CategoryTotal = {
-    categoryId: number;
-    name: string;
-    icon: string | null;
-    color: string;
-    total: number;
-  };
-  type BreakdownRow = {
-    month: string;
-    categoryId: number;
-    name: string;
-    color: string;
-    total: number;
-  };
+  import { Input } from '$lib/components/ui/input';
 
   let selectedMonth = $state('');
 
@@ -55,43 +32,43 @@
     analyticsQuery.isPending || transactionsQuery.isPending || categoriesQuery.isPending
   );
 
-  let availableMonths = $derived([...new Set(monthlyTotals.map((m) => m.month))].sort());
+  const monthMin = $derived(
+    monthlyTotals.length > 0 ? monthlyTotals[0]!.month : new Date().toISOString().slice(0, 7)
+  );
+  const monthMax = $derived(
+    monthlyTotals.length > 0
+      ? monthlyTotals[monthlyTotals.length - 1]!.month
+      : new Date().toISOString().slice(0, 7)
+  );
+
+  const yearOptions = $derived.by(() => {
+    const minY = Number(monthMin.slice(0, 4));
+    const maxY = Number(monthMax.slice(0, 4));
+    return Array.from({ length: maxY - minY + 1 }, (_, i) => minY + i);
+  });
 
   let selectedPieCategories = $state<Set<number>>(new Set());
   let selectedBarCategories = $state<Set<number>>(new Set());
 
+  const currentYear = new Date().getFullYear();
   let selectedAreaYear = $state('');
   let selectedBarYear = $state('');
 
   $effect(() => {
     const totals = monthlyTotals;
-    if (totals.length > 0 && !selectedMonth) {
-      selectedMonth = totals[totals.length - 1].month;
-      const latestYear = totals[totals.length - 1].month.slice(0, 4);
-      selectedAreaYear = latestYear;
-      selectedBarYear = latestYear;
+    const opts = yearOptions;
+    if (totals.length > 0 && opts.length > 0 && !selectedMonth) {
+      selectedMonth = totals[totals.length - 1]!.month;
+      const latestYear = Number(totals[totals.length - 1]!.month.slice(0, 4));
+      if (opts.includes(latestYear)) {
+        selectedAreaYear = String(latestYear);
+        selectedBarYear = String(latestYear);
+      } else {
+        selectedAreaYear = String(opts[opts.length - 1] ?? currentYear);
+        selectedBarYear = String(opts[opts.length - 1] ?? currentYear);
+      }
     }
   });
-
-  function onMonthChange(month: string) {
-    selectedMonth = month;
-  }
-
-  function prevMonth() {
-    const idx = availableMonths.indexOf(selectedMonth);
-    if (idx > 0) onMonthChange(availableMonths[idx - 1]);
-  }
-
-  function nextMonth() {
-    const idx = availableMonths.indexOf(selectedMonth);
-    if (idx >= 0 && idx < availableMonths.length - 1) {
-      onMonthChange(availableMonths[idx + 1]);
-    }
-  }
-
-  const availableYears = $derived(
-    [...new Set(monthlyTotals.map((m) => m.month.slice(0, 4)))].sort()
-  );
 
   function allMonthsForYear(year: string) {
     return Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, '0')}`);
@@ -168,39 +145,13 @@
 
 <div class="container mx-auto max-w-6xl space-y-4 p-4 md:p-8">
   <div class="flex items-center gap-2">
-    <Button
-      variant="outline"
-      size="icon"
-      disabled={loading || availableMonths.indexOf(selectedMonth) <= 0}
-      onclick={prevMonth}
-      aria-label="Previous month"
-    >
-      <ChevronLeft />
-    </Button>
-    <Select.Root
-      type="single"
-      value={selectedMonth}
-      onValueChange={onMonthChange}
+    <Input
+      type="month"
+      bind:value={selectedMonth}
+      min={monthMin}
+      max={monthMax}
       disabled={loading}
-    >
-      <Select.Trigger class="min-w-32 max-sm:w-full!">
-        {selectedMonth ? formatMonth(selectedMonth) : 'Select month'}
-      </Select.Trigger>
-      <Select.Content>
-        {#each availableMonths as m}
-          <Select.Item value={m} label={formatMonth(m)}>{formatMonth(m)}</Select.Item>
-        {/each}
-      </Select.Content>
-    </Select.Root>
-    <Button
-      variant="outline"
-      size="icon"
-      disabled={loading || availableMonths.indexOf(selectedMonth) >= availableMonths.length - 1}
-      onclick={nextMonth}
-      aria-label="Next month"
-    >
-      <ChevronRight />
-    </Button>
+    />
   </div>
 
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -236,127 +187,6 @@
         {/if}
       </Card.Content>
     </Card.Root>
-    <Card.Root class="sm:col-span-2">
-      <Card.Header>
-        <Card.Title class="text-base">Monthly spending trend</Card.Title>
-        <Card.Description>Total expenses by month</Card.Description>
-        <Card.Action>
-          <div class="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="icon"
-              class="size-7"
-              disabled={loading || availableYears.indexOf(selectedAreaYear) <= 0}
-              onclick={() => {
-                const idx = availableYears.indexOf(selectedAreaYear);
-                if (idx > 0) selectedAreaYear = availableYears[idx - 1];
-              }}
-              aria-label="Previous year"
-            >
-              <ChevronLeft class="size-4" />
-            </Button>
-            <Select.Root
-              type="single"
-              value={selectedAreaYear}
-              onValueChange={(v) => (selectedAreaYear = v)}
-              disabled={loading}
-            >
-              <Select.Trigger size="sm" class="min-w-16">
-                {selectedAreaYear || '—'}
-              </Select.Trigger>
-              <Select.Content>
-                {#each availableYears as y}
-                  <Select.Item value={y} label={y}>{y}</Select.Item>
-                {/each}
-              </Select.Content>
-            </Select.Root>
-            <Button
-              variant="ghost"
-              size="icon"
-              class="size-7"
-              disabled={loading ||
-                availableYears.indexOf(selectedAreaYear) >= availableYears.length - 1}
-              onclick={() => {
-                const idx = availableYears.indexOf(selectedAreaYear);
-                if (idx < availableYears.length - 1) selectedAreaYear = availableYears[idx + 1];
-              }}
-              aria-label="Next year"
-            >
-              <ChevronRight class="size-4" />
-            </Button>
-          </div>
-        </Card.Action>
-      </Card.Header>
-      <Card.Content class="flex-1">
-        {#if loading}
-          <Skeleton class="h-56 w-full" />
-        {:else if areaChartData.length === 0}
-          <div
-            class="flex h-full min-h-48 items-center justify-center text-sm text-muted-foreground"
-          >
-            No data
-          </div>
-        {:else}
-          {@const chartConfig = { total: { label: 'Expenses', color: 'var(--chart-1)' } }}
-          <Chart.Container config={chartConfig} class="max-h-96 min-h-56 w-full pb-12">
-            <AreaChart
-              data={areaChartData}
-              x="month"
-              axis="x"
-              yPadding={[10, 10]}
-              series={[{ key: 'total', label: 'Expenses ₽', color: 'var(--chart-1)' }]}
-              props={{
-                area: {
-                  curve: curveNatural,
-                  'fill-opacity': 0.4,
-                  line: { class: 'stroke-1' },
-                  motion: 'tween'
-                },
-                xAxis: {
-                  format: (d: string) => formatMonthChart(d),
-                  tickLabelProps: { rotate: -45, textAnchor: 'end', dy: 4 }
-                },
-                yAxis: { format: () => '' }
-              }}
-            >
-              {#snippet marks({ series, getAreaProps })}
-                <defs>
-                  <linearGradient id="fillExpenses" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stop-color="var(--color-total)" stop-opacity={1} />
-                    <stop offset="95%" stop-color="var(--color-total)" stop-opacity={0.1} />
-                  </linearGradient>
-                </defs>
-                <ChartClipPath
-                  initialWidth={0}
-                  motion={{
-                    width: { type: 'tween', duration: 1000, easing: cubicInOut }
-                  }}
-                >
-                  {#each series as s, i (s.key)}
-                    <Area {...getAreaProps(s, i)} fill="url(#fillExpenses)" />
-                  {/each}
-                </ChartClipPath>
-              {/snippet}
-              {#snippet tooltip()}
-                <Chart.Tooltip
-                  labelKey="month"
-                  labelFormatter={(value, payload) => {
-                    const month =
-                      payload?.[0]?.payload?.month ??
-                      payload?.[0]?.payload?.payload?.month ??
-                      value;
-                    if (typeof month === 'string' && /^\d{4}-\d{2}$/.test(month)) {
-                      return formatMonthChart(month);
-                    }
-                    return value != null ? String(value) : '';
-                  }}
-                />
-              {/snippet}
-            </AreaChart>
-          </Chart.Container>
-        {/if}
-      </Card.Content>
-    </Card.Root>
 
     <Card.Root class="sm:col-span-2">
       <Card.Header>
@@ -376,7 +206,7 @@
           {@const pieConfig = Object.fromEntries(
             pieDataFiltered.map((d) => [d.key, { label: d.key, color: d.color }])
           )}
-          <Chart.Container config={pieConfig} class="max-h-96 min-h-56 w-full">
+          <Chart.Container config={pieConfig} class="max-h-96 min-h-56 w-full pb-2">
             <PieChart
               data={pieDataFiltered}
               key="key"
@@ -452,18 +282,136 @@
 
     <Card.Root class="sm:col-span-2">
       <Card.Header>
+        <Card.Title class="text-base">Monthly spending trend</Card.Title>
+        <Card.Description>Total expenses by month</Card.Description>
+        <Card.Action>
+          <div class="flex items-center gap-1">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              disabled={loading || yearOptions.indexOf(Number(selectedAreaYear)) <= 0}
+              onclick={() => {
+                const idx = yearOptions.indexOf(Number(selectedAreaYear));
+                if (idx > 0) selectedAreaYear = String(yearOptions[idx - 1]);
+              }}
+              aria-label="Previous year"
+            >
+              <ChevronLeft class="size-4" />
+            </Button>
+            <Select.Root
+              type="single"
+              value={selectedAreaYear}
+              onValueChange={(v) => (selectedAreaYear = v ?? selectedAreaYear)}
+              disabled={loading}
+            >
+              <Select.Trigger size="sm" class="w-22">
+                {selectedAreaYear || '—'}
+              </Select.Trigger>
+              <Select.Content>
+                {#each yearOptions as y}
+                  <Select.Item value={String(y)} label={String(y)}>{y}</Select.Item>
+                {/each}
+              </Select.Content>
+            </Select.Root>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              disabled={loading ||
+                yearOptions.indexOf(Number(selectedAreaYear)) >= yearOptions.length - 1}
+              onclick={() => {
+                const idx = yearOptions.indexOf(Number(selectedAreaYear));
+                if (idx < yearOptions.length - 1) selectedAreaYear = String(yearOptions[idx + 1]);
+              }}
+              aria-label="Next year"
+            >
+              <ChevronRight class="size-4" />
+            </Button>
+          </div>
+        </Card.Action>
+      </Card.Header>
+      <Card.Content class="flex-1">
+        {#if loading}
+          <Skeleton class="h-56 w-full" />
+        {:else if areaChartData.length === 0}
+          <div
+            class="flex h-full min-h-48 items-center justify-center text-sm text-muted-foreground"
+          >
+            No data
+          </div>
+        {:else}
+          {@const chartConfig = { total: { label: 'Expenses', color: 'var(--chart-1)' } }}
+          <Chart.Container config={chartConfig} class="max-h-96 min-h-56 w-full pb-2">
+            <AreaChart
+              data={areaChartData}
+              x="month"
+              axis="x"
+              yPadding={[10, 10]}
+              series={[{ key: 'total', label: 'Expenses ₽', color: 'var(--chart-1)' }]}
+              props={{
+                area: {
+                  curve: curveCatmullRom.alpha(0.5),
+                  fillOpacity: 0.4,
+                  line: { class: 'stroke-1' },
+                  motion: 'tween'
+                },
+                xAxis: {
+                  format: (d: string) => formatMonthShort(d),
+                  tickLabelProps: { rotate: -45, textAnchor: 'end', dy: 4 }
+                }
+              }}
+            >
+              {#snippet marks({ series, getAreaProps })}
+                <defs>
+                  <linearGradient id="fillExpenses" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stop-color="var(--color-total)" stop-opacity={1} />
+                    <stop offset="95%" stop-color="var(--color-total)" stop-opacity={0.1} />
+                  </linearGradient>
+                </defs>
+                <ChartClipPath
+                  initialWidth={0}
+                  motion={{
+                    width: { type: 'tween', duration: 1000, easing: cubicInOut }
+                  }}
+                >
+                  {#each series as s, i (s.key)}
+                    <Area {...getAreaProps(s, i)} fill="url(#fillExpenses)" />
+                  {/each}
+                </ChartClipPath>
+              {/snippet}
+              {#snippet tooltip()}
+                <Chart.Tooltip
+                  labelKey="month"
+                  labelFormatter={(value, payload) => {
+                    const month =
+                      payload?.[0]?.payload?.month ??
+                      payload?.[0]?.payload?.payload?.month ??
+                      value;
+                    if (typeof month === 'string' && /^\d{4}-\d{2}$/.test(month)) {
+                      return formatMonthChart(month);
+                    }
+                    return value != null ? String(value) : '';
+                  }}
+                />
+              {/snippet}
+            </AreaChart>
+          </Chart.Container>
+        {/if}
+      </Card.Content>
+    </Card.Root>
+
+    <Card.Root class="sm:col-span-2">
+      <Card.Header>
         <Card.Title class="text-base">Spending by category per month</Card.Title>
         <Card.Description>Category breakdown by month</Card.Description>
         <Card.Action>
           <div class="flex items-center gap-1">
             <Button
               variant="ghost"
-              size="icon"
-              class="size-7"
-              disabled={loading || availableYears.indexOf(selectedBarYear) <= 0}
+              size="icon-sm"
+              disabled={loading || yearOptions.indexOf(Number(selectedBarYear)) <= 0}
               onclick={() => {
-                const idx = availableYears.indexOf(selectedBarYear);
-                if (idx > 0) selectedBarYear = availableYears[idx - 1];
+                const idx = yearOptions.indexOf(Number(selectedBarYear));
+                if (idx > 0) selectedBarYear = String(yearOptions[idx - 1]);
               }}
               aria-label="Previous year"
             >
@@ -472,27 +420,26 @@
             <Select.Root
               type="single"
               value={selectedBarYear}
-              onValueChange={(v) => (selectedBarYear = v)}
+              onValueChange={(v) => (selectedBarYear = v ?? selectedBarYear)}
               disabled={loading}
             >
-              <Select.Trigger size="sm" class="min-w-16">
+              <Select.Trigger size="sm" class="w-22">
                 {selectedBarYear || '—'}
               </Select.Trigger>
               <Select.Content>
-                {#each availableYears as y}
-                  <Select.Item value={y} label={y}>{y}</Select.Item>
+                {#each yearOptions as y}
+                  <Select.Item value={String(y)} label={String(y)}>{y}</Select.Item>
                 {/each}
               </Select.Content>
             </Select.Root>
             <Button
               variant="ghost"
-              size="icon"
-              class="size-7"
+              size="icon-sm"
               disabled={loading ||
-                availableYears.indexOf(selectedBarYear) >= availableYears.length - 1}
+                yearOptions.indexOf(Number(selectedBarYear)) >= yearOptions.length - 1}
               onclick={() => {
-                const idx = availableYears.indexOf(selectedBarYear);
-                if (idx < availableYears.length - 1) selectedBarYear = availableYears[idx + 1];
+                const idx = yearOptions.indexOf(Number(selectedBarYear));
+                if (idx < yearOptions.length - 1) selectedBarYear = String(yearOptions[idx + 1]);
               }}
               aria-label="Next year"
             >
@@ -514,16 +461,17 @@
           {@const barConfig = Object.fromEntries(
             barSeries.map((s) => [s.key, { label: s.label, color: s.color }])
           )}
-          <Chart.Container config={barConfig} class="max-h-96 min-h-56 w-full pb-12">
+          <Chart.Container config={barConfig} class="max-h-96 min-h-56 w-full pb-2">
             <BarChart
               data={barChartData}
               x="month"
               axis="x"
               seriesLayout="stack"
               series={barSeries}
+              yPadding={[0, 10]}
               props={{
                 xAxis: {
-                  format: (d: string) => formatMonthChart(d),
+                  format: (d: string) => formatMonthShort(d),
                   tickLabelProps: { rotate: -45, textAnchor: 'end', dy: 4 }
                 },
                 bars: {
