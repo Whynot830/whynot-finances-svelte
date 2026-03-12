@@ -319,7 +319,7 @@
                   </Button>
                 {/snippet}
               </Popover.Trigger>
-              <Popover.Content class="w-auto p-0" align="end">
+              <Popover.Content class="w-auto p-0" align="start">
                 <div class="flex flex-col sm:flex-row">
                   <div class="border-b sm:border-r sm:border-b-0">
                     <p class="px-4 pt-3 text-xs font-medium text-muted-foreground">From</p>
