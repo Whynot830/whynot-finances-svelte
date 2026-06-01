@@ -2,7 +2,7 @@
   import { Calendar as CalendarPrimitive } from 'bits-ui';
   import * as Calendar from '.';
   import { cn, type WithoutChildrenOrChild } from '$lib/utils.js';
-  import type { ButtonVariant } from '../button/button.svelte';
+  import type { ButtonVariant } from '../button/button-variants.js';
   import { isEqualMonth, type DateValue } from '@internationalized/date';
   import type { Snippet } from 'svelte';
 
