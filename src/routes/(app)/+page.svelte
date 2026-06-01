@@ -5,25 +5,32 @@
     createDeleteTransactionHandler,
     createSaveTransactionHandler
   } from '$lib/actions/transactions';
-  import { transactionsApi, categoriesApi, type CreateTransactionInput } from '$lib/api';
+  import { transactionsApi, categoriesApi, analyticsApi } from '$lib/api';
   import { Button } from '$lib/components/ui/button';
   import { Badge } from '$lib/components/ui/badge';
   import * as Empty from '$lib/components/ui/empty';
-  import { formatAmount, formatDateShort } from '$lib/utils/format';
+  import * as Card from '$lib/components/ui/card';
+  import { formatAmount, formatDateShort, formatMonth } from '$lib/utils/format';
   import CategoryIcon from '$lib/components/category-icon.svelte';
   import Plus from '@lucide/svelte/icons/plus';
   import Wallet from '@lucide/svelte/icons/wallet';
   import Pencil from '@lucide/svelte/icons/pencil';
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import ArrowRight from '@lucide/svelte/icons/arrow-right';
+  import Sun from '@lucide/svelte/icons/sun';
+  import CalendarDays from '@lucide/svelte/icons/calendar-days';
+  import ChartColumn from '@lucide/svelte/icons/chart-column';
+  import List from '@lucide/svelte/icons/list';
   import TransactionForm from '$lib/components/transaction-form.svelte';
   import TransactionDeleteDialog from '$lib/components/transaction-delete-dialog.svelte';
   import { Skeleton } from '$lib/components/ui/skeleton';
+  import { Spinner } from '$lib/components/ui/spinner';
   import { headerExtras, openAddExpense } from '$lib/stores/header-store';
   import { readableColor } from '$lib/utils';
 
   const categoriesQuery = categoriesApi.queries.useCategoriesList();
   const transactionsQuery = transactionsApi.queries.useTransactionsList({ limit: 20 });
+  const analyticsQuery = analyticsApi.queries.useAnalytics(() => undefined);
   const createTransactionMutation = transactionsApi.mutations.useCreateTransaction();
   const updateTransactionMutation = transactionsApi.mutations.useUpdateTransaction();
   const deleteTransactionMutation = transactionsApi.mutations.useDeleteTransaction();
@@ -31,15 +38,30 @@
   const categories = $derived(categoriesQuery.data ?? []);
   const transactions = $derived(transactionsQuery.data ?? []);
   const loadingTx = $derived(transactionsQuery.isPending);
+  const loadingAnalytics = $derived(analyticsQuery.isPending);
+  const loadingHome = $derived(loadingAnalytics || loadingTx);
+  const categoryTotalsHome = $derived(analyticsQuery.data?.categoryTotals ?? []);
+  const monthComparisonHome = $derived(analyticsQuery.data?.monthComparison ?? null);
+  const monthTotal = $derived(monthComparisonHome?.currentTotal ?? 0);
+  const topCategory = $derived(categoryTotalsHome[0] ?? null);
+  const periodSpending = $derived(analyticsQuery.data?.periodSpending ?? null);
 
-  let totalThisMonth = $derived(
-    transactions
-      .filter((t: Transaction) => {
-        const d = new Date(t.createdAt);
-        const now = new Date();
-        return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-      })
-      .reduce((sum: number, t: Transaction) => sum + t.amount, 0)
+  const projectedMonthEnd = $derived(monthTotal + (periodSpending?.monthProjectionRemaining ?? 0));
+
+  const analyticsMonthHref = $derived(
+    monthComparisonHome?.month ? `/analytics?month=${monthComparisonHome.month}` : '/analytics'
+  );
+
+  const transactionsWeekHref = $derived(
+    periodSpending
+      ? `/transactions?from=${periodSpending.weekStart}&to=${periodSpending.weekEnd}`
+      : '/transactions'
+  );
+
+  const transactionsTodayHref = $derived(
+    periodSpending
+      ? `/transactions?from=${periodSpending.todayDate}&to=${periodSpending.todayDate}`
+      : '/transactions'
   );
 
   let formOpen = $state(false);
@@ -78,8 +100,8 @@
   $effect(() => {
     headerExtras.set({
       showAddButton: true,
-      thisMonth: loadingTx ? 0 : totalThisMonth,
-      loading: loadingTx
+      thisMonth: loadingAnalytics ? 0 : monthTotal,
+      loading: loadingHome
     });
   });
 
@@ -97,21 +119,204 @@
   });
 </script>
 
-<div
-  class="container mx-auto flex h-full min-h-0 max-w-4xl flex-col space-y-4 overflow-hidden p-4 md:p-8"
->
-  <div class="flex min-h-0 flex-1 flex-col space-y-3 overflow-hidden">
+<div class="container mx-auto max-w-4xl space-y-6 p-4 md:p-8">
+  {#if loadingHome}
+    <div
+      class="flex items-center gap-2 rounded-lg border border-dashed bg-muted/30 px-4 py-3 text-sm text-muted-foreground"
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+    >
+      <Spinner class="size-5 shrink-0" />
+      <span>Loading your dashboard…</span>
+    </div>
+  {/if}
+
+  <section class="space-y-2">
+    <h2 class="font-semibold">Quick links</h2>
+    {#if loadingHome}
+      <div class="flex flex-wrap gap-2">
+        <Skeleton class="h-9 w-40 rounded-md" />
+        <Skeleton class="h-9 w-36 rounded-md" />
+        <Skeleton class="h-9 w-28 rounded-md" />
+      </div>
+    {:else if categoryTotalsHome.length > 0 || periodSpending}
+      <div class="flex flex-wrap gap-2">
+        <Button variant="outline" size="sm" href={analyticsMonthHref}>
+          <ChartColumn />
+          {#if monthComparisonHome}
+            Analytics · {formatMonth(monthComparisonHome.month)}
+          {:else}
+            Analytics
+          {/if}
+        </Button>
+        <Button variant="outline" size="sm" href="/transactions">
+          <List />
+          All transactions
+        </Button>
+        <Button variant="outline" size="sm" href={transactionsWeekHref}>
+          <CalendarDays />
+          This week
+        </Button>
+        {#if topCategory}
+          <Button
+            variant="outline"
+            size="sm"
+            href="/transactions?categoryId={topCategory.categoryId}"
+          >
+            <CategoryIcon icon={topCategory.icon} color={topCategory.color} size="sm" />
+            Top category: {topCategory.name}
+          </Button>
+        {/if}
+      </div>
+    {/if}
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="font-semibold">Recent pace</h2>
+    {#if loadingHome}
+      <div class="grid gap-3 sm:grid-cols-2">
+        <Skeleton class="h-28 w-full rounded-xl" />
+        <Skeleton class="h-28 w-full rounded-xl" />
+      </div>
+    {:else if periodSpending}
+      <div class="grid gap-3 sm:grid-cols-2">
+        <Card.Root class="gap-0">
+          <Card.Header class="pb-2">
+            <div class="flex items-center justify-between gap-2">
+              <Card.Title class="flex items-center gap-2 text-base">
+                <Sun class="size-4 text-muted-foreground" />
+                Today
+              </Card.Title>
+              <Button variant="ghost" size="sm" class="h-8 px-2" href={transactionsTodayHref}>
+                View
+                <ArrowRight class="size-3.5" />
+              </Button>
+            </div>
+            <Card.Description>Since midnight · calendar day</Card.Description>
+          </Card.Header>
+          <Card.Content>
+            <p class="text-2xl font-bold tabular-nums">{formatAmount(periodSpending.today)}</p>
+          </Card.Content>
+        </Card.Root>
+
+        <Card.Root class="gap-0">
+          <Card.Header class="pb-2">
+            <div class="flex items-center justify-between gap-2">
+              <Card.Title class="flex items-center gap-2 text-base">
+                <CalendarDays class="size-4 text-muted-foreground" />
+                This week
+              </Card.Title>
+              <Button variant="ghost" size="sm" class="h-8 px-2" href={transactionsWeekHref}>
+                View
+                <ArrowRight class="size-3.5" />
+              </Button>
+            </div>
+            <Card.Description>
+              Mon–Sun · {formatDateShort(periodSpending.weekStart)} – {formatDateShort(
+                periodSpending.weekEnd
+              )}
+            </Card.Description>
+          </Card.Header>
+          <Card.Content class="space-y-1">
+            <p class="text-2xl font-bold tabular-nums">{formatAmount(periodSpending.week)}</p>
+            <p class="text-sm text-muted-foreground">
+              ~{formatAmount(periodSpending.weekDailyAverage)}/day avg
+              {#if periodSpending.week > 0}
+                · day {periodSpending.daysElapsedInWeek} of 7
+              {/if}
+            </p>
+            {#if periodSpending.week > 0 && monthComparisonHome}
+              <p class="text-sm text-muted-foreground">
+                At this pace, ~{formatAmount(projectedMonthEnd)} by end of {formatMonth(
+                  monthComparisonHome.month
+                )}
+              </p>
+            {/if}
+          </Card.Content>
+        </Card.Root>
+      </div>
+    {/if}
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="font-semibold">This month</h2>
+    {#if loadingHome}
+      <Skeleton class="h-64 w-full rounded-xl" />
+    {:else if categoryTotalsHome.length === 0}
+      <p class="text-sm text-muted-foreground">No spending recorded this month yet.</p>
+    {:else}
+      <Card.Root class="gap-0">
+        <Card.Header class="pb-2">
+          <Card.Title class="text-base">All categories</Card.Title>
+          <Card.Description>
+            {#if monthComparisonHome}
+              {formatMonth(monthComparisonHome.month)} · share of monthly total
+            {:else}
+              Spending by category · current month
+            {/if}
+          </Card.Description>
+        </Card.Header>
+        <Card.Content class="overflow-x-auto p-0">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="border-b text-xs font-medium text-muted-foreground">
+                <th class="px-4 py-2 ps-6 pe-2 text-left font-medium">Category</th>
+                <th class="w-16 px-2 py-2 text-right font-medium">Share</th>
+                <th class="w-28 py-2 ps-2 pe-6 text-right font-medium">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              {#each categoryTotalsHome as cat (cat.categoryId)}
+                {@const pct = monthTotal > 0 ? Math.round((cat.total / monthTotal) * 100) : 0}
+                <tr class="border-b border-border/60 last:border-0">
+                  <td class="py-3 ps-6 pe-2">
+                    <div class="flex min-w-0 items-center gap-3">
+                      <CategoryIcon icon={cat.icon} color={cat.color} size="sm" />
+                      <div class="min-w-0 flex-1">
+                        <p class="truncate font-medium">{cat.name}</p>
+                        <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted">
+                          <div
+                            class="h-full max-w-full rounded-full transition-all"
+                            style="width: {pct}%; background-color: {cat.color}"
+                          ></div>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td
+                    class="px-2 py-3 text-right whitespace-nowrap text-muted-foreground tabular-nums"
+                  >
+                    {pct}%
+                  </td>
+                  <td
+                    class="px-2 py-3 pe-6 text-right font-semibold whitespace-nowrap tabular-nums"
+                  >
+                    {formatAmount(cat.total)}
+                  </td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </Card.Content>
+      </Card.Root>
+    {/if}
+  </section>
+
+  <section class="space-y-3">
     <div class="flex shrink-0 items-center justify-between">
       <h2 class="font-semibold">Recent transactions</h2>
-      <Button variant="ghost" size="sm" href="/transactions">
-        View all <ArrowRight />
-      </Button>
+      {#if !loadingHome}
+        <Button variant="ghost" size="sm" href="/transactions">
+          View all <ArrowRight />
+        </Button>
+      {/if}
     </div>
 
-    {#if loadingTx}
-      <div class="space-y-2">
-        {#each Array(5) as _}
-          <Skeleton class="h-19" />
+    {#if loadingHome}
+      <div class="flex flex-col gap-2">
+        {#each Array(5) as _, i (i)}
+          <Skeleton class="h-20 w-full rounded-xl" />
         {/each}
       </div>
     {:else if transactions.length === 0}
@@ -131,7 +336,7 @@
         </Empty.Content>
       </Empty.Root>
     {:else}
-      <div class="min-h-0 flex-1 space-y-2 overflow-y-auto">
+      <div class="flex flex-col gap-2">
         {#each transactions as tx (tx.id)}
           {@const cat = tx.category}
           <div
@@ -155,7 +360,6 @@
               {/if}
             </div>
 
-            <!-- Amount & date -->
             <div class="shrink-0 text-right">
               <p class="font-semibold text-destructive">−{formatAmount(tx.amount)}</p>
               <p class="text-xs text-muted-foreground">{formatDateShort(tx.createdAt)}</p>
@@ -173,7 +377,7 @@
         {/each}
       </div>
     {/if}
-  </div>
+  </section>
 </div>
 
 <TransactionForm bind:open={formOpen} {editingTransaction} {categories} {saveTransaction} />

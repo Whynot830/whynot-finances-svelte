@@ -9,13 +9,21 @@
   import { AreaChart, Area, BarChart, ChartClipPath, PieChart, Text } from 'layerchart';
   import { curveCatmullRom } from 'd3-shape';
   import { cubicInOut } from 'svelte/easing';
-  import { formatAmount, formatMonth, formatMonthChart, formatMonthShort } from '$lib/utils/format';
+  import {
+    formatAmount,
+    formatMonth,
+    formatMonthChart,
+    formatMonthShort,
+    formatDeltaKopecks,
+    formatDeltaPercent
+  } from '$lib/utils/format';
   import { IconDisplay } from '$lib/components/ui/icon-picker';
   import CategoryIcon from '$lib/components/category-icon.svelte';
   import { readableColor } from '$lib/utils.js';
   import ChevronLeft from '@lucide/svelte/icons/chevron-left';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import { Input } from '$lib/components/ui/input';
+  import { page } from '$app/state';
 
   let selectedMonth = $state('');
 
@@ -26,6 +34,7 @@
   const monthlyTotals = $derived(analyticsQuery.data?.monthlyTotals ?? []);
   const categoryTotals = $derived(analyticsQuery.data?.categoryTotals ?? []);
   const breakdownRows = $derived(analyticsQuery.data?.monthlyCategoryBreakdown ?? []);
+  const monthComparison = $derived(analyticsQuery.data?.monthComparison ?? null);
   const transactions = $derived(transactionsQuery.data ?? []);
   const categories = $derived(categoriesQuery.data ?? []);
   const loading = $derived(
@@ -55,6 +64,14 @@
   let selectedBarYear = $state('');
 
   $effect(() => {
+    const fromUrl = page.url.searchParams.get('month');
+    if (fromUrl && /^\d{4}-\d{2}$/.test(fromUrl)) {
+      selectedMonth = fromUrl;
+      const year = fromUrl.slice(0, 4);
+      selectedAreaYear = year;
+      selectedBarYear = year;
+      return;
+    }
     const totals = monthlyTotals;
     const opts = yearOptions;
     if (totals.length > 0 && opts.length > 0 && !selectedMonth) {
@@ -157,9 +174,9 @@
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
     <Card.Root class="gap-0">
       <Card.Header>
-        <Card.Description>Current month</Card.Description>
+        <Card.Description>Selected month total</Card.Description>
       </Card.Header>
-      <Card.Content class="flex flex-1 flex-col justify-center">
+      <Card.Content class="flex flex-1 flex-col justify-center gap-2">
         {#if loading}
           <Spinner class="mt-1 size-8" />
         {:else}
@@ -167,6 +184,21 @@
           <p class="text-sm text-muted-foreground">
             {selectedMonth ? formatMonth(selectedMonth) : '—'}
           </p>
+          {#if monthComparison && monthComparison.previousTotal === 0 && monthComparison.currentTotal > 0}
+            <p class="text-xs text-muted-foreground">
+              No spending in {formatMonth(monthComparison.previousMonth)} — share change n/a
+            </p>
+          {:else if monthComparison}
+            <p class="text-sm">
+              <span class="text-muted-foreground"
+                >vs {formatMonth(monthComparison.previousMonth)}:</span
+              >
+              <span class="ms-1 font-medium">{formatDeltaKopecks(monthComparison.delta)}</span>
+              <span class="ms-1 text-muted-foreground"
+                >({formatDeltaPercent(monthComparison.deltaPercent)})</span
+              >
+            </p>
+          {/if}
         {/if}
       </Card.Content>
     </Card.Root>
@@ -184,6 +216,84 @@
           </div>
         {:else}
           <p class="text-sm text-muted-foreground">—</p>
+        {/if}
+      </Card.Content>
+    </Card.Root>
+
+    <Card.Root class="sm:col-span-2">
+      <Card.Header>
+        <Card.Title class="text-base">Month-over-month by category</Card.Title>
+        <Card.Description>
+          Compared to {monthComparison
+            ? formatMonth(monthComparison.previousMonth)
+            : 'previous month'}
+        </Card.Description>
+      </Card.Header>
+      <Card.Content class="overflow-hidden p-0">
+        {#if loading}
+          <div class="p-6">
+            <Skeleton class="h-40 w-full" />
+          </div>
+        {:else if !monthComparison || monthComparison.byCategory.length === 0}
+          <p class="p-6 text-sm text-muted-foreground">No category data for this comparison</p>
+        {:else}
+          <div class="max-h-80 overflow-auto">
+            <table class="w-full text-sm">
+              <thead class="sticky top-0 z-10 border-b bg-muted">
+                <tr>
+                  <th class="px-3 py-2 text-left font-medium text-muted-foreground md:px-4 md:py-3"
+                    >Category</th
+                  >
+                  <th
+                    class="px-3 py-2 text-right font-medium whitespace-nowrap text-muted-foreground md:px-4 md:py-3"
+                    >This month</th
+                  >
+                  <th
+                    class="px-3 py-2 text-right font-medium whitespace-nowrap text-muted-foreground md:px-4 md:py-3"
+                    >Prev.</th
+                  >
+                  <th
+                    class="px-3 py-2 text-right font-medium whitespace-nowrap text-muted-foreground md:px-4 md:py-3"
+                    >Δ</th
+                  >
+                  <th
+                    class="px-3 py-2 text-right font-medium whitespace-nowrap text-muted-foreground md:px-4 md:py-3"
+                    >Δ %</th
+                  >
+                </tr>
+              </thead>
+              <tbody>
+                {#each monthComparison.byCategory as row (row.categoryId)}
+                  <tr
+                    class="border-b border-border/60 transition-colors last:border-0 hover:bg-muted/30"
+                  >
+                    <td class="px-3 py-2 md:px-4 md:py-3">
+                      <div class="flex min-w-0 items-center gap-2">
+                        <CategoryIcon icon={row.icon} color={row.color} size="sm" />
+                        <span class="truncate font-medium">{row.name}</span>
+                      </div>
+                    </td>
+                    <td class="px-3 py-2 text-right font-medium tabular-nums md:px-4 md:py-3">
+                      {formatAmount(row.currentTotal)}
+                    </td>
+                    <td
+                      class="px-3 py-2 text-right text-muted-foreground tabular-nums md:px-4 md:py-3"
+                    >
+                      {formatAmount(row.previousTotal)}
+                    </td>
+                    <td class="px-3 py-2 text-right font-medium tabular-nums md:px-4 md:py-3">
+                      {formatDeltaKopecks(row.delta)}
+                    </td>
+                    <td
+                      class="px-3 py-2 text-right text-muted-foreground tabular-nums md:px-4 md:py-3"
+                    >
+                      {formatDeltaPercent(row.deltaPercent)}
+                    </td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
         {/if}
       </Card.Content>
     </Card.Root>

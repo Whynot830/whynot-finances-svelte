@@ -6,6 +6,37 @@ export const analyticsKeys = {
   data: (month?: string) => [...analyticsKeys.all, month ?? 'default'] as const
 };
 
+export type MonthComparison = {
+  month: string;
+  previousMonth: string;
+  currentTotal: number;
+  previousTotal: number;
+  delta: number;
+  deltaPercent: number | null;
+  byCategory: {
+    categoryId: number;
+    name: string;
+    icon: string | null;
+    color: string;
+    currentTotal: number;
+    previousTotal: number;
+    delta: number;
+    deltaPercent: number | null;
+  }[];
+};
+
+export type PeriodSpending = {
+  today: number;
+  week: number;
+  weekDailyAverage: number;
+  weekStart: string;
+  weekEnd: string;
+  todayDate: string;
+  daysElapsedInWeek: number;
+  monthProjection: number;
+  monthProjectionRemaining: number | null;
+};
+
 export type AnalyticsData = {
   monthlyTotals: { month: string; total: number }[];
   categoryTotals: {
@@ -22,6 +53,8 @@ export type AnalyticsData = {
     color: string;
     total: number;
   }[];
+  monthComparison: MonthComparison;
+  periodSpending: PeriodSpending;
 };
 
 async function fetchAnalytics(month?: string): Promise<AnalyticsData> {
