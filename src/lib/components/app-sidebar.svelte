@@ -3,13 +3,15 @@
   import { enhance } from '$app/forms';
   import Tags from '@lucide/svelte/icons/tags';
   import ChartColumn from '@lucide/svelte/icons/chart-column';
-  import RussianRuble from '@lucide/svelte/icons/russian-ruble';
   import LayoutGrid from '@lucide/svelte/icons/layout-grid';
   import LogOut from '@lucide/svelte/icons/log-out';
+  import DollarSign from '@lucide/svelte/icons/dollar-sign';
   import * as Sidebar from '$lib/components/ui/sidebar';
   import * as Tooltip from '$lib/components/ui/tooltip';
   import * as AlertDialog from '$lib/components/ui/alert-dialog';
   import ThemeSwitch from '$lib/components/theme/theme-switch.svelte';
+  import LocaleSwitcher from '$lib/components/locale-switcher.svelte';
+  import LL from '$lib/i18n/i18n-svelte';
   import { Spinner } from '$lib/components/ui/spinner';
   import { buttonVariants } from './ui/button';
   import { cn } from '$lib/utils';
@@ -24,12 +26,12 @@
     logoutDialogOpen = open;
   }
 
-  const items = [
-    { title: 'Home', url: '/', icon: LayoutGrid },
-    { title: 'Transactions', url: '/transactions', icon: RussianRuble },
-    { title: 'Categories', url: '/categories', icon: Tags },
-    { title: 'Analytics', url: '/analytics', icon: ChartColumn }
-  ];
+  const items = $derived([
+    { title: $LL.nav.home(), url: '/', icon: LayoutGrid },
+    { title: $LL.nav.transactions(), url: '/transactions', icon: DollarSign },
+    { title: $LL.nav.categories(), url: '/categories', icon: Tags },
+    { title: $LL.nav.analytics(), url: '/analytics', icon: ChartColumn }
+  ]);
 
   const user = $derived(page.data.user);
 </script>
@@ -50,6 +52,11 @@
         >
         Finances
       </p>
+
+      <div class="flex flex-1 items-center justify-end">
+        <LocaleSwitcher variant="icon" />
+        <ThemeSwitch class="shrink-0" />
+      </div>
     </div>
   </Sidebar.Header>
 
@@ -57,7 +64,7 @@
     <Sidebar.Group>
       <Sidebar.GroupContent>
         <Sidebar.Menu>
-          {#each items as item (item.title)}
+          {#each items as item (item.url)}
             <Sidebar.MenuItem>
               <Sidebar.MenuButton isActive={page.url.pathname === item.url}>
                 {#snippet child({ props })}
@@ -81,18 +88,14 @@
     </Sidebar.Group>
   </Sidebar.Content>
 
-  <Sidebar.Footer class="gap-4 border-t px-3">
-    <div class="flex items-center justify-between">
-      <span class="text-sm text-muted-foreground">Theme</span>
-      <ThemeSwitch />
-    </div>
+  <Sidebar.Footer class="gap-3 border-t px-3 py-3">
     {#if user}
-      <div class="flex items-center gap-2">
+      <div class="flex min-w-0 items-center gap-2">
         {#if user.image}
-          <img src={user.image} alt={user.name} class="size-7 rounded-full" />
+          <img src={user.image} alt={user.name} class="size-8 shrink-0 rounded-full" />
         {:else}
           <div
-            class="flex size-7 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground"
+            class="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground"
           >
             {user.name?.charAt(0)?.toUpperCase() ?? '?'}
           </div>
@@ -101,9 +104,11 @@
           <p class="truncate text-sm font-medium">{user.name}</p>
           <p class="truncate text-xs text-muted-foreground">{user.email}</p>
         </div>
+
         <form
           method="post"
           action="/logout"
+          class="shrink-0"
           use:enhance={() => {
             logoutPending = true;
             return async ({ update }) => {
@@ -113,48 +118,48 @@
           }}
           bind:this={logoutForm}
         >
-          <Tooltip.Provider>
-            <Tooltip.Root>
-              <Tooltip.Trigger
-                type="button"
-                class={cn(buttonVariants({ variant: 'ghost', size: 'icon' }))}
-                onclick={() => setLogoutDialogOpen(true)}
-              >
-                <LogOut class="size-4" />
-              </Tooltip.Trigger>
-              <Tooltip.Content>Sign out</Tooltip.Content>
-            </Tooltip.Root>
-          </Tooltip.Provider>
+          <Tooltip.Root>
+            <Tooltip.Trigger
+              type="button"
+              class={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'size-9')}
+              disabled={logoutPending}
+              onclick={() => setLogoutDialogOpen(true)}
+            >
+              <LogOut />
+            </Tooltip.Trigger>
+            <Tooltip.Content side="top">{$LL.sidebar.signOut()}</Tooltip.Content>
+          </Tooltip.Root>
         </form>
-        <AlertDialog.Root open={logoutDialogOpen} onOpenChange={(v) => setLogoutDialogOpen(v)}>
-          <AlertDialog.Content
-            interactOutsideBehavior={logoutPending ? 'ignore' : 'close'}
-            escapeKeydownBehavior={logoutPending ? 'ignore' : 'close'}
-          >
-            <AlertDialog.Header>
-              <AlertDialog.Title>Sign out?</AlertDialog.Title>
-              <AlertDialog.Description>
-                Are you sure you want to sign out of your account?
-              </AlertDialog.Description>
-            </AlertDialog.Header>
-            <AlertDialog.Footer>
-              <AlertDialog.Cancel disabled={logoutPending}>Cancel</AlertDialog.Cancel>
-              <AlertDialog.Action
-                class="gap-2"
-                disabled={logoutPending}
-                onclick={() => logoutForm?.requestSubmit()}
-              >
-                {#if logoutPending}
-                  <Spinner class="size-4" />
-                  Signing out…
-                {:else}
-                  Sign out
-                {/if}
-              </AlertDialog.Action>
-            </AlertDialog.Footer>
-          </AlertDialog.Content>
-        </AlertDialog.Root>
       </div>
     {/if}
+
+    <AlertDialog.Root open={logoutDialogOpen} onOpenChange={(v) => setLogoutDialogOpen(v)}>
+      <AlertDialog.Content
+        interactOutsideBehavior={logoutPending ? 'ignore' : 'close'}
+        escapeKeydownBehavior={logoutPending ? 'ignore' : 'close'}
+      >
+        <AlertDialog.Header>
+          <AlertDialog.Title>{$LL.sidebar.signOutTitle()}</AlertDialog.Title>
+          <AlertDialog.Description>
+            {$LL.sidebar.signOutDescription()}
+          </AlertDialog.Description>
+        </AlertDialog.Header>
+        <AlertDialog.Footer>
+          <AlertDialog.Cancel disabled={logoutPending}>{$LL.sidebar.cancel()}</AlertDialog.Cancel>
+          <AlertDialog.Action
+            class="gap-2"
+            disabled={logoutPending}
+            onclick={() => logoutForm?.requestSubmit()}
+          >
+            {#if logoutPending}
+              <Spinner />
+              {$LL.sidebar.signingOut()}
+            {:else}
+              {$LL.sidebar.signOut()}
+            {/if}
+          </AlertDialog.Action>
+        </AlertDialog.Footer>
+      </AlertDialog.Content>
+    </AlertDialog.Root>
   </Sidebar.Footer>
 </Sidebar.Root>

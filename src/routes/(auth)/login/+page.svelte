@@ -6,6 +6,8 @@
   import { Spinner } from '$lib/components/ui/spinner';
   import * as Card from '$lib/components/ui/card';
   import ThemeSwitch from '$lib/components/theme/theme-switch.svelte';
+  import LocaleSwitcher from '$lib/components/locale-switcher.svelte';
+  import LL from '$lib/i18n/i18n-svelte';
 
   let { form }: { form: ActionData } = $props();
   let loadingProvider = $state<'github' | 'google' | null>(null);
@@ -32,7 +34,7 @@
         >
         Finances
       </h1>
-      <p class="mt-1 text-sm text-muted-foreground">Sign in to manage your expenses</p>
+      <p class="mt-1 text-sm text-muted-foreground">{$LL.auth.signInSubtitle()}</p>
     </div>
 
     <Card.Root>
@@ -64,7 +66,7 @@
                 />
               </svg>
             {/if}
-            Continue with GitHub
+            {$LL.auth.continueGithub()}
           </Button>
         </form>
 
@@ -108,7 +110,7 @@
                 />
               </svg>
             {/if}
-            Continue with Google
+            {$LL.auth.continueGoogle()}
           </Button>
         </form>
       </Card.Content>
@@ -119,7 +121,9 @@
     </p>
   </div>
 
-  <div class="fixed right-4 bottom-4 z-10">
-    <ThemeSwitch class="border-border shadow-sm" />
+  <div class="fixed right-4 bottom-4 z-10 flex flex-col items-end gap-2">
+    <LocaleSwitcher class="border border-border shadow-xs" variant="icon" />
+
+    <ThemeSwitch class="border-border shadow-xs" />
   </div>
 </div>

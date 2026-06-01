@@ -1,4 +1,5 @@
 import type { User, Session } from 'better-auth/minimal';
+import type { Locales } from '$lib/i18n/i18n-types';
 
 /// <reference types="vite-plugin-pwa/client" />
 /// <reference types="vite-plugin-pwa/info" />
@@ -10,10 +11,13 @@ declare global {
     interface Locals {
       user?: User;
       session?: Session;
+      locale: Locales;
     }
 
     // interface Error {}
-    // interface PageData {}
+    interface PageData {
+      locale: Locales;
+    }
     // interface PageState {}
     // interface Platform {}
   }

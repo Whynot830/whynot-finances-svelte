@@ -44,7 +44,9 @@
   } from '@internationalized/date';
   import Fuse from 'fuse.js';
   import { cn } from '$lib/utils';
-  import { formatAmount, formatDate } from '$lib/utils/format';
+  import { formatAmount, formatDate, formatDateLong } from '$lib/utils/format';
+  import { toIntlLocaleTag } from '$lib/i18n/locale-tag';
+  import LL, { locale } from '$lib/i18n/i18n-svelte';
   import CategoryIcon from '$lib/components/category-icon.svelte';
   import type { Category, Transaction } from '$lib/types';
   import TransactionForm from '$lib/components/transaction-form.svelte';
@@ -144,34 +146,39 @@
   });
 
   const colHelper = createColumnHelper<Transaction>();
-  const columns = [
-    colHelper.accessor('createdAt', {
-      header: 'Date',
-      cell: (info) => formatDate(info.getValue()),
-      sortingFn: 'datetime',
-      filterFn: dateRangeFilterFn
-    }),
-    colHelper.accessor((row) => row.category?.name ?? '—', {
-      id: 'category',
-      header: 'Category',
-      filterFn: categoryFilterFn
-    }),
-    colHelper.accessor('amount', {
-      header: 'Amount',
-      cell: (info) => formatAmount(info.getValue())
-    }),
-    colHelper.accessor('description', {
-      header: 'Description',
-      cell: (info) => info.getValue() ?? '—'
-    }),
-    colHelper.display({ id: 'actions', header: '', cell: () => null })
-  ];
+  const columns = $derived.by(() => {
+    const loc = $locale;
+    return [
+      colHelper.accessor('createdAt', {
+        header: $LL.transactions.colDate(),
+        cell: (info) => formatDate(info.getValue(), loc),
+        sortingFn: 'datetime',
+        filterFn: dateRangeFilterFn
+      }),
+      colHelper.accessor((row) => row.category?.name ?? '—', {
+        id: 'category',
+        header: $LL.transactions.colCategory(),
+        filterFn: categoryFilterFn
+      }),
+      colHelper.accessor('amount', {
+        header: $LL.transactions.colAmount(),
+        cell: (info) => formatAmount(info.getValue())
+      }),
+      colHelper.accessor('description', {
+        header: $LL.transactions.colDescription(),
+        cell: (info) => info.getValue() ?? '—'
+      }),
+      colHelper.display({ id: 'actions', header: '', cell: () => null })
+    ];
+  });
 
   const table = createSvelteTable({
     get data() {
       return filteredBySearch;
     },
-    columns,
+    get columns() {
+      return columns;
+    },
     state: {
       get sorting() {
         return sorting;
@@ -243,11 +250,12 @@
     });
   });
 
-  const df = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-  function formatCalendarDate(d: CalendarDateType | undefined) {
+  const calendarLocale = $derived(toIntlLocaleTag($locale));
+
+  const formatCalendarDate = $derived.by(() => (d: CalendarDateType | undefined) => {
     if (!d) return undefined;
-    return df.format(d.toDate(getLocalTimeZone()));
-  }
+    return formatDateLong(d.toDate(getLocalTimeZone()), $locale);
+  });
 </script>
 
 <div class="flex h-full flex-col sm:p-4 md:p-6">
@@ -272,7 +280,7 @@
                       <IconDisplay name={selectedCategory.icon ?? undefined} class="size-4" />
                       {selectedCategory.name}
                     {:else}
-                      Category
+                      {$LL.transactions.filterCategory()}
                     {/if}
                     <ChevronsUpDown class="opacity-50" />
                   </Button>
@@ -280,12 +288,12 @@
               </Combobox.Trigger>
               <Combobox.Content>
                 <Command.Root class="max-md:rounded-none">
-                  <Command.Input placeholder="Search categories..." />
+                  <Command.Input placeholder={$LL.transactions.searchCategories()} />
                   <Command.List>
-                    <Command.Empty>No categories found.</Command.Empty>
+                    <Command.Empty>{$LL.transactions.noCategoriesFound()}</Command.Empty>
                     <Command.Group>
                       <Command.Item
-                        value="All categories"
+                        value={$LL.transactions.filterAllCategories()}
                         onSelect={() => {
                           selectedCategory = null;
                           categoryComboOpen = false;
@@ -293,7 +301,7 @@
                         aria-checked={selectedCategory == null}
                         class="flex items-center justify-between"
                       >
-                        <span>All categories</span>
+                        <span>{$LL.transactions.filterAllCategories()}</span>
                         <Check
                           class={cn(
                             'size-4 shrink-0',
@@ -337,7 +345,7 @@
                     {#if dateFrom || dateTo}
                       {formatCalendarDate(dateFrom) ?? '…'} – {formatCalendarDate(dateTo) ?? '…'}
                     {:else}
-                      Date range
+                      {$LL.transactions.dateRange()}
                     {/if}
                   </Button>
                 {/snippet}
@@ -345,18 +353,24 @@
               <Popover.Content class="w-auto p-0" align="start">
                 <div class="flex flex-col sm:flex-row">
                   <div class="border-b sm:border-r sm:border-b-0">
-                    <p class="px-4 pt-3 text-xs font-medium text-muted-foreground">From</p>
+                    <p class="px-4 pt-3 text-xs font-medium text-muted-foreground">
+                      {$LL.transactions.dateFrom()}
+                    </p>
                     <Calendar
                       type="single"
+                      locale={calendarLocale}
                       bind:value={dateFrom}
                       maxValue={dateTo ?? today(getLocalTimeZone())}
                       captionLayout="dropdown"
                     />
                   </div>
                   <div>
-                    <p class="px-4 pt-3 text-xs font-medium text-muted-foreground">To</p>
+                    <p class="px-4 pt-3 text-xs font-medium text-muted-foreground">
+                      {$LL.transactions.dateTo()}
+                    </p>
                     <Calendar
                       type="single"
+                      locale={calendarLocale}
                       bind:value={dateTo}
                       minValue={dateFrom}
                       maxValue={today(getLocalTimeZone())}
@@ -376,21 +390,21 @@
                       }}
                     >
                       <X />
-                      Clear filter
+                      {$LL.transactions.clearFilter()}
                     </Button>
                   </div>
                 {/if}
               </Popover.Content>
             </Popover.Root>
             <Input
-              placeholder="Amount, description..."
+              placeholder={$LL.transactions.searchPlaceholder()}
               bind:value={globalFilter}
               class="h-8 w-36 sm:w-48"
             />
           </div>
           <Button onclick={openCreate} size="sm">
             <Plus />
-            Add expense
+            {$LL.transactions.addExpense()}
           </Button>
         </div>
       </Card.Header>
@@ -457,7 +471,7 @@
                             variant="secondary"
                             size="icon"
                             onclick={() => openEdit(tx)}
-                            aria-label="Edit transaction"
+                            aria-label={$LL.transactions.editAria()}
                           >
                             <Pencil />
                           </Button>
@@ -465,7 +479,7 @@
                             variant="destructive"
                             size="icon"
                             onclick={() => openDelete(tx)}
-                            aria-label="Delete transaction"
+                            aria-label={$LL.transactions.deleteAria()}
                           >
                             <Trash2 />
                           </Button>
@@ -483,14 +497,14 @@
               {#if table.getRowModel().rows.length === 0}
                 <tr>
                   <td colspan={5} class="px-4 py-8 text-center text-muted-foreground">
-                    No transactions found
+                    {$LL.transactions.noResults()}
                   </td>
                 </tr>
               {/if}
             </tbody>
           </table>
         </div>
-        <TablePagination {table} itemLabel="transactions" />
+        <TablePagination {table} itemLabel={$LL.transactions.itemLabel()} />
       </Card.Content>
     </Card.Root>
   {/if}

@@ -298,7 +298,7 @@
                               })}
                               onclick={() => handleSelect(icon)}
                             >
-                              <IconDisplay name={kebabToPascal(icon.name)} class="size-5" />
+                              <IconDisplay name={kebabToPascal(icon.name)} />
                             </Tooltip.Trigger>
                             <Tooltip.Content>
                               <p>{icon.name}</p>

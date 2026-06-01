@@ -24,6 +24,7 @@
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import { Input } from '$lib/components/ui/input';
   import { page } from '$app/state';
+  import LL, { locale } from '$lib/i18n/i18n-svelte';
 
   let selectedMonth = $state('');
 
@@ -158,6 +159,9 @@
       : 0
   );
   const topCategory = $derived(categoryTotals[0] ?? null);
+
+  const formatMonthAxis = $derived.by(() => (d: string) => formatMonthShort(d, $locale));
+  const formatMonthChartLabel = $derived.by(() => (d: string) => formatMonthChart(d, $locale));
 </script>
 
 <div class="container mx-auto max-w-6xl space-y-4 p-4 md:p-8">
@@ -174,7 +178,7 @@
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
     <Card.Root class="gap-0">
       <Card.Header>
-        <Card.Description>Selected month total</Card.Description>
+        <Card.Description>{$LL.analytics.selectedMonthTotal()}</Card.Description>
       </Card.Header>
       <Card.Content class="flex flex-1 flex-col justify-center gap-2">
         {#if loading}
@@ -182,16 +186,20 @@
         {:else}
           <p class="text-xl font-bold">{formatAmount(currentMonthTotal)}</p>
           <p class="text-sm text-muted-foreground">
-            {selectedMonth ? formatMonth(selectedMonth) : '—'}
+            {selectedMonth ? formatMonth(selectedMonth, $locale) : '—'}
           </p>
           {#if monthComparison && monthComparison.previousTotal === 0 && monthComparison.currentTotal > 0}
-            <p class="text-xs text-muted-foreground">
-              No spending in {formatMonth(monthComparison.previousMonth)} — share change n/a
+            <p class="text-sm text-muted-foreground">
+              {$LL.analytics.noSpendingPrevMonth({
+                month: formatMonth(monthComparison.previousMonth, $locale, 'prepositional')
+              })}
             </p>
           {:else if monthComparison}
             <p class="text-sm">
               <span class="text-muted-foreground"
-                >vs {formatMonth(monthComparison.previousMonth)}:</span
+                >{$LL.analytics.vsPreviousMonth({
+                  month: formatMonth(monthComparison.previousMonth, $locale, 'dative')
+                })}</span
               >
               <span class="ms-1 font-medium">{formatDeltaKopecks(monthComparison.delta)}</span>
               <span class="ms-1 text-muted-foreground"
@@ -204,7 +212,7 @@
     </Card.Root>
     <Card.Root class="gap-0">
       <Card.Header>
-        <Card.Description>Top category</Card.Description>
+        <Card.Description>{$LL.analytics.topCategory()}</Card.Description>
       </Card.Header>
       <Card.Content class="flex flex-1 flex-col justify-center">
         {#if loading}
@@ -222,11 +230,13 @@
 
     <Card.Root class="sm:col-span-2">
       <Card.Header>
-        <Card.Title class="text-base">Month-over-month by category</Card.Title>
+        <Card.Title class="text-base">{$LL.analytics.momByCategory()}</Card.Title>
         <Card.Description>
-          Compared to {monthComparison
-            ? formatMonth(monthComparison.previousMonth)
-            : 'previous month'}
+          {monthComparison
+            ? $LL.analytics.comparedTo({
+                month: formatMonth(monthComparison.previousMonth, $locale, 'instrumental')
+              })
+            : $LL.analytics.previousMonthFallback()}
         </Card.Description>
       </Card.Header>
       <Card.Content class="overflow-hidden p-0">
@@ -235,30 +245,30 @@
             <Skeleton class="h-40 w-full" />
           </div>
         {:else if !monthComparison || monthComparison.byCategory.length === 0}
-          <p class="p-6 text-sm text-muted-foreground">No category data for this comparison</p>
+          <p class="p-6 text-sm text-muted-foreground">{$LL.analytics.noCategoryComparison()}</p>
         {:else}
           <div class="max-h-80 overflow-auto">
             <table class="w-full text-sm">
               <thead class="sticky top-0 z-10 border-b bg-muted">
                 <tr>
                   <th class="px-3 py-2 text-left font-medium text-muted-foreground md:px-4 md:py-3"
-                    >Category</th
+                    >{$LL.analytics.colCategory()}</th
                   >
                   <th
                     class="px-3 py-2 text-right font-medium whitespace-nowrap text-muted-foreground md:px-4 md:py-3"
-                    >This month</th
+                    >{$LL.analytics.colThisMonth()}</th
                   >
                   <th
                     class="px-3 py-2 text-right font-medium whitespace-nowrap text-muted-foreground md:px-4 md:py-3"
-                    >Prev.</th
+                    >{$LL.analytics.colPrev()}</th
                   >
                   <th
                     class="px-3 py-2 text-right font-medium whitespace-nowrap text-muted-foreground md:px-4 md:py-3"
-                    >Δ</th
+                    >{$LL.analytics.colDelta()}</th
                   >
                   <th
                     class="px-3 py-2 text-right font-medium whitespace-nowrap text-muted-foreground md:px-4 md:py-3"
-                    >Δ %</th
+                    >{$LL.analytics.colDeltaPercent()}</th
                   >
                 </tr>
               </thead>
@@ -269,7 +279,7 @@
                   >
                     <td class="px-3 py-2 md:px-4 md:py-3">
                       <div class="flex min-w-0 items-center gap-2">
-                        <CategoryIcon icon={row.icon} color={row.color} size="sm" />
+                        <CategoryIcon icon={row.icon} color={row.color} size="md" />
                         <span class="truncate font-medium">{row.name}</span>
                       </div>
                     </td>
@@ -300,8 +310,8 @@
 
     <Card.Root class="sm:col-span-2">
       <Card.Header>
-        <Card.Title class="text-base">Spending by category</Card.Title>
-        <Card.Description>Breakdown for the selected month</Card.Description>
+        <Card.Title class="text-base">{$LL.analytics.spendingByCategory()}</Card.Title>
+        <Card.Description>{$LL.analytics.breakdownSelectedMonth()}</Card.Description>
       </Card.Header>
       <Card.Content class="flex-1">
         {#if loading}
@@ -310,7 +320,7 @@
           <div
             class="flex h-full min-h-48 items-center justify-center text-sm text-muted-foreground"
           >
-            No data for this month
+            {$LL.analytics.noDataMonth()}
           </div>
         {:else}
           {@const pieConfig = Object.fromEntries(
@@ -341,10 +351,10 @@
                   dy={-6}
                 />
                 <Text
-                  value="total"
+                  value={$LL.common.total()}
                   textAnchor="middle"
                   verticalAnchor="middle"
-                  class="fill-muted-foreground text-xs"
+                  class="fill-muted-foreground [&&]:text-sm"
                   dy={12}
                 />
               {/snippet}
@@ -382,7 +392,7 @@
                 class="rounded-full text-muted-foreground"
                 onclick={() => (selectedPieCategories = new Set())}
               >
-                Reset
+                {$LL.common.reset()}
               </Button>
             {/if}
           </div>
@@ -392,8 +402,8 @@
 
     <Card.Root class="sm:col-span-2">
       <Card.Header>
-        <Card.Title class="text-base">Monthly spending trend</Card.Title>
-        <Card.Description>Total expenses by month</Card.Description>
+        <Card.Title class="text-base">{$LL.analytics.monthlyTrend()}</Card.Title>
+        <Card.Description>{$LL.analytics.totalByMonth()}</Card.Description>
         <Card.Action>
           <div class="flex items-center gap-1">
             <Button
@@ -404,9 +414,9 @@
                 const idx = yearOptions.indexOf(Number(selectedAreaYear));
                 if (idx > 0) selectedAreaYear = String(yearOptions[idx - 1]);
               }}
-              aria-label="Previous year"
+              aria-label={$LL.analytics.previousYear()}
             >
-              <ChevronLeft class="size-4" />
+              <ChevronLeft />
             </Button>
             <Select.Root
               type="single"
@@ -432,9 +442,9 @@
                 const idx = yearOptions.indexOf(Number(selectedAreaYear));
                 if (idx < yearOptions.length - 1) selectedAreaYear = String(yearOptions[idx + 1]);
               }}
-              aria-label="Next year"
+              aria-label={$LL.analytics.nextYear()}
             >
-              <ChevronRight class="size-4" />
+              <ChevronRight />
             </Button>
           </div>
         </Card.Action>
@@ -446,17 +456,21 @@
           <div
             class="flex h-full min-h-48 items-center justify-center text-sm text-muted-foreground"
           >
-            No data
+            {$LL.analytics.noData()}
           </div>
         {:else}
-          {@const chartConfig = { total: { label: 'Expenses', color: 'var(--chart-1)' } }}
+          {@const chartConfig = {
+            total: { label: $LL.analytics.expenses(), color: 'var(--chart-1)' }
+          }}
           <Chart.Container config={chartConfig} class="max-h-96 min-h-56 w-full pb-2">
             <AreaChart
               data={areaChartData}
               x="month"
               axis="x"
               yPadding={[10, 10]}
-              series={[{ key: 'total', label: 'Expenses ₽', color: 'var(--chart-1)' }]}
+              series={[
+                { key: 'total', label: $LL.analytics.expensesRub(), color: 'var(--chart-1)' }
+              ]}
               props={{
                 area: {
                   curve: curveCatmullRom.alpha(0.5),
@@ -465,7 +479,7 @@
                   motion: 'tween'
                 },
                 xAxis: {
-                  format: (d: string) => formatMonthShort(d),
+                  format: formatMonthAxis,
                   tickLabelProps: { rotate: -45, textAnchor: 'end', dy: 4 }
                 }
               }}
@@ -497,7 +511,7 @@
                       payload?.[0]?.payload?.payload?.month ??
                       value;
                     if (typeof month === 'string' && /^\d{4}-\d{2}$/.test(month)) {
-                      return formatMonthChart(month);
+                      return formatMonthChartLabel(month);
                     }
                     return value != null ? String(value) : '';
                   }}
@@ -511,8 +525,8 @@
 
     <Card.Root class="sm:col-span-2">
       <Card.Header>
-        <Card.Title class="text-base">Spending by category per month</Card.Title>
-        <Card.Description>Category breakdown by month</Card.Description>
+        <Card.Title class="text-base">{$LL.analytics.byCategoryPerMonth()}</Card.Title>
+        <Card.Description>{$LL.analytics.categoryBreakdownByMonth()}</Card.Description>
         <Card.Action>
           <div class="flex items-center gap-1">
             <Button
@@ -523,9 +537,9 @@
                 const idx = yearOptions.indexOf(Number(selectedBarYear));
                 if (idx > 0) selectedBarYear = String(yearOptions[idx - 1]);
               }}
-              aria-label="Previous year"
+              aria-label={$LL.analytics.previousYear()}
             >
-              <ChevronLeft class="size-4" />
+              <ChevronLeft />
             </Button>
             <Select.Root
               type="single"
@@ -551,9 +565,9 @@
                 const idx = yearOptions.indexOf(Number(selectedBarYear));
                 if (idx < yearOptions.length - 1) selectedBarYear = String(yearOptions[idx + 1]);
               }}
-              aria-label="Next year"
+              aria-label={$LL.analytics.nextYear()}
             >
-              <ChevronRight class="size-4" />
+              <ChevronRight />
             </Button>
           </div>
         </Card.Action>
@@ -565,7 +579,7 @@
           <div
             class="flex h-full min-h-48 items-center justify-center text-sm text-muted-foreground"
           >
-            No data
+            {$LL.analytics.noData()}
           </div>
         {:else}
           {@const barConfig = Object.fromEntries(
@@ -581,7 +595,7 @@
               yPadding={[0, 10]}
               props={{
                 xAxis: {
-                  format: (d: string) => formatMonthShort(d),
+                  format: formatMonthAxis,
                   tickLabelProps: { rotate: -45, textAnchor: 'end', dy: 4 }
                 },
                 bars: {
@@ -601,7 +615,7 @@
                       payload?.[0]?.payload?.payload?.month ??
                       value;
                     if (typeof month === 'string' && /^\d{4}-\d{2}$/.test(month)) {
-                      return formatMonthChart(month);
+                      return formatMonthChartLabel(month);
                     }
                     return value != null ? String(value) : '';
                   }}
@@ -638,7 +652,7 @@
                 class="rounded-full text-muted-foreground"
                 onclick={() => (selectedBarCategories = new Set())}
               >
-                Reset
+                {$LL.common.reset()}
               </Button>
             {/if}
           </div>
@@ -648,7 +662,7 @@
 
     <Card.Root class="gap-0 border-dashed">
       <Card.Header>
-        <Card.Description>Total spent (all time)</Card.Description>
+        <Card.Description>{$LL.analytics.totalAllTime()}</Card.Description>
       </Card.Header>
       <Card.Content class="flex flex-1 flex-col justify-center">
         {#if loading}
@@ -660,7 +674,7 @@
     </Card.Root>
     <Card.Root class="gap-0 border-dashed">
       <Card.Header>
-        <Card.Description>Monthly average</Card.Description>
+        <Card.Description>{$LL.analytics.monthlyAverage()}</Card.Description>
       </Card.Header>
       <Card.Content class="flex flex-1 flex-col justify-center">
         {#if loading}

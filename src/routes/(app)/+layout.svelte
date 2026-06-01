@@ -6,10 +6,9 @@
   import AppSidebar from '$lib/components/app-sidebar.svelte';
   import { Toaster } from '$lib/components/ui/sonner';
   import { Button } from '$lib/components/ui/button';
-  import { Spinner } from '$lib/components/ui/spinner';
-  import { headerExtras, openAddExpense, openAddCategory } from '$lib/stores/header-store';
-  import { formatAmount } from '$lib/utils/format';
+  import { openAddExpense, openAddCategory, headerExtras } from '$lib/stores/header-store';
   import Plus from '@lucide/svelte/icons/plus';
+  import LL from '$lib/i18n/i18n-svelte';
   import '../../styles/app.css';
 
   const queryClient = new QueryClient({
@@ -23,13 +22,20 @@
 
   let { children } = $props();
 
-  const pageTitles: Record<string, string> = {
-    '/': 'Expenses',
-    '/transactions': 'Transactions',
-    '/categories': 'Categories',
-    '/analytics': 'Analytics'
-  };
-  const pageTitle = $derived(pageTitles[page.url.pathname] ?? 'Finances');
+  const pageTitle = $derived.by(() => {
+    switch (page.url.pathname) {
+      case '/':
+        return $LL.nav.expenses();
+      case '/transactions':
+        return $LL.nav.transactions();
+      case '/categories':
+        return $LL.nav.categories();
+      case '/analytics':
+        return $LL.nav.analytics();
+      default:
+        return $LL.nav.finances();
+    }
+  });
   const isHome = $derived(page.url.pathname === '/');
   const isCategories = $derived(page.url.pathname === '/categories');
 </script>
@@ -42,32 +48,21 @@
       <header class="flex shrink-0 items-center gap-2 border-b px-4 py-3">
         <Sidebar.Trigger class="-ml-1" />
         <h1 class="text-lg font-semibold">{pageTitle}</h1>
-        {#if isHome}
-          {@const extras = $headerExtras}
-          <div class="ml-auto flex items-center gap-3 sm:gap-4 md:gap-6 lg:gap-8">
-            <div class="flex items-center gap-2">
-              <span class="text-sm font-medium text-muted-foreground">This month</span>
-              {#if extras.loading}
-                <Spinner class="size-5" />
-              {:else}
-                <span class="font-semibold">{formatAmount(extras.thisMonth ?? 0)}</span>
-              {/if}
-            </div>
-            {#if extras.showAddButton}
-              <Button size="sm" onclick={() => openAddExpense.set(true)}>
-                <Plus />
-                <span class="hidden sm:max-md:inline"> Add </span>
-                <span class="hidden md:inline"> Add expense </span>
-              </Button>
-            {/if}
+        {#if isHome && $headerExtras.showAddButton}
+          <div class="ml-auto">
+            <Button size="sm" onclick={() => openAddExpense.set(true)}>
+              <Plus />
+              <span class="hidden sm:max-md:inline">{$LL.header.add()}</span>
+              <span class="hidden md:inline">{$LL.header.addExpense()}</span>
+            </Button>
           </div>
         {/if}
         {#if isCategories}
           <div class="ml-auto">
             <Button size="sm" onclick={() => openAddCategory.set(true)}>
               <Plus />
-              <span class="hidden sm:max-md:inline"> Add </span>
-              <span class="hidden md:inline"> Add category </span>
+              <span class="hidden sm:max-md:inline">{$LL.header.add()}</span>
+              <span class="hidden md:inline">{$LL.header.addCategory()}</span>
             </Button>
           </div>
         {/if}

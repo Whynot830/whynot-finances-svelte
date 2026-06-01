@@ -25,9 +25,19 @@ export default defineConfig(
       import: importPlugin
     },
     rules: {
-      // Unused imports rules
+      '@typescript-eslint/no-unused-vars': 'off',
       'unused-imports/no-unused-imports': 'error',
-      // Import plugin rules
+      'unused-imports/no-unused-vars': [
+        'error',
+        {
+          vars: 'all',
+          varsIgnorePattern: '^_',
+          args: 'after-used',
+          argsIgnorePattern: '^_',
+          caughtErrors: 'all',
+          caughtErrorsIgnorePattern: '^_'
+        }
+      ],
       'import/order': [
         'error',
         {
@@ -48,14 +58,6 @@ export default defineConfig(
         }
       ],
       'import/no-duplicates': 'error',
-      '@typescript-eslint/no-unused-vars': [
-        'error',
-        {
-          argsIgnorePattern: '^_',
-          varsIgnorePattern: '^_',
-          caughtErrorsIgnorePattern: '^_'
-        }
-      ],
       '@typescript-eslint/no-explicit-any': 'warn'
     },
     languageOptions: {
@@ -74,12 +76,16 @@ export default defineConfig(
     },
     rules: {
       'svelte/valid-compile': 'off',
+      '@typescript-eslint/no-unused-vars': 'off',
       'unused-imports/no-unused-imports': 'error',
-      '@typescript-eslint/no-unused-vars': [
+      'unused-imports/no-unused-vars': [
         'error',
         {
-          argsIgnorePattern: '^_',
+          vars: 'all',
           varsIgnorePattern: '^_',
+          args: 'after-used',
+          argsIgnorePattern: '^_',
+          caughtErrors: 'all',
           caughtErrorsIgnorePattern: '^_'
         }
       ],

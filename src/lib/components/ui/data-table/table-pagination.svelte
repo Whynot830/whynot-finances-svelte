@@ -5,6 +5,7 @@
   import ChevronLeft from '@lucide/svelte/icons/chevron-left';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
+  import LL from '$lib/i18n/i18n-svelte';
 
   interface PaginationTable {
     getRowModel: () => { rows: { length: number } };
@@ -32,7 +33,9 @@
   } = $props();
 </script>
 
-<div class="flex shrink-0 items-center justify-between gap-2 border-t px-6 pt-3 sm:gap-4 md:gap-6">
+<div
+  class="flex shrink-0 items-center justify-between gap-2 border-t px-6 pt-4.5 sm:gap-4 md:gap-6"
+>
   <p class="text-xs text-muted-foreground">
     {table.getRowModel().rows.length} of {table.getFilteredRowModel().rows.length}
     {itemLabel}
@@ -58,7 +61,7 @@
           {/each}
         </Select.Content>
       </Select.Root>
-      <span class="text-muted-foreground">per page</span>
+      <span class="text-muted-foreground">{$LL.common.perPage()}</span>
     </div>
     {#if table.getPageCount() > 1}
       <div class="flex items-center gap-1">
@@ -68,7 +71,7 @@
           class="size-8"
           disabled={!table.getCanPreviousPage()}
           onclick={() => table.firstPage()}
-          aria-label="First page"
+          aria-label={$LL.common.firstPage()}
         >
           <ChevronsLeft class="size-4" />
         </Button>
@@ -78,7 +81,7 @@
           class="size-8"
           disabled={!table.getCanPreviousPage()}
           onclick={() => table.previousPage()}
-          aria-label="Previous page"
+          aria-label={$LL.common.previousPage()}
         >
           <ChevronLeft class="size-4" />
         </Button>
@@ -91,7 +94,7 @@
           class="size-8"
           disabled={!table.getCanNextPage()}
           onclick={() => table.nextPage()}
-          aria-label="Next page"
+          aria-label={$LL.common.nextPage()}
         >
           <ChevronRight class="size-4" />
         </Button>
@@ -101,7 +104,7 @@
           class="size-8"
           disabled={!table.getCanNextPage()}
           onclick={() => table.lastPage()}
-          aria-label="Last page"
+          aria-label={$LL.common.lastPage()}
         >
           <ChevronsRight class="size-4" />
         </Button>

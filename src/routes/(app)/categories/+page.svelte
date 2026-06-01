@@ -8,7 +8,6 @@
   import { Input } from '$lib/components/ui/input';
   import * as Form from '$lib/components/ui/form';
   import * as Dialog from '$lib/components/ui/dialog';
-  import * as Select from '$lib/components/ui/select';
   import * as Empty from '$lib/components/ui/empty';
   import { IconPicker } from '$lib/components/ui/icon-picker';
   import CategoryIcon from '$lib/components/category-icon.svelte';
@@ -31,6 +30,7 @@
   import type { Category } from '$lib/types';
   import CategoryDeleteDialog from '$lib/components/category-delete-dialog.svelte';
   import { cn } from '$lib/utils';
+  import LL, { locale } from '$lib/i18n/i18n-svelte';
   const categoriesQuery = categoriesApi.queries.useCategoriesList();
   const createCategoryMutation = categoriesApi.mutations.useCreateCategory();
   const updateCategoryMutation = categoriesApi.mutations.useUpdateCategory();
@@ -87,7 +87,7 @@
         c.id !== editingCategory?.id
     );
     if (duplicate) {
-      toast.error('A category with this name already exists');
+      toast.error($LL.categories.duplicateName());
       return;
     }
 
@@ -104,10 +104,12 @@
       } else {
         await createCategoryMutation.mutateAsync(payload);
       }
-      toast.success(editingCategory ? 'Category updated' : 'Category created');
+      toast.success(
+        editingCategory ? $LL.categories.toastUpdated() : $LL.categories.toastCreated()
+      );
       dialogOpen = false;
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to save');
+      toast.error(err instanceof Error ? err.message : $LL.common.failedToSave());
     } finally {
       saving = false;
     }
@@ -121,25 +123,27 @@
   });
 
   const colHelper = createColumnHelper<Category>();
-  const columns = [
-    colHelper.accessor('name', { header: 'Name' }),
+  const columns = $derived.by(() => [
+    colHelper.accessor('name', { header: $LL.categories.colName() }),
     colHelper.accessor((row) => row, {
       id: 'icon',
-      header: 'Icon',
+      header: $LL.categories.colIcon(),
       cell: (info) => {
         const cat = info.getValue();
         return { icon: cat.icon, color: cat.color };
       }
     }),
-    colHelper.accessor('color', { header: 'Color' }),
+    colHelper.accessor('color', { header: $LL.categories.colColor() }),
     colHelper.display({ id: 'actions', header: '', cell: () => null })
-  ];
+  ]);
 
   const table = createSvelteTable({
     get data() {
       return categories;
     },
-    columns,
+    get columns() {
+      return columns;
+    },
     state: {
       get pagination() {
         return pagination;
@@ -175,13 +179,13 @@
         <Tags />
       </Empty.Media>
       <Empty.Header>
-        <Empty.Title>No categories yet</Empty.Title>
-        <Empty.Description>Create your first category to start tracking expenses</Empty.Description>
+        <Empty.Title>{$LL.categories.emptyTitle()}</Empty.Title>
+        <Empty.Description>{$LL.categories.emptyDescription()}</Empty.Description>
       </Empty.Header>
       <Empty.Content>
         <Button onclick={openCreate}>
           <Plus />
-          Add category
+          {$LL.categories.addCategory()}
         </Button>
       </Empty.Content>
     </Empty.Root>
@@ -243,7 +247,7 @@
                             variant="secondary"
                             size="icon"
                             onclick={() => openEdit(cat)}
-                            aria-label="Edit category"
+                            aria-label={$LL.categories.editAria()}
                           >
                             <Pencil />
                           </Button>
@@ -251,7 +255,7 @@
                             variant="destructive"
                             size="icon"
                             onclick={() => openDelete(cat)}
-                            aria-label="Delete category"
+                            aria-label={$LL.categories.deleteAria()}
                           >
                             <Trash2 />
                           </Button>
@@ -269,7 +273,7 @@
             </tbody>
           </table>
         </div>
-        <TablePagination {table} itemLabel="categories" />
+        <TablePagination {table} itemLabel={$LL.categories.itemLabel()} />
       </Card.Content>
     </Card.Root>
   {/if}
@@ -278,11 +282,11 @@
 <Dialog.Root bind:open={dialogOpen}>
   <Dialog.Content class="sm:max-w-md">
     <Dialog.Header>
-      <Dialog.Title>{editingCategory ? 'Edit category' : 'New category'}</Dialog.Title>
+      <Dialog.Title>
+        {editingCategory ? $LL.categories.editTitle() : $LL.categories.newTitle()}
+      </Dialog.Title>
       <Dialog.Description>
-        {editingCategory
-          ? 'Update the category details'
-          : 'Fill in the details for your new category'}
+        {editingCategory ? $LL.categories.editDescription() : $LL.categories.newDescription()}
       </Dialog.Description>
     </Dialog.Header>
 
@@ -291,8 +295,12 @@
         {#snippet children({ constraints, errors, tainted, value })}
           <Form.Control>
             {#snippet children({ props })}
-              <Form.Label>Name *</Form.Label>
-              <Input {...props} bind:value={$formData.name} placeholder="e.g. Groceries" />
+              <Form.Label>{$LL.categories.nameLabel()}</Form.Label>
+              <Input
+                {...props}
+                bind:value={$formData.name}
+                placeholder={$LL.categories.namePlaceholder()}
+              />
             {/snippet}
           </Form.Control>
           <Form.FieldErrors />
@@ -303,12 +311,12 @@
         {#snippet children({ constraints, errors, tainted, value })}
           <Form.Control>
             {#snippet children({ props })}
-              <Form.Label>Icon (optional)</Form.Label>
+              <Form.Label>{$LL.categories.iconLabel()}</Form.Label>
               <div class="flex-1" {...props}>
                 <IconPicker
                   bind:value={$formData.icon as string | null}
-                  placeholder="Select an icon"
-                  searchPlaceholder="Search icons..."
+                  placeholder={$LL.categories.selectIcon()}
+                  searchPlaceholder={$LL.categories.searchIcons()}
                 />
               </div>
             {/snippet}
@@ -321,12 +329,12 @@
         {#snippet children({ constraints, errors, tainted, value })}
           <Form.Control>
             {#snippet children({ props })}
-              <Form.Label>Color *</Form.Label>
+              <Form.Label>{$LL.categories.colorLabel()}</Form.Label>
               <div class="flex flex-wrap items-center gap-2" {...props}>
                 {#each PRESET_COLORS as color}
                   <button
                     type="button"
-                    aria-label="Select color {color}"
+                    aria-label={$LL.common.selectColor({ color })}
                     class="size-7 rounded-full border-2 transition-transform hover:scale-110"
                     style="background-color: {color}; border-color: {$formData.color === color
                       ? color
@@ -348,7 +356,7 @@
                       class="absolute inset-0 size-full cursor-pointer opacity-0"
                     />
                   </div>
-                  <span class="font-mono text-xs text-muted-foreground">{$formData.color}</span>
+                  <span class="font-mono text-sm text-muted-foreground">{$formData.color}</span>
                 </div>
               </div>
             {/snippet}
@@ -358,25 +366,27 @@
       </Form.Field>
 
       <div class="rounded-lg border bg-muted/30 p-3">
-        <p class="mb-2 text-xs text-muted-foreground">Preview</p>
+        <p class="mb-2 text-sm text-muted-foreground">{$LL.common.preview()}</p>
         <div class="flex items-center gap-2">
           <CategoryIcon icon={$formData.icon} color={$formData.color} />
           <Badge
             style="background-color: {$formData.color}; color: {readableColor($formData.color)};
               border: none"
           >
-            {$formData.name || 'Name'}
+            {$formData.name || $LL.categories.previewName()}
           </Badge>
         </div>
       </div>
 
       <Dialog.Footer class="gap-2">
-        <Button type="button" variant="outline" onclick={() => (dialogOpen = false)}>Cancel</Button>
+        <Button type="button" variant="outline" onclick={() => (dialogOpen = false)}>
+          {$LL.common.cancel()}
+        </Button>
         <Button type="submit" disabled={saving}>
           {#if saving}
             <Loader2 class="animate-spin" />
           {/if}
-          {editingCategory ? 'Save' : 'Create'}
+          {editingCategory ? $LL.common.save() : $LL.common.create()}
         </Button>
       </Dialog.Footer>
     </form>

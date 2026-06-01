@@ -21,6 +21,9 @@
   import { cn } from '$lib/utils.js';
   import type { Category, Transaction } from '$lib/types.js';
   import { transactionSchema, type TransactionFormData } from '$lib/schemas/transaction.js';
+  import { formatDateLong } from '$lib/utils/format';
+  import { toIntlLocaleTag } from '$lib/i18n/locale-tag';
+  import LL, { locale } from '$lib/i18n/i18n-svelte';
 
   let {
     initialData,
@@ -99,11 +102,13 @@
       };
 
       await saveTransaction(payload);
-      toast.success(editingTransaction ? 'Transaction updated' : 'Expense added');
+      toast.success(
+        editingTransaction ? $LL.transactions.toastUpdated() : $LL.transactions.toastAdded()
+      );
       open = false;
       await onSaved();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to save');
+      toast.error(err instanceof Error ? err.message : $LL.common.failedToSave());
     } finally {
       saving = false;
     }
@@ -115,7 +120,7 @@
     {#snippet children({ constraints, errors, tainted, value })}
       <Form.Control>
         {#snippet children({ props })}
-          <Form.Label>Amount (₽) *</Form.Label>
+          <Form.Label>{$LL.transactions.formAmount()}</Form.Label>
           <Input
             {...props}
             type="number"
@@ -136,7 +141,7 @@
     {#snippet children({ constraints, errors, tainted, value })}
       <Form.Control>
         {#snippet children({ props })}
-          <Form.Label>Category *</Form.Label>
+          <Form.Label>{$LL.transactions.formCategory()}</Form.Label>
           <Combobox.Root bind:open={catComboOpen}>
             <Combobox.Trigger>
               {#snippet children({ props: triggerProps }: { props: Record<string, unknown> })}
@@ -154,7 +159,7 @@
                       {selectedCategory.name}
                     </span>
                   {:else}
-                    <span class="text-muted-foreground">Select a category...</span>
+                    <span class="text-muted-foreground">{$LL.transactions.selectCategory()}</span>
                   {/if}
                   <ChevronsUpDown class="ml-2 shrink-0 opacity-50" />
                 </Button>
@@ -162,9 +167,9 @@
             </Combobox.Trigger>
             <Combobox.Content>
               <Command.Root class="max-md:rounded-none">
-                <Command.Input placeholder="Search categories..." />
+                <Command.Input placeholder={$LL.transactions.searchCategories()} />
                 <Command.List>
-                  <Command.Empty>No categories found</Command.Empty>
+                  <Command.Empty>{$LL.transactions.noCategoriesFound()}</Command.Empty>
                   <Command.Group>
                     {#each categories as cat (cat.id)}
                       <Command.Item
@@ -204,23 +209,20 @@
     {#snippet children({ constraints, errors, tainted, value })}
       <Form.Control>
         {#snippet children({ props })}
-          <Form.Label>Date</Form.Label>
+          <Form.Label>{$LL.transactions.formDate()}</Form.Label>
           <Popover.Root bind:open={calendarOpen}>
             <Popover.Trigger>
               {#snippet child({ props: triggerProps })}
                 <Button {...props} {...triggerProps} variant="outline" class="w-full justify-start">
                   <CalendarIcon />
-                  {new Intl.DateTimeFormat('en-US', {
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric'
-                  }).format(calendarDate.toDate(getLocalTimeZone()))}
+                  {formatDateLong(calendarDate.toDate(getLocalTimeZone()), $locale)}
                 </Button>
               {/snippet}
             </Popover.Trigger>
             <Popover.Content class="w-auto p-0" align="start">
               <Calendar
                 type="single"
+                locale={toIntlLocaleTag($locale)}
                 value={calendarDate}
                 onValueChange={(v) =>
                   v && setDate(v as { year: number; month: number; day: number })}
@@ -238,11 +240,11 @@
     {#snippet children({ constraints, errors, tainted, value })}
       <Form.Control>
         {#snippet children({ props })}
-          <Form.Label>Description (optional)</Form.Label>
+          <Form.Label>{$LL.transactions.formDescription()}</Form.Label>
           <Textarea
             {...props}
             bind:value={$formData.description as string}
-            placeholder="Add a note..."
+            placeholder={$LL.transactions.descriptionPlaceholder()}
             rows={2}
           />
         {/snippet}
@@ -260,13 +262,13 @@
         onCancel();
       }}
     >
-      Cancel
+      {$LL.common.cancel()}
     </Button>
     <Button type="submit" disabled={saving}>
       {#if saving}
         <Loader2 class="animate-spin" />
       {/if}
-      {editingTransaction ? 'Save' : 'Add'}
+      {editingTransaction ? $LL.common.save() : $LL.common.add()}
     </Button>
   </Dialog.Footer>
 </form>
