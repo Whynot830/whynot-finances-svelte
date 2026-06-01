@@ -8,4 +8,4 @@ export type {
   TransactionWithCategory
 } from './transactions-api';
 export type { CreateCategoryInput, UpdateCategoryInput } from './categories-api';
-export type { AnalyticsData } from './analytics-api';
+export type { AnalyticsData, MonthComparison, PeriodSpending } from './analytics-api';

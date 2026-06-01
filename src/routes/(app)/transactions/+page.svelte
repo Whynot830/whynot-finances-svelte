@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
+  import { page } from '$app/state';
   import { transactionsApi, categoriesApi, type CreateTransactionInput } from '$lib/api';
   import {
     createDeleteTransactionHandler,
@@ -36,6 +37,7 @@
   import * as Command from '$lib/components/ui/command';
   import { Calendar } from '$lib/components/ui/calendar';
   import {
+    CalendarDate,
     getLocalTimeZone,
     today,
     type CalendarDate as CalendarDateType
@@ -199,6 +201,27 @@
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel()
+  });
+
+  $effect(() => {
+    if (loading || categories.length === 0) return;
+    const params = page.url.searchParams;
+    if (params.has('categoryId')) {
+      const id = Number(params.get('categoryId'));
+      selectedCategory = categories.find((c) => c.id === id) ?? null;
+    }
+    if (params.has('from')) {
+      const parts = params.get('from')!.split('-').map(Number);
+      if (parts.length === 3 && parts.every((n) => !Number.isNaN(n))) {
+        dateFrom = new CalendarDate(parts[0], parts[1], parts[2]);
+      }
+    }
+    if (params.has('to')) {
+      const parts = params.get('to')!.split('-').map(Number);
+      if (parts.length === 3 && parts.every((n) => !Number.isNaN(n))) {
+        dateTo = new CalendarDate(parts[0], parts[1], parts[2]);
+      }
+    }
   });
 
   $effect(() => {

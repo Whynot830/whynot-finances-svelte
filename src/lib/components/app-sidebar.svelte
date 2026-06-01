@@ -10,12 +10,19 @@
   import * as Tooltip from '$lib/components/ui/tooltip';
   import * as AlertDialog from '$lib/components/ui/alert-dialog';
   import ThemeSwitch from '$lib/components/theme/theme-switch.svelte';
+  import { Spinner } from '$lib/components/ui/spinner';
   import { buttonVariants } from './ui/button';
   import { cn } from '$lib/utils';
 
   const sidebar = Sidebar.useSidebar();
   let logoutDialogOpen = $state(false);
   let logoutForm = $state<HTMLFormElement | undefined>(undefined);
+  let logoutPending = $state(false);
+
+  function setLogoutDialogOpen(open: boolean) {
+    if (!open && logoutPending) return;
+    logoutDialogOpen = open;
+  }
 
   const items = [
     { title: 'Home', url: '/', icon: LayoutGrid },
@@ -94,13 +101,24 @@
           <p class="truncate text-sm font-medium">{user.name}</p>
           <p class="truncate text-xs text-muted-foreground">{user.email}</p>
         </div>
-        <form method="post" action="/logout" use:enhance bind:this={logoutForm}>
+        <form
+          method="post"
+          action="/logout"
+          use:enhance={() => {
+            logoutPending = true;
+            return async ({ update }) => {
+              await update();
+              logoutPending = false;
+            };
+          }}
+          bind:this={logoutForm}
+        >
           <Tooltip.Provider>
             <Tooltip.Root>
               <Tooltip.Trigger
                 type="button"
                 class={cn(buttonVariants({ variant: 'ghost', size: 'icon' }))}
-                onclick={() => (logoutDialogOpen = true)}
+                onclick={() => setLogoutDialogOpen(true)}
               >
                 <LogOut class="size-4" />
               </Tooltip.Trigger>
@@ -108,8 +126,11 @@
             </Tooltip.Root>
           </Tooltip.Provider>
         </form>
-        <AlertDialog.Root bind:open={logoutDialogOpen}>
-          <AlertDialog.Content>
+        <AlertDialog.Root open={logoutDialogOpen} onOpenChange={(v) => setLogoutDialogOpen(v)}>
+          <AlertDialog.Content
+            interactOutsideBehavior={logoutPending ? 'ignore' : 'close'}
+            escapeKeydownBehavior={logoutPending ? 'ignore' : 'close'}
+          >
             <AlertDialog.Header>
               <AlertDialog.Title>Sign out?</AlertDialog.Title>
               <AlertDialog.Description>
@@ -117,9 +138,18 @@
               </AlertDialog.Description>
             </AlertDialog.Header>
             <AlertDialog.Footer>
-              <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
-              <AlertDialog.Action onclick={() => logoutForm?.requestSubmit()}>
-                Sign out
+              <AlertDialog.Cancel disabled={logoutPending}>Cancel</AlertDialog.Cancel>
+              <AlertDialog.Action
+                class="gap-2"
+                disabled={logoutPending}
+                onclick={() => logoutForm?.requestSubmit()}
+              >
+                {#if logoutPending}
+                  <Spinner class="size-4" />
+                  Signing out…
+                {:else}
+                  Sign out
+                {/if}
               </AlertDialog.Action>
             </AlertDialog.Footer>
           </AlertDialog.Content>

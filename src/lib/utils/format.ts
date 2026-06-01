@@ -64,3 +64,18 @@ export function formatMonthChart(ym: string): string {
   );
   return `${monthStr} '${shortYear}`;
 }
+
+/** Signed rubles change (kopecks) for month-over-month labels, e.g. +1 234 ₽ */
+export function formatDeltaKopecks(kopecks: number): string {
+  const n = Math.round(kopecks);
+  if (n === 0) return formatAmount(0);
+  const formatted = formatAmount(Math.abs(n));
+  return n > 0 ? `+${formatted}` : `−${formatted}`;
+}
+
+export function formatDeltaPercent(value: number | null, digits = 1): string {
+  if (value === null) return '—';
+  const rounded = Number(value.toFixed(digits));
+  if (rounded === 0) return '0%';
+  return rounded > 0 ? `+${rounded}%` : `${rounded}%`;
+}
