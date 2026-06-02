@@ -4,6 +4,7 @@
   import { formatAmount } from '$lib/utils/format';
   import type { Transaction } from '$lib/types';
   import { buttonVariants } from './ui/button';
+  import LL from '$lib/i18n/i18n-svelte';
 
   let {
     open = $bindable(false),
@@ -19,6 +20,8 @@
 
   let deleting = $state(false);
 
+  const descriptionPart = $derived(transaction?.description ? ` "${transaction.description}"` : '');
+
   async function handleConfirm() {
     if (!transaction) return;
     deleting = true;
@@ -33,17 +36,18 @@
 <AlertDialog.Root bind:open>
   <AlertDialog.Content>
     <AlertDialog.Header>
-      <AlertDialog.Title>Delete transaction?</AlertDialog.Title>
+      <AlertDialog.Title>{$LL.transactions.deleteTitle()}</AlertDialog.Title>
       <AlertDialog.Description>
         {#if transaction}
-          The expense of {formatAmount(transaction.amount)}
-          {transaction.description ? ` "${transaction.description}"` : ''}
-          will be permanently deleted. This action cannot be undone
+          {$LL.transactions.deleteDescription({
+            amount: formatAmount(transaction.amount),
+            descriptionPart
+          })}
         {/if}
       </AlertDialog.Description>
     </AlertDialog.Header>
     <AlertDialog.Footer>
-      <AlertDialog.Cancel onclick={onCancel}>Cancel</AlertDialog.Cancel>
+      <AlertDialog.Cancel onclick={onCancel}>{$LL.common.cancel()}</AlertDialog.Cancel>
       <AlertDialog.Action
         onclick={handleConfirm}
         class={buttonVariants({ variant: 'destructive', size: 'sm' })}
@@ -51,7 +55,7 @@
         {#if deleting}
           <Loader2 class="mr-2 animate-spin" />
         {/if}
-        Delete
+        {$LL.common.delete()}
       </AlertDialog.Action>
     </AlertDialog.Footer>
   </AlertDialog.Content>

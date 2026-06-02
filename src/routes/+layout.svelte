@@ -1,8 +1,16 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { page } from '$app/state';
+  import { setLocale } from '$lib/i18n/i18n-svelte';
+  import { setFormatLocale } from '$lib/utils/format';
+  import * as Tooltip from '$lib/components/ui/tooltip';
 
-  let { children } = $props();
+  let { data, children } = $props();
+
+  $effect(() => {
+    setLocale(data.locale);
+    setFormatLocale(data.locale);
+  });
   let webManifestLink = $state('');
 
   const seo = $derived(page.data?.seo ?? { title: 'WhyNot Finances', description: '' });
@@ -30,7 +38,9 @@
   {@html webManifestLink}
 </svelte:head>
 
-{@render children()}
+<Tooltip.Provider delayDuration={200}>
+  {@render children()}
+</Tooltip.Provider>
 
 {#await import('$lib/ReloadPrompt.svelte') then { default: ReloadPrompt }}
   <ReloadPrompt />

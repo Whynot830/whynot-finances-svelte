@@ -2,6 +2,7 @@
   import * as Dialog from '$lib/components/ui/dialog';
   import type { Category, Transaction } from '$lib/types.js';
   import TransactionFormFields from './transaction-form-fields.svelte';
+  import LL from '$lib/i18n/i18n-svelte';
 
   let {
     open = $bindable(false),
@@ -47,7 +48,9 @@
 <Dialog.Root bind:open>
   <Dialog.Content class="sm:max-w-md">
     <Dialog.Header>
-      <Dialog.Title>{editingTransaction ? 'Edit expense' : 'New expense'}</Dialog.Title>
+      <Dialog.Title>
+        {editingTransaction ? $LL.transactions.editTitle() : $LL.transactions.newTitle()}
+      </Dialog.Title>
     </Dialog.Header>
 
     {#if open}

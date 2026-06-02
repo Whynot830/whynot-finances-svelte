@@ -1,75 +1,148 @@
+import { get } from 'svelte/store';
+import type { Locales } from '$lib/i18n/i18n-types';
+import { locale } from '$lib/i18n/i18n-svelte';
+import { toIntlLocaleTag } from '$lib/i18n/locale-tag';
+import {
+  formatRussianDayMonth,
+  formatRussianDayMonthYear,
+  formatRussianMonth,
+  formatRussianMonthShort,
+  type MonthGrammaticalCase
+} from './month-ru';
+
+export type { MonthGrammaticalCase };
+
+let formatLocaleOverride: Locales | undefined;
+
+/** Keep in sync with setLocale in the root layout (SSR + client). */
+export function setFormatLocale(loc: Locales): void {
+  formatLocaleOverride = loc;
+}
+
+function resolveLocale(explicit?: Locales): Locales {
+  if (explicit) return explicit;
+  if (formatLocaleOverride) return formatLocaleOverride;
+  try {
+    return get(locale);
+  } catch {
+    return 'en';
+  }
+}
+
+function resolveIntlTag(explicit?: Locales): string {
+  return toIntlLocaleTag(resolveLocale(explicit));
+}
+
+function parseYm(ym: string): Date {
+  const [year, month] = ym.split('-').map(Number);
+  return new Date(year, month - 1, 1);
+}
+
+/** Always ₽ suffix (ru-RU Intl), independent of UI language. */
+const RUB_FORMATTER = new Intl.NumberFormat('ru-RU', {
+  style: 'currency',
+  currency: 'RUB',
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2
+});
+
 /**
- * Format amount in kopecks to RUB currency string.
+ * Format amount in kopecks to RUB currency string (e.g. "1 234 ₽").
  */
-export function formatAmount(kopecks: number): string {
-  return new Intl.NumberFormat('ru-RU', {
-    style: 'currency',
-    currency: 'RUB',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2
-  }).format(kopecks / 100);
+export function formatAmount(kopecks: number, _loc?: Locales): string {
+  return RUB_FORMATTER.format(kopecks / 100);
 }
 
 /**
- * Format date string to full date (e.g. "Mar 15, 2026").
+ * Format date string to full date (locale-aware).
  */
-export function formatDate(dateStr: string): string {
-  return new Intl.DateTimeFormat('en-US', {
+export function formatDate(dateStr: string, loc?: Locales): string {
+  const date = new Date(dateStr);
+  if (resolveLocale(loc) === 'ru') {
+    return formatRussianDayMonthYear(date, 'genitive');
+  }
+  return new Intl.DateTimeFormat(resolveIntlTag(loc), {
     day: 'numeric',
     month: 'short',
     year: 'numeric'
-  }).format(new Date(dateStr));
+  }).format(date);
 }
 
 /**
- * Format date string to short format (e.g. "15 Mar").
+ * Format date string to short format (locale-aware).
  */
-export function formatDateShort(dateStr: string): string {
-  return new Intl.DateTimeFormat('en-US', {
+export function formatDateShort(dateStr: string, loc?: Locales): string {
+  const date = new Date(dateStr);
+  if (resolveLocale(loc) === 'ru') {
+    return formatRussianDayMonth(date, 'genitive');
+  }
+  return new Intl.DateTimeFormat(resolveIntlTag(loc), {
     day: 'numeric',
     month: 'short'
-  }).format(new Date(dateStr));
+  }).format(date);
 }
 
 /**
- * Format YYYY-MM string to month label (e.g. "Mar 2026").
+ * Format Date object to long calendar label (locale-aware).
  */
-export function formatMonth(ym: string): string {
-  const [year, month] = ym.split('-').map(Number);
-  return new Intl.DateTimeFormat('en-US', {
+export function formatDateLong(date: Date, loc?: Locales): string {
+  if (resolveLocale(loc) === 'ru') {
+    return formatRussianDayMonthYear(date, 'genitive');
+  }
+  return new Intl.DateTimeFormat(resolveIntlTag(loc), {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  }).format(date);
+}
+
+/**
+ * Format YYYY-MM (locale-aware). For Russian, pass `grammaticalCase` in phrases (к марту, в марте…).
+ */
+export function formatMonth(
+  ym: string,
+  loc?: Locales,
+  grammaticalCase: MonthGrammaticalCase = 'nominative'
+): string {
+  if (resolveLocale(loc) === 'ru') {
+    return formatRussianMonth(ym, grammaticalCase);
+  }
+  return new Intl.DateTimeFormat(resolveIntlTag(loc), {
     month: 'short',
     year: 'numeric'
-  }).format(new Date(year, month - 1, 1));
+  }).format(parseYm(ym));
 }
 
 /**
- * Format YYYY-MM string to month only label (e.g. "Mar").
+ * Format YYYY-MM string to month only label (charts).
  */
-export function formatMonthShort(ym: string): string {
-  const [year, month] = ym.split('-').map(Number);
-  const monthStr = new Intl.DateTimeFormat('en-US', { month: 'short' }).format(
-    new Date(year, month - 1, 1)
-  );
-  return monthStr;
+export function formatMonthShort(ym: string, loc?: Locales): string {
+  if (resolveLocale(loc) === 'ru') {
+    return formatRussianMonthShort(ym);
+  }
+  return new Intl.DateTimeFormat(resolveIntlTag(loc), { month: 'short' }).format(parseYm(ym));
 }
 
 /**
- * Format YYYY-MM string to short chart label (e.g. "Jan '25").
+ * Format YYYY-MM string to short chart label (e.g. "Jan '25" / "мар '25").
  */
-export function formatMonthChart(ym: string): string {
+export function formatMonthChart(ym: string, loc?: Locales): string {
   const [year, month] = ym.split('-').map(Number);
   const shortYear = String(year).slice(-2);
-  const monthStr = new Intl.DateTimeFormat('en-US', { month: 'short' }).format(
+  if (resolveLocale(loc) === 'ru') {
+    return `${formatRussianMonthShort(ym)} '${shortYear}`;
+  }
+  const monthStr = new Intl.DateTimeFormat(resolveIntlTag(loc), { month: 'short' }).format(
     new Date(year, month - 1, 1)
   );
   return `${monthStr} '${shortYear}`;
 }
 
 /** Signed rubles change (kopecks) for month-over-month labels, e.g. +1 234 ₽ */
-export function formatDeltaKopecks(kopecks: number): string {
+export function formatDeltaKopecks(kopecks: number, loc?: Locales): string {
   const n = Math.round(kopecks);
-  if (n === 0) return formatAmount(0);
-  const formatted = formatAmount(Math.abs(n));
+  if (n === 0) return formatAmount(0, loc);
+  const formatted = formatAmount(Math.abs(n), loc);
   return n > 0 ? `+${formatted}` : `−${formatted}`;
 }
 

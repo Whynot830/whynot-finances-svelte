@@ -35,7 +35,7 @@
       {
         'size-4': size === 'sm',
         'size-5': size === 'md',
-        'size-7': size === 'lg'
+        'size-6': size === 'lg'
       },
       iconClass
     )}

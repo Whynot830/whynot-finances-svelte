@@ -3,6 +3,7 @@
   import Loader2 from '@lucide/svelte/icons/loader-2';
   import type { Category } from '$lib/types';
   import { buttonVariants } from './ui/button';
+  import LL from '$lib/i18n/i18n-svelte';
 
   let {
     open = $bindable(false),
@@ -32,16 +33,15 @@
 <AlertDialog.Root bind:open>
   <AlertDialog.Content>
     <AlertDialog.Header>
-      <AlertDialog.Title>Delete category?</AlertDialog.Title>
+      <AlertDialog.Title>{$LL.categories.deleteTitle()}</AlertDialog.Title>
       <AlertDialog.Description>
         {#if category}
-          The category "{category.name}" will be permanently deleted. This action cannot be undone.
-          Categories with existing transactions cannot be deleted.
+          {$LL.categories.deleteDescription({ name: category.name })}
         {/if}
       </AlertDialog.Description>
     </AlertDialog.Header>
     <AlertDialog.Footer>
-      <AlertDialog.Cancel onclick={onCancel}>Cancel</AlertDialog.Cancel>
+      <AlertDialog.Cancel onclick={onCancel}>{$LL.common.cancel()}</AlertDialog.Cancel>
       <AlertDialog.Action
         onclick={handleConfirm}
         class={buttonVariants({ variant: 'destructive', size: 'sm' })}
@@ -49,7 +49,7 @@
         {#if deleting}
           <Loader2 class="mr-2 animate-spin" />
         {/if}
-        Delete
+        {$LL.common.delete()}
       </AlertDialog.Action>
     </AlertDialog.Footer>
   </AlertDialog.Content>

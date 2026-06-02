@@ -10,7 +10,13 @@
   import { Badge } from '$lib/components/ui/badge';
   import * as Empty from '$lib/components/ui/empty';
   import * as Card from '$lib/components/ui/card';
-  import { formatAmount, formatDateShort, formatMonth } from '$lib/utils/format';
+  import {
+    formatAmount,
+    formatDateShort,
+    formatMonth,
+    formatDeltaKopecks,
+    formatDeltaPercent
+  } from '$lib/utils/format';
   import CategoryIcon from '$lib/components/category-icon.svelte';
   import Plus from '@lucide/svelte/icons/plus';
   import Wallet from '@lucide/svelte/icons/wallet';
@@ -27,6 +33,7 @@
   import { Spinner } from '$lib/components/ui/spinner';
   import { headerExtras, openAddExpense } from '$lib/stores/header-store';
   import { readableColor } from '$lib/utils';
+  import LL, { locale } from '$lib/i18n/i18n-svelte';
 
   const categoriesQuery = categoriesApi.queries.useCategoriesList();
   const transactionsQuery = transactionsApi.queries.useTransactionsList({ limit: 20 });
@@ -41,8 +48,27 @@
   const loadingAnalytics = $derived(analyticsQuery.isPending);
   const loadingHome = $derived(loadingAnalytics || loadingTx);
   const categoryTotalsHome = $derived(analyticsQuery.data?.categoryTotals ?? []);
+  const monthlyTotalsHome = $derived(analyticsQuery.data?.monthlyTotals ?? []);
   const monthComparisonHome = $derived(analyticsQuery.data?.monthComparison ?? null);
   const monthTotal = $derived(monthComparisonHome?.currentTotal ?? 0);
+
+  const yearOverYearHome = $derived.by(() => {
+    const cmp = monthComparisonHome;
+    if (!cmp) return null;
+
+    const [year, month] = cmp.month.split('-').map(Number);
+    const lastYearYm = `${year - 1}-${String(month).padStart(2, '0')}`;
+    const previousYearTotal = monthlyTotalsHome.find((t) => t.month === lastYearYm)?.total ?? 0;
+    const delta = cmp.currentTotal - previousYearTotal;
+    const deltaPercent = previousYearTotal === 0 ? null : (delta / previousYearTotal) * 100;
+
+    return {
+      lastYearYm,
+      previousYearTotal,
+      delta,
+      deltaPercent
+    };
+  });
   const topCategory = $derived(categoryTotalsHome[0] ?? null);
   const periodSpending = $derived(analyticsQuery.data?.periodSpending ?? null);
 
@@ -98,11 +124,7 @@
   });
 
   $effect(() => {
-    headerExtras.set({
-      showAddButton: true,
-      thisMonth: loadingAnalytics ? 0 : monthTotal,
-      loading: loadingHome
-    });
+    headerExtras.set({ showAddButton: true });
   });
 
   $effect(() => {
@@ -114,7 +136,7 @@
 
   beforeNavigate(({ from, to }) => {
     if (from?.url.pathname === '/' && to?.url.pathname !== '/') {
-      headerExtras.set({ showAddButton: false, thisMonth: null, loading: false });
+      headerExtras.set({ showAddButton: false });
     }
   });
 </script>
@@ -128,12 +150,12 @@
       aria-busy="true"
     >
       <Spinner class="size-5 shrink-0" />
-      <span>Loading your dashboard…</span>
+      <span>{$LL.home.loadingDashboard()}</span>
     </div>
   {/if}
 
   <section class="space-y-2">
-    <h2 class="font-semibold">Quick links</h2>
+    <h2 class="font-semibold">{$LL.home.quickAccess()}</h2>
     {#if loadingHome}
       <div class="flex flex-wrap gap-2">
         <Skeleton class="h-9 w-40 rounded-md" />
@@ -145,18 +167,18 @@
         <Button variant="outline" size="sm" href={analyticsMonthHref}>
           <ChartColumn />
           {#if monthComparisonHome}
-            Analytics · {formatMonth(monthComparisonHome.month)}
+            {$LL.home.analytics()} · {formatMonth(monthComparisonHome.month, $locale)}
           {:else}
-            Analytics
+            {$LL.home.analytics()}
           {/if}
         </Button>
         <Button variant="outline" size="sm" href="/transactions">
           <List />
-          All transactions
+          {$LL.home.allTransactions()}
         </Button>
         <Button variant="outline" size="sm" href={transactionsWeekHref}>
           <CalendarDays />
-          This week
+          {$LL.home.thisWeek()}
         </Button>
         {#if topCategory}
           <Button
@@ -165,7 +187,7 @@
             href="/transactions?categoryId={topCategory.categoryId}"
           >
             <CategoryIcon icon={topCategory.icon} color={topCategory.color} size="sm" />
-            Top category: {topCategory.name}
+            {$LL.home.topCategory({ name: topCategory.name })}
           </Button>
         {/if}
       </div>
@@ -173,7 +195,7 @@
   </section>
 
   <section class="space-y-3">
-    <h2 class="font-semibold">Recent pace</h2>
+    <h2 class="font-semibold">{$LL.home.currentPace()}</h2>
     {#if loadingHome}
       <div class="grid gap-3 sm:grid-cols-2">
         <Skeleton class="h-28 w-full rounded-xl" />
@@ -186,14 +208,14 @@
             <div class="flex items-center justify-between gap-2">
               <Card.Title class="flex items-center gap-2 text-base">
                 <Sun class="size-4 text-muted-foreground" />
-                Today
+                {$LL.home.today()}
               </Card.Title>
               <Button variant="ghost" size="sm" class="h-8 px-2" href={transactionsTodayHref}>
-                View
+                {$LL.home.view()}
                 <ArrowRight class="size-3.5" />
               </Button>
             </div>
-            <Card.Description>Since midnight · calendar day</Card.Description>
+            <Card.Description>{$LL.home.todayDescription()}</Card.Description>
           </Card.Header>
           <Card.Content>
             <p class="text-2xl font-bold tabular-nums">{formatAmount(periodSpending.today)}</p>
@@ -205,32 +227,37 @@
             <div class="flex items-center justify-between gap-2">
               <Card.Title class="flex items-center gap-2 text-base">
                 <CalendarDays class="size-4 text-muted-foreground" />
-                This week
+                {$LL.home.thisWeek()}
               </Card.Title>
               <Button variant="ghost" size="sm" class="h-8 px-2" href={transactionsWeekHref}>
-                View
+                {$LL.home.view()}
                 <ArrowRight class="size-3.5" />
               </Button>
             </div>
             <Card.Description>
-              Mon–Sun · {formatDateShort(periodSpending.weekStart)} – {formatDateShort(
-                periodSpending.weekEnd
-              )}
+              {$LL.home.thisWeekRange({
+                start: formatDateShort(periodSpending.weekStart, $locale),
+                end: formatDateShort(periodSpending.weekEnd, $locale)
+              })}
             </Card.Description>
           </Card.Header>
           <Card.Content class="space-y-1">
             <p class="text-2xl font-bold tabular-nums">{formatAmount(periodSpending.week)}</p>
             <p class="text-sm text-muted-foreground">
-              ~{formatAmount(periodSpending.weekDailyAverage)}/day avg
+              {$LL.home.weekDailyAverage({ amount: formatAmount(periodSpending.weekDailyAverage) })}
               {#if periodSpending.week > 0}
-                · day {periodSpending.daysElapsedInWeek} of 7
+                {$LL.home.weekDayOf({
+                  current: periodSpending.daysElapsedInWeek,
+                  total: 7
+                })}
               {/if}
             </p>
             {#if periodSpending.week > 0 && monthComparisonHome}
               <p class="text-sm text-muted-foreground">
-                At this pace, ~{formatAmount(projectedMonthEnd)} by end of {formatMonth(
-                  monthComparisonHome.month
-                )}
+                {$LL.home.projectedMonthEnd({
+                  amount: formatAmount(projectedMonthEnd),
+                  month: formatMonth(monthComparisonHome.month, $locale, 'genitive')
+                })}
               </p>
             {/if}
           </Card.Content>
@@ -240,75 +267,147 @@
   </section>
 
   <section class="space-y-3">
-    <h2 class="font-semibold">This month</h2>
+    <h2 class="font-semibold">{$LL.home.thisMonth()}</h2>
     {#if loadingHome}
       <Skeleton class="h-64 w-full rounded-xl" />
-    {:else if categoryTotalsHome.length === 0}
-      <p class="text-sm text-muted-foreground">No spending recorded this month yet.</p>
+    {:else if categoryTotalsHome.length === 0 && monthTotal === 0}
+      <p class="text-sm text-muted-foreground">{$LL.home.noSpendingThisMonth()}</p>
     {:else}
       <Card.Root class="gap-0">
         <Card.Header class="pb-2">
-          <Card.Title class="text-base">All categories</Card.Title>
-          <Card.Description>
-            {#if monthComparisonHome}
-              {formatMonth(monthComparisonHome.month)} · share of monthly total
-            {:else}
-              Spending by category · current month
-            {/if}
-          </Card.Description>
+          <div class="flex items-center justify-between gap-2">
+            <Card.Title class="flex items-center gap-2 text-base">
+              <ChartColumn class="size-4 text-muted-foreground" />
+              {#if monthComparisonHome}
+                {formatMonth(monthComparisonHome.month, $locale)}
+              {:else}
+                {$LL.home.thisMonth()}
+              {/if}
+            </Card.Title>
+            <Button variant="ghost" size="sm" class="h-8 px-2" href={analyticsMonthHref}>
+              {$LL.home.view()}
+              <ArrowRight class="size-3.5" />
+            </Button>
+          </div>
+          <Card.Description>{$LL.home.monthYoYDescription()}</Card.Description>
         </Card.Header>
-        <Card.Content class="overflow-x-auto p-0">
-          <table class="w-full text-sm">
-            <thead>
-              <tr class="border-b text-xs font-medium text-muted-foreground">
-                <th class="px-4 py-2 ps-6 pe-2 text-left font-medium">Category</th>
-                <th class="w-16 px-2 py-2 text-right font-medium">Share</th>
-                <th class="w-28 py-2 ps-2 pe-6 text-right font-medium">Amount</th>
-              </tr>
-            </thead>
-            <tbody>
-              {#each categoryTotalsHome as cat (cat.categoryId)}
-                {@const pct = monthTotal > 0 ? Math.round((cat.total / monthTotal) * 100) : 0}
-                <tr class="border-b border-border/60 last:border-0">
-                  <td class="py-3 ps-6 pe-2">
-                    <div class="flex min-w-0 items-center gap-3">
-                      <CategoryIcon icon={cat.icon} color={cat.color} size="sm" />
-                      <div class="min-w-0 flex-1">
-                        <p class="truncate font-medium">{cat.name}</p>
-                        <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted">
-                          <div
-                            class="h-full max-w-full rounded-full transition-all"
-                            style="width: {pct}%; background-color: {cat.color}"
-                          ></div>
-                        </div>
-                      </div>
-                    </div>
-                  </td>
-                  <td
-                    class="px-2 py-3 text-right whitespace-nowrap text-muted-foreground tabular-nums"
-                  >
-                    {pct}%
-                  </td>
-                  <td
-                    class="px-2 py-3 pe-6 text-right font-semibold whitespace-nowrap tabular-nums"
-                  >
-                    {formatAmount(cat.total)}
-                  </td>
-                </tr>
-              {/each}
-            </tbody>
-          </table>
+        <Card.Content class="space-y-2 pb-4">
+          <p class="text-2xl font-bold tabular-nums">{formatAmount(monthTotal)}</p>
+          {#if yearOverYearHome}
+            {#if yearOverYearHome.previousYearTotal === 0 && monthTotal > 0}
+              <p class="text-sm text-muted-foreground">
+                {$LL.home.noSpendingLastYear({
+                  month: formatMonth(yearOverYearHome.lastYearYm, $locale, 'prepositional')
+                })}
+              </p>
+            {:else if yearOverYearHome.previousYearTotal > 0 || monthTotal > 0}
+              <p class="text-sm">
+                <span class="text-muted-foreground">
+                  {$LL.home.vsSameMonthLastYear({
+                    month: formatMonth(yearOverYearHome.lastYearYm, $locale, 'dative')
+                  })}
+                </span>
+                <span class="ms-1 font-medium">{formatDeltaKopecks(yearOverYearHome.delta)}</span>
+                <span class="ms-1 text-muted-foreground">
+                  ({formatDeltaPercent(yearOverYearHome.deltaPercent)})
+                </span>
+              </p>
+            {/if}
+          {/if}
+          {#if monthComparisonHome && (monthComparisonHome.previousTotal > 0 || monthComparisonHome.currentTotal > 0)}
+            {#if monthComparisonHome.previousTotal === 0 && monthComparisonHome.currentTotal > 0}
+              <p class="text-sm text-muted-foreground">
+                {$LL.analytics.noSpendingPrevMonth({
+                  month: formatMonth(monthComparisonHome.previousMonth, $locale, 'prepositional')
+                })}
+              </p>
+            {:else if monthComparisonHome.previousTotal > 0}
+              <p class="text-sm text-muted-foreground">
+                <span>
+                  {$LL.home.vsPreviousMonthShort({
+                    month: formatMonth(monthComparisonHome.previousMonth, $locale, 'instrumental')
+                  })}
+                </span>
+                <span class="ms-1 font-medium text-foreground">
+                  {formatDeltaKopecks(monthComparisonHome.delta)}
+                </span>
+                <span class="ms-1">
+                  ({formatDeltaPercent(monthComparisonHome.deltaPercent)})
+                </span>
+              </p>
+            {/if}
+          {/if}
         </Card.Content>
       </Card.Root>
+
+      {#if categoryTotalsHome.length > 0}
+        <Card.Root class="gap-0">
+          <Card.Header class="pb-2">
+            <Card.Title class="text-base">{$LL.home.allCategories()}</Card.Title>
+            <Card.Description>
+              {#if monthComparisonHome}
+                {$LL.home.monthShareDescription({
+                  month: formatMonth(monthComparisonHome.month, $locale)
+                })}
+              {:else}
+                {$LL.home.spendingByCategory()}
+              {/if}
+            </Card.Description>
+          </Card.Header>
+          <Card.Content class="overflow-x-auto p-0">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b text-sm font-medium text-muted-foreground">
+                  <th class="px-4 py-2 ps-6 pe-2 text-left font-medium">{$LL.home.category()}</th>
+                  <th class="w-16 px-2 py-2 text-right font-medium">{$LL.home.share()}</th>
+                  <th class="w-28 py-2 ps-2 pe-6 text-right font-medium">{$LL.home.amount()}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {#each categoryTotalsHome as cat (cat.categoryId)}
+                  {@const pct = monthTotal > 0 ? Math.round((cat.total / monthTotal) * 100) : 0}
+                  <tr class="border-b border-border/60 last:border-0">
+                    <td class="py-3 ps-6 pe-2">
+                      <div class="flex min-w-0 items-center gap-3">
+                        <CategoryIcon icon={cat.icon} color={cat.color} size="sm" />
+                        <div class="min-w-0 flex-1">
+                          <p class="truncate font-medium">{cat.name}</p>
+                          <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted">
+                            <div
+                              class="h-full max-w-full rounded-full transition-all"
+                              style="width: {pct}%; background-color: {cat.color}"
+                            ></div>
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                    <td
+                      class="px-2 py-3 text-right whitespace-nowrap text-muted-foreground tabular-nums"
+                    >
+                      {pct}%
+                    </td>
+                    <td
+                      class="px-2 py-3 pe-6 text-right font-semibold whitespace-nowrap tabular-nums"
+                    >
+                      {formatAmount(cat.total)}
+                    </td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          </Card.Content>
+        </Card.Root>
+      {/if}
     {/if}
   </section>
 
   <section class="space-y-3">
     <div class="flex shrink-0 items-center justify-between">
-      <h2 class="font-semibold">Recent transactions</h2>
+      <h2 class="font-semibold">{$LL.home.recentTransactions()}</h2>
       {#if !loadingHome}
         <Button variant="ghost" size="sm" href="/transactions">
-          View all <ArrowRight />
+          {$LL.home.viewAll()}
+          <ArrowRight />
         </Button>
       {/if}
     </div>
@@ -325,13 +424,13 @@
           <Wallet />
         </Empty.Media>
         <Empty.Header>
-          <Empty.Title>No transactions yet</Empty.Title>
-          <Empty.Description>Add your first expense to get started</Empty.Description>
+          <Empty.Title>{$LL.home.noTransactionsTitle()}</Empty.Title>
+          <Empty.Description>{$LL.home.noTransactionsDescription()}</Empty.Description>
         </Empty.Header>
         <Empty.Content>
           <Button onclick={openCreate}>
             <Plus />
-            Add expense
+            {$LL.home.addExpense()}
           </Button>
         </Empty.Content>
       </Empty.Root>
@@ -362,7 +461,7 @@
 
             <div class="shrink-0 text-right">
               <p class="font-semibold text-destructive">−{formatAmount(tx.amount)}</p>
-              <p class="text-xs text-muted-foreground">{formatDateShort(tx.createdAt)}</p>
+              <p class="text-sm text-muted-foreground">{formatDateShort(tx.createdAt, $locale)}</p>
             </div>
 
             <div class="flex shrink-0 gap-1">
