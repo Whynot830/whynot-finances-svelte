@@ -32,6 +32,8 @@
         return $LL.nav.categories();
       case '/analytics':
         return $LL.nav.analytics();
+      case '/ui':
+        return 'UI';
       default:
         return $LL.nav.finances();
     }
@@ -46,7 +48,7 @@
     <Sidebar.Inset class="min-h-0">
       <Toaster richColors position="top-center" />
       <header class="flex shrink-0 items-center gap-2 border-b px-4 py-3">
-        <Sidebar.Trigger class="-ml-1" />
+        <Sidebar.Trigger class="" />
         <h1 class="text-lg font-semibold">{pageTitle}</h1>
         {#if isHome && $headerExtras.showAddButton}
           <div class="ml-auto">

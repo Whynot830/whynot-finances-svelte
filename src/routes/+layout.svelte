@@ -12,15 +12,20 @@
     setFormatLocale(data.locale);
   });
   let webManifestLink = $state('');
+  let ReloadPrompt = $state<typeof import('$lib/ReloadPrompt.svelte').default | null>(null);
 
   const seo = $derived(page.data?.seo ?? { title: 'WhyNot Finances', description: '' });
   const canonicalUrl = $derived(`${page.url.origin}${page.url.pathname}`);
 
   onMount(async () => {
-    const { pwaInfo } = await import('virtual:pwa-info');
+    const [{ pwaInfo }, reloadPromptMod] = await Promise.all([
+      import('virtual:pwa-info'),
+      import('$lib/ReloadPrompt.svelte')
+    ]);
     if (pwaInfo?.webManifest?.linkTag) {
       webManifestLink = pwaInfo.webManifest.linkTag;
     }
+    ReloadPrompt = reloadPromptMod.default;
   });
 </script>
 
@@ -42,6 +47,6 @@
   {@render children()}
 </Tooltip.Provider>
 
-{#await import('$lib/ReloadPrompt.svelte') then { default: ReloadPrompt }}
+{#if ReloadPrompt}
   <ReloadPrompt />
-{/await}
+{/if}

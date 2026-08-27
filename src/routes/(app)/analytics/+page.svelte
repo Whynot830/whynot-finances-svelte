@@ -408,7 +408,7 @@
           <div class="flex items-center gap-1">
             <Button
               variant="ghost"
-              size="icon-sm"
+              size="icon"
               disabled={loading || yearOptions.indexOf(Number(selectedAreaYear)) <= 0}
               onclick={() => {
                 const idx = yearOptions.indexOf(Number(selectedAreaYear));
@@ -435,7 +435,7 @@
             </Select.Root>
             <Button
               variant="ghost"
-              size="icon-sm"
+              size="icon"
               disabled={loading ||
                 yearOptions.indexOf(Number(selectedAreaYear)) >= yearOptions.length - 1}
               onclick={() => {
@@ -484,7 +484,7 @@
                 }
               }}
             >
-              {#snippet marks({ series, getAreaProps })}
+              {#snippet marks({ context })}
                 <defs>
                   <linearGradient id="fillExpenses" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stop-color="var(--color-total)" stop-opacity={1} />
@@ -497,8 +497,15 @@
                     width: { type: 'tween', duration: 1000, easing: cubicInOut }
                   }}
                 >
-                  {#each series as s, i (s.key)}
-                    <Area {...getAreaProps(s, i)} fill="url(#fillExpenses)" />
+                  {#each context.series.visibleSeries as s (s.key)}
+                    <Area
+                      seriesKey={s.key}
+                      fill="url(#fillExpenses)"
+                      curve={curveCatmullRom.alpha(0.5)}
+                      fillOpacity={0.4}
+                      line={{ class: 'stroke-1' }}
+                      motion="tween"
+                    />
                   {/each}
                 </ChartClipPath>
               {/snippet}
@@ -531,7 +538,7 @@
           <div class="flex items-center gap-1">
             <Button
               variant="ghost"
-              size="icon-sm"
+              size="icon"
               disabled={loading || yearOptions.indexOf(Number(selectedBarYear)) <= 0}
               onclick={() => {
                 const idx = yearOptions.indexOf(Number(selectedBarYear));
@@ -558,7 +565,7 @@
             </Select.Root>
             <Button
               variant="ghost"
-              size="icon-sm"
+              size="icon"
               disabled={loading ||
                 yearOptions.indexOf(Number(selectedBarYear)) >= yearOptions.length - 1}
               onclick={() => {

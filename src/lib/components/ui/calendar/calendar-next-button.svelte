@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Calendar as CalendarPrimitive } from 'bits-ui';
-  import ChevronRight from '@lucide/svelte/icons/chevron-right';
-  import { buttonVariants, type ButtonVariant } from '$lib/components/ui/button';
+  import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
+  import { buttonVariants, type ButtonVariant } from '$lib/components/ui/button/index.js';
   import { cn } from '$lib/utils.js';
 
   let {
@@ -16,7 +16,7 @@
 </script>
 
 {#snippet Fallback()}
-  <ChevronRight class="size-4" />
+  <ChevronRightIcon class={cn('size-4', className)} />
 {/snippet}
 
 <CalendarPrimitive.NextButton
@@ -26,6 +26,11 @@
     'size-(--cell-size) bg-transparent p-0 select-none disabled:opacity-50 rtl:rotate-180',
     className
   )}
-  children={children || Fallback}
   {...restProps}
-/>
+>
+  {#if children}
+    {@render children?.()}
+  {:else}
+    {@render Fallback()}
+  {/if}
+</CalendarPrimitive.NextButton>

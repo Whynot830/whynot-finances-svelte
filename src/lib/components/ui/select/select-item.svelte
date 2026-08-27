@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Check from '@lucide/svelte/icons/check';
   import { Select as SelectPrimitive } from 'bits-ui';
+  import CheckIcon from '@lucide/svelte/icons/check';
   import { cn, type WithoutChild } from '$lib/utils.js';
 
   let {
@@ -26,7 +26,7 @@
   {#snippet children({ selected, highlighted })}
     <span class="absolute end-2 flex size-3.5 items-center justify-center">
       {#if selected}
-        <Check class="size-4" />
+        <CheckIcon class="cn-select-item-indicator-icon" />
       {/if}
     </span>
     {#if childrenProp}

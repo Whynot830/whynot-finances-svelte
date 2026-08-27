@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import Monitor from '@lucide/svelte/icons/monitor';
   import Moon from '@lucide/svelte/icons/moon';
   import Sun from '@lucide/svelte/icons/sun';
@@ -9,17 +10,22 @@
   import LL from '$lib/i18n/i18n-svelte';
 
   let { class: className = '' } = $props();
+  let mounted = $state(false);
 
   const currentThemeLabel = $derived(getThemeModeLabel($LL, $theme));
+
+  onMount(() => {
+    mounted = true;
+  });
 </script>
 
 <Tooltip.Root>
   <Tooltip.Trigger onclick={() => theme.toggle()}>
     {#snippet child({ props })}
       <Button variant="ghost" size="icon" class={className} {...props}>
-        {#if $theme === 'dark'}
+        {#if mounted && $theme === 'dark'}
           <Moon />
-        {:else if $theme === 'light'}
+        {:else if mounted && $theme === 'light'}
           <Sun />
         {:else}
           <Monitor />
