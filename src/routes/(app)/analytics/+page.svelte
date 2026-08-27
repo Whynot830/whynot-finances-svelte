@@ -22,6 +22,7 @@
   import { readableColor } from '$lib/utils.js';
   import ChevronLeft from '@lucide/svelte/icons/chevron-left';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
+  import BrushCleaning from '@lucide/svelte/icons/brush-cleaning';
   import { Input } from '$lib/components/ui/input';
   import { page } from '$app/state';
   import LL, { locale } from '$lib/i18n/i18n-svelte';
@@ -161,7 +162,14 @@
   const topCategory = $derived(categoryTotals[0] ?? null);
 
   const formatMonthAxis = $derived.by(() => (d: string) => formatMonthShort(d, $locale));
-  const formatMonthChartLabel = $derived.by(() => (d: string) => formatMonthChart(d, $locale));
+  const formatTooltipMonth = $derived.by(
+    () => (value: unknown) =>
+      typeof value === 'string' && /^\d{4}-\d{2}$/.test(value)
+        ? formatMonthChart(value, $locale)
+        : value != null
+          ? String(value)
+          : ''
+  );
 </script>
 
 <div class="container mx-auto max-w-6xl space-y-4 p-4 md:p-8">
@@ -331,7 +339,6 @@
               data={pieDataFiltered}
               key="key"
               value="value"
-              c={(d) => d.color}
               innerRadius={-30}
               outerRadius={120}
               cornerRadius={4}
@@ -359,7 +366,7 @@
                 />
               {/snippet}
               {#snippet tooltip()}
-                <Chart.Tooltip />
+                <Chart.Tooltip hideLabel />
               {/snippet}
             </PieChart>
           </Chart.Container>
@@ -510,19 +517,7 @@
                 </ChartClipPath>
               {/snippet}
               {#snippet tooltip()}
-                <Chart.Tooltip
-                  labelKey="month"
-                  labelFormatter={(value, payload) => {
-                    const month =
-                      payload?.[0]?.payload?.month ??
-                      payload?.[0]?.payload?.payload?.month ??
-                      value;
-                    if (typeof month === 'string' && /^\d{4}-\d{2}$/.test(month)) {
-                      return formatMonthChartLabel(month);
-                    }
-                    return value != null ? String(value) : '';
-                  }}
-                />
+                <Chart.Tooltip labelKey="month" labelFormatter={formatTooltipMonth} />
               {/snippet}
             </AreaChart>
           </Chart.Container>
@@ -614,19 +609,7 @@
               }}
             >
               {#snippet tooltip()}
-                <Chart.Tooltip
-                  labelKey="month"
-                  labelFormatter={(value, payload) => {
-                    const month =
-                      payload?.[0]?.payload?.month ??
-                      payload?.[0]?.payload?.payload?.month ??
-                      value;
-                    if (typeof month === 'string' && /^\d{4}-\d{2}$/.test(month)) {
-                      return formatMonthChartLabel(month);
-                    }
-                    return value != null ? String(value) : '';
-                  }}
-                />
+                <Chart.Tooltip labelKey="month" labelFormatter={formatTooltipMonth} />
               {/snippet}
             </BarChart>
           </Chart.Container>
@@ -654,12 +637,13 @@
             {/each}
             {#if selectedBarCategories.size > 0}
               <Button
+                title={$LL.common.reset()}
                 variant="outline"
-                size="sm"
-                class="rounded-full text-muted-foreground"
+                size="icon-sm"
+                class="rounded-full"
                 onclick={() => (selectedBarCategories = new Set())}
               >
-                {$LL.common.reset()}
+                <BrushCleaning />
               </Button>
             {/if}
           </div>

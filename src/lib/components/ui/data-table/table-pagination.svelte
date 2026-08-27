@@ -52,10 +52,10 @@
           }
         }}
       >
-        <Select.Trigger class="w-14" size="sm">
+        <Select.Trigger size="sm" class="gap-1">
           {table.getState().pagination.pageSize}
         </Select.Trigger>
-        <Select.Content>
+        <Select.Content align="start">
           {#each pageSizeOptions as size}
             <Select.Item value={String(size)} label={String(size)}>{size}</Select.Item>
           {/each}
