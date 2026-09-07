@@ -30,6 +30,12 @@ const ru = {
     cancel: 'Отмена',
     signingOut: 'Выход…'
   },
+  ui: {
+    appearance: 'Интерфейс',
+    glass: 'Стеклянные панели',
+    motion: 'Анимации',
+    uiPreferences: 'Настройки интерфейса'
+  },
   common: {
     cancel: 'Отмена',
     save: 'Сохранить',
@@ -68,6 +74,10 @@ const ru = {
     dateFrom: 'С',
     dateTo: 'По',
     clearFilter: 'Сбросить фильтр',
+    quickFilter: 'Быстрый фильтр',
+    today: 'Сегодня',
+    thisWeek: 'На этой неделе',
+    thisMonth: 'В этом месяце',
     searchPlaceholder: 'Сумма, описание...',
     addExpense: 'Добавить расход',
     noResults: 'Транзакции не найдены',
@@ -145,7 +155,6 @@ const ru = {
     monthlyAverage: 'В среднем за месяц'
   },
   home: {
-    loadingDashboard: 'Загрузка дашборда…',
     quickAccess: 'Быстрый доступ',
     analytics: 'Аналитика',
     allTransactions: 'Все транзакции',
@@ -154,20 +163,20 @@ const ru = {
     currentPace: 'Текущий темп',
     today: 'Сегодня',
     view: 'Смотреть',
-    todayDescription: 'С полуночи · календарный день',
-    thisWeekRange: 'Пн–Вс · {start} – {end}',
+    todayDescription: 'С полуночи • календарный день',
+    thisWeekRange: 'Пн–Вс • {start} – {end}',
     weekDailyAverage: '~{amount}/день в среднем',
-    weekDayOf: '· день {current} из {total}',
+    weekDayOf: '• день {current} из {total}',
     projectedMonthEnd: 'В таком темпе ~{amount} к концу {month}',
     thisMonth: 'В этом месяце',
-    monthYoYDescription: 'Календарный месяц · к тому же месяцу год назад',
+    monthYoYDescription: 'Календарный месяц • к тому же месяцу год назад',
     vsSameMonthLastYear: 'к {month} (год назад) —',
     noSpendingLastYear: 'Не было расходов в {month} год назад.',
     vsPreviousMonthShort: 'В сравнении с {month}',
     noSpendingThisMonth: 'В этом месяце расходов пока нет.',
     allCategories: 'Все категории',
-    monthShareDescription: '{month} · доля от суммы за месяц',
-    spendingByCategory: 'Расходы по категориям · текущий месяц',
+    monthShareDescription: '{month} • доля от суммы за месяц',
+    spendingByCategory: 'Расходы по категориям • текущий месяц',
     category: 'Категория',
     share: 'Доля',
     amount: 'Сумма',
@@ -177,7 +186,39 @@ const ru = {
     noTransactionsDescription: 'Добавьте первый расход, чтобы начать',
     addExpense: 'Добавить расход',
     transactionCount:
-      '{count|{one: # транзакция, few: # транзакции, many: # транзакций, other: # транзакций}}'
+      '{{count:?? транзакций|?? транзакция|?? транзакции|?? транзакции|?? транзакций|?? транзакций}}'
+  },
+  lab: {
+    homeNav: 'Главная • lab',
+    analyticsNav: 'Аналитика • lab',
+    draftNote: 'Черновик • исходные страницы не менялись',
+    today: 'Сегодня',
+    week: 'Неделя',
+    month: 'Месяц',
+    all: 'Все',
+    analytics: 'Аналитика',
+    dayOfMonth: 'День {current} из {total}',
+    vsYear: 'к прошлому году',
+    vsMonth: 'к прошлому месяцу',
+    projected: 'Прогноз',
+    dailyAvg: 'В день',
+    avgCheck: 'Средний чек',
+    payments: '{{count:платежей|платёж|платежа|платежа|платежей|платежей}}',
+    topShare: '{pct}% месяца',
+    todayBelowAvg: 'Ниже среднего за неделю',
+    todayAboveAvg: 'Выше среднего за неделю',
+    categories: 'По категориям',
+    recent: 'Недавние',
+    weekday: 'По дням недели',
+    daily: 'Дни этого месяца',
+    largest: 'Самый крупный платёж',
+    top3: 'Доля топ-3',
+    lastYear: 'Год назад',
+    busiest: 'Самый затратный день',
+    monthsAbove:
+      '{{count:?? месяцев выше среднего за год|?? месяц выше среднего за год|?? месяца выше среднего за год|?? месяца выше среднего за год|?? месяцев выше среднего за год|?? месяцев выше среднего за год}}',
+    noLargest: 'В этом месяце платежей нет',
+    pace: 'Темп'
   }
 } satisfies Translation;
 

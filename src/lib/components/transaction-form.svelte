@@ -1,8 +1,8 @@
 <script lang="ts">
   import * as Dialog from '$lib/components/ui/dialog';
-  import type { Category, Transaction } from '$lib/types.js';
+  import type { Category, Transaction } from '$lib/types';
   import TransactionFormFields from './transaction-form-fields.svelte';
-  import LL from '$lib/i18n/i18n-svelte';
+  import LL from '$lib/i18n';
 
   let {
     open = $bindable(false),

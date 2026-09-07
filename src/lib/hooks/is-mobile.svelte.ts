@@ -1,9 +1,9 @@
 import { MediaQuery } from 'svelte/reactivity';
+import { breakpoints } from './breakpoints';
 
-const DEFAULT_MOBILE_BREAKPOINT = 768;
-
+/** Default: Tailwind `md` (768). Overlay while `max-width` is below this value. */
 export class IsMobile extends MediaQuery {
-  constructor(breakpoint: number = DEFAULT_MOBILE_BREAKPOINT) {
+  constructor(breakpoint: number = breakpoints.md) {
     super(`max-width: ${breakpoint - 1}px`);
   }
 }

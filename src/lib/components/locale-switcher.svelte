@@ -7,7 +7,7 @@
   import { getLocaleEndonym } from '$lib/i18n/locale-labels';
   import { isLocale, locales } from '$lib/i18n/i18n-util';
   import { loadLocaleAsync } from '$lib/i18n/i18n-util.async';
-  import LL, { setLocale } from '$lib/i18n/i18n-svelte';
+  import LL, { setLocale } from '$lib/i18n';
   import { setFormatLocale } from '$lib/utils/format';
   import { buttonVariants } from '$lib/components/ui/button';
   import { Spinner } from '$lib/components/ui/spinner';
@@ -88,7 +88,7 @@
       </Select.Content>
     </Select.Root>
     <Tooltip.Content side="top">
-      {$LL.sidebar.language()} · {currentLabel}
+      {$LL.sidebar.language()} • {currentLabel}
     </Tooltip.Content>
   </Tooltip.Root>
 {:else}

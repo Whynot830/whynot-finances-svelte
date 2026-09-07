@@ -106,6 +106,24 @@ type RootTranslation = {
 		 */
 		signingOut: string
 	}
+	ui: {
+		/**
+		 * A​p​p​e​a​r​a​n​c​e
+		 */
+		appearance: string
+		/**
+		 * G​l​a​s​s​ ​s​u​r​f​a​c​e​s
+		 */
+		glass: string
+		/**
+		 * A​n​i​m​a​t​i​o​n​s
+		 */
+		motion: string
+		/**
+		 * U​I​ ​p​r​e​f​e​r​e​n​c​e​s
+		 */
+		uiPreferences: string
+	}
 	common: {
 		/**
 		 * C​a​n​c​e​l
@@ -244,6 +262,22 @@ type RootTranslation = {
 		 * C​l​e​a​r​ ​f​i​l​t​e​r
 		 */
 		clearFilter: string
+		/**
+		 * Q​u​i​c​k​ ​f​i​l​t​e​r
+		 */
+		quickFilter: string
+		/**
+		 * T​o​d​a​y
+		 */
+		today: string
+		/**
+		 * T​h​i​s​ ​w​e​e​k
+		 */
+		thisWeek: string
+		/**
+		 * T​h​i​s​ ​m​o​n​t​h
+		 */
+		thisMonth: string
 		/**
 		 * A​m​o​u​n​t​,​ ​d​e​s​c​r​i​p​t​i​o​n​.​.​.
 		 */
@@ -533,10 +567,6 @@ type RootTranslation = {
 	}
 	home: {
 		/**
-		 * L​o​a​d​i​n​g​ ​y​o​u​r​ ​d​a​s​h​b​o​a​r​d​…
-		 */
-		loadingDashboard: string
-		/**
 		 * Q​u​i​c​k​ ​a​c​c​e​s​s
 		 */
 		quickAccess: string
@@ -570,11 +600,11 @@ type RootTranslation = {
 		 */
 		view: string
 		/**
-		 * S​i​n​c​e​ ​m​i​d​n​i​g​h​t​ ​·​ ​c​a​l​e​n​d​a​r​ ​d​a​y
+		 * S​i​n​c​e​ ​m​i​d​n​i​g​h​t​ ​•​ ​c​a​l​e​n​d​a​r​ ​d​a​y
 		 */
 		todayDescription: string
 		/**
-		 * M​o​n​–​S​u​n​ ​·​ ​{​s​t​a​r​t​}​ ​–​ ​{​e​n​d​}
+		 * M​o​n​–​S​u​n​ ​•​ ​{​s​t​a​r​t​}​ ​–​ ​{​e​n​d​}
 		 * @param {string} end
 		 * @param {string} start
 		 */
@@ -585,7 +615,7 @@ type RootTranslation = {
 		 */
 		weekDailyAverage: RequiredParams<'amount'>
 		/**
-		 * ·​ ​d​a​y​ ​{​c​u​r​r​e​n​t​}​ ​o​f​ ​{​t​o​t​a​l​}
+		 * •​ ​d​a​y​ ​{​c​u​r​r​e​n​t​}​ ​o​f​ ​{​t​o​t​a​l​}
 		 * @param {number} current
 		 * @param {number} total
 		 */
@@ -601,7 +631,7 @@ type RootTranslation = {
 		 */
 		thisMonth: string
 		/**
-		 * C​a​l​e​n​d​a​r​ ​m​o​n​t​h​ ​·​ ​v​s​ ​s​a​m​e​ ​m​o​n​t​h​ ​l​a​s​t​ ​y​e​a​r
+		 * C​a​l​e​n​d​a​r​ ​m​o​n​t​h​ ​•​ ​v​s​ ​s​a​m​e​ ​m​o​n​t​h​ ​l​a​s​t​ ​y​e​a​r
 		 */
 		monthYoYDescription: string
 		/**
@@ -628,12 +658,12 @@ type RootTranslation = {
 		 */
 		allCategories: string
 		/**
-		 * {​m​o​n​t​h​}​ ​·​ ​s​h​a​r​e​ ​o​f​ ​m​o​n​t​h​l​y​ ​t​o​t​a​l
+		 * {​m​o​n​t​h​}​ ​•​ ​s​h​a​r​e​ ​o​f​ ​m​o​n​t​h​l​y​ ​t​o​t​a​l
 		 * @param {string} month
 		 */
 		monthShareDescription: RequiredParams<'month'>
 		/**
-		 * S​p​e​n​d​i​n​g​ ​b​y​ ​c​a​t​e​g​o​r​y​ ​·​ ​c​u​r​r​e​n​t​ ​m​o​n​t​h
+		 * S​p​e​n​d​i​n​g​ ​b​y​ ​c​a​t​e​g​o​r​y​ ​•​ ​c​u​r​r​e​n​t​ ​m​o​n​t​h
 		 */
 		spendingByCategory: string
 		/**
@@ -669,10 +699,130 @@ type RootTranslation = {
 		 */
 		addExpense: string
 		/**
-		 * {​c​o​u​n​t​|​{​o​n​e​:​ ​#​ ​t​r​a​n​s​a​c​t​i​o​n​,​ ​o​t​h​e​r​:​ ​#​ ​t​r​a​n​s​a​c​t​i​o​n​s​}​}
-		 * @param {'one' | 'other'} count
+		 * {​{​?​?​ ​t​r​a​n​s​a​c​t​i​o​n​|​?​?​ ​t​r​a​n​s​a​c​t​i​o​n​s​}​}
 		 */
-		transactionCount: RequiredParams<`count|{one:${string}, other:${string}}`>
+		transactionCount: string
+	}
+	lab: {
+		/**
+		 * H​o​m​e​ ​•​ ​l​a​b
+		 */
+		homeNav: string
+		/**
+		 * A​n​a​l​y​t​i​c​s​ ​•​ ​l​a​b
+		 */
+		analyticsNav: string
+		/**
+		 * D​e​s​i​g​n​ ​d​r​a​f​t​ ​•​ ​o​r​i​g​i​n​a​l​s​ ​u​n​c​h​a​n​g​e​d
+		 */
+		draftNote: string
+		/**
+		 * T​o​d​a​y
+		 */
+		today: string
+		/**
+		 * T​h​i​s​ ​w​e​e​k
+		 */
+		week: string
+		/**
+		 * T​h​i​s​ ​m​o​n​t​h
+		 */
+		month: string
+		/**
+		 * A​l​l
+		 */
+		all: string
+		/**
+		 * A​n​a​l​y​t​i​c​s
+		 */
+		analytics: string
+		/**
+		 * D​a​y​ ​{​c​u​r​r​e​n​t​}​ ​o​f​ ​{​t​o​t​a​l​}
+		 * @param {number} current
+		 * @param {number} total
+		 */
+		dayOfMonth: RequiredParams<'current' | 'total'>
+		/**
+		 * v​s​ ​l​a​s​t​ ​y​e​a​r
+		 */
+		vsYear: string
+		/**
+		 * v​s​ ​l​a​s​t​ ​m​o​n​t​h
+		 */
+		vsMonth: string
+		/**
+		 * P​r​o​j​e​c​t​e​d
+		 */
+		projected: string
+		/**
+		 * P​e​r​ ​d​a​y
+		 */
+		dailyAvg: string
+		/**
+		 * A​v​g​ ​c​h​e​c​k
+		 */
+		avgCheck: string
+		/**
+		 * {​{​p​a​y​m​e​n​t​|​p​a​y​m​e​n​t​s​}​}
+		 */
+		payments: string
+		/**
+		 * {​p​c​t​}​%​ ​o​f​ ​t​h​e​ ​m​o​n​t​h
+		 * @param {number} pct
+		 */
+		topShare: RequiredParams<'pct'>
+		/**
+		 * B​e​l​o​w​ ​t​h​e​ ​w​e​e​k​l​y​ ​a​v​e​r​a​g​e
+		 */
+		todayBelowAvg: string
+		/**
+		 * A​b​o​v​e​ ​t​h​e​ ​w​e​e​k​l​y​ ​a​v​e​r​a​g​e
+		 */
+		todayAboveAvg: string
+		/**
+		 * B​y​ ​c​a​t​e​g​o​r​y
+		 */
+		categories: string
+		/**
+		 * R​e​c​e​n​t
+		 */
+		recent: string
+		/**
+		 * B​y​ ​w​e​e​k​d​a​y
+		 */
+		weekday: string
+		/**
+		 * T​h​i​s​ ​m​o​n​t​h​ ​b​y​ ​d​a​y
+		 */
+		daily: string
+		/**
+		 * L​a​r​g​e​s​t​ ​p​a​y​m​e​n​t
+		 */
+		largest: string
+		/**
+		 * T​o​p​ ​3​ ​s​h​a​r​e
+		 */
+		top3: string
+		/**
+		 * L​a​s​t​ ​y​e​a​r
+		 */
+		lastYear: string
+		/**
+		 * B​u​s​i​e​s​t​ ​w​e​e​k​d​a​y
+		 */
+		busiest: string
+		/**
+		 * {​{​?​?​ ​m​o​n​t​h​ ​a​b​o​v​e​ ​t​h​i​s​ ​y​e​a​r​’​s​ ​a​v​e​r​a​g​e​|​?​?​ ​m​o​n​t​h​s​ ​a​b​o​v​e​ ​t​h​i​s​ ​y​e​a​r​’​s​ ​a​v​e​r​a​g​e​}​}
+		 */
+		monthsAbove: string
+		/**
+		 * N​o​ ​p​a​y​m​e​n​t​s​ ​t​h​i​s​ ​m​o​n​t​h
+		 */
+		noLargest: string
+		/**
+		 * P​a​c​e
+		 */
+		pace: string
 	}
 }
 
@@ -768,6 +918,24 @@ export type TranslationFunctions = {
 		 * Signing out…
 		 */
 		signingOut: () => LocalizedString
+	}
+	ui: {
+		/**
+		 * Appearance
+		 */
+		appearance: () => LocalizedString
+		/**
+		 * Glass surfaces
+		 */
+		glass: () => LocalizedString
+		/**
+		 * Animations
+		 */
+		motion: () => LocalizedString
+		/**
+		 * UI preferences
+		 */
+		uiPreferences: () => LocalizedString
 	}
 	common: {
 		/**
@@ -906,6 +1074,22 @@ export type TranslationFunctions = {
 		 * Clear filter
 		 */
 		clearFilter: () => LocalizedString
+		/**
+		 * Quick filter
+		 */
+		quickFilter: () => LocalizedString
+		/**
+		 * Today
+		 */
+		today: () => LocalizedString
+		/**
+		 * This week
+		 */
+		thisWeek: () => LocalizedString
+		/**
+		 * This month
+		 */
+		thisMonth: () => LocalizedString
 		/**
 		 * Amount, description...
 		 */
@@ -1189,10 +1373,6 @@ export type TranslationFunctions = {
 	}
 	home: {
 		/**
-		 * Loading your dashboard…
-		 */
-		loadingDashboard: () => LocalizedString
-		/**
 		 * Quick access
 		 */
 		quickAccess: () => LocalizedString
@@ -1225,11 +1405,11 @@ export type TranslationFunctions = {
 		 */
 		view: () => LocalizedString
 		/**
-		 * Since midnight · calendar day
+		 * Since midnight • calendar day
 		 */
 		todayDescription: () => LocalizedString
 		/**
-		 * Mon–Sun · {start} – {end}
+		 * Mon–Sun • {start} – {end}
 		 */
 		thisWeekRange: (arg: { end: string, start: string }) => LocalizedString
 		/**
@@ -1237,7 +1417,7 @@ export type TranslationFunctions = {
 		 */
 		weekDailyAverage: (arg: { amount: string }) => LocalizedString
 		/**
-		 * · day {current} of {total}
+		 * • day {current} of {total}
 		 */
 		weekDayOf: (arg: { current: number, total: number }) => LocalizedString
 		/**
@@ -1249,7 +1429,7 @@ export type TranslationFunctions = {
 		 */
 		thisMonth: () => LocalizedString
 		/**
-		 * Calendar month · vs same month last year
+		 * Calendar month • vs same month last year
 		 */
 		monthYoYDescription: () => LocalizedString
 		/**
@@ -1273,11 +1453,11 @@ export type TranslationFunctions = {
 		 */
 		allCategories: () => LocalizedString
 		/**
-		 * {month} · share of monthly total
+		 * {month} • share of monthly total
 		 */
 		monthShareDescription: (arg: { month: string }) => LocalizedString
 		/**
-		 * Spending by category · current month
+		 * Spending by category • current month
 		 */
 		spendingByCategory: () => LocalizedString
 		/**
@@ -1313,9 +1493,127 @@ export type TranslationFunctions = {
 		 */
 		addExpense: () => LocalizedString
 		/**
-		 * {count|{one: # transaction, other: # transactions}}
+		 * {{?? transaction|?? transactions}}
 		 */
-		transactionCount: (arg: { count: 'one' | 'other' }) => LocalizedString
+		transactionCount: (arg: { count: number | string | boolean }) => LocalizedString
+	}
+	lab: {
+		/**
+		 * Home • lab
+		 */
+		homeNav: () => LocalizedString
+		/**
+		 * Analytics • lab
+		 */
+		analyticsNav: () => LocalizedString
+		/**
+		 * Design draft • originals unchanged
+		 */
+		draftNote: () => LocalizedString
+		/**
+		 * Today
+		 */
+		today: () => LocalizedString
+		/**
+		 * This week
+		 */
+		week: () => LocalizedString
+		/**
+		 * This month
+		 */
+		month: () => LocalizedString
+		/**
+		 * All
+		 */
+		all: () => LocalizedString
+		/**
+		 * Analytics
+		 */
+		analytics: () => LocalizedString
+		/**
+		 * Day {current} of {total}
+		 */
+		dayOfMonth: (arg: { current: number, total: number }) => LocalizedString
+		/**
+		 * vs last year
+		 */
+		vsYear: () => LocalizedString
+		/**
+		 * vs last month
+		 */
+		vsMonth: () => LocalizedString
+		/**
+		 * Projected
+		 */
+		projected: () => LocalizedString
+		/**
+		 * Per day
+		 */
+		dailyAvg: () => LocalizedString
+		/**
+		 * Avg check
+		 */
+		avgCheck: () => LocalizedString
+		/**
+		 * {{payment|payments}}
+		 */
+		payments: (arg: { count: number | string | boolean }) => LocalizedString
+		/**
+		 * {pct}% of the month
+		 */
+		topShare: (arg: { pct: number }) => LocalizedString
+		/**
+		 * Below the weekly average
+		 */
+		todayBelowAvg: () => LocalizedString
+		/**
+		 * Above the weekly average
+		 */
+		todayAboveAvg: () => LocalizedString
+		/**
+		 * By category
+		 */
+		categories: () => LocalizedString
+		/**
+		 * Recent
+		 */
+		recent: () => LocalizedString
+		/**
+		 * By weekday
+		 */
+		weekday: () => LocalizedString
+		/**
+		 * This month by day
+		 */
+		daily: () => LocalizedString
+		/**
+		 * Largest payment
+		 */
+		largest: () => LocalizedString
+		/**
+		 * Top 3 share
+		 */
+		top3: () => LocalizedString
+		/**
+		 * Last year
+		 */
+		lastYear: () => LocalizedString
+		/**
+		 * Busiest weekday
+		 */
+		busiest: () => LocalizedString
+		/**
+		 * {{?? month above this year’s average|?? months above this year’s average}}
+		 */
+		monthsAbove: (arg: { count: number | string | boolean }) => LocalizedString
+		/**
+		 * No payments this month
+		 */
+		noLargest: () => LocalizedString
+		/**
+		 * Pace
+		 */
+		pace: () => LocalizedString
 	}
 }
 

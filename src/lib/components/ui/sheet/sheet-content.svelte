@@ -1,7 +1,8 @@
 <script lang="ts" module>
   import { tv, type VariantProps } from 'tailwind-variants';
+
   export const sheetVariants = tv({
-    base: 'bg-background data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-50 flex flex-col gap-4 transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-500',
+    base: 'glass-frosted data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-50 flex flex-col gap-4 transition ease-in-out data-state:duration-250',
     variants: {
       side: {
         top: 'data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top inset-x-0 top-0 h-auto border-b',
@@ -22,23 +23,25 @@
 
 <script lang="ts">
   import { Dialog as SheetPrimitive } from 'bits-ui';
-  import X from '@lucide/svelte/icons/x';
-  import type { Snippet } from 'svelte';
-  import SheetPortal from './sheet-portal.svelte';
+  import XIcon from '@lucide/svelte/icons/x';
+  import { cn, type WithoutChildrenOrChild } from '$lib/utils';
   import SheetOverlay from './sheet-overlay.svelte';
-  import { cn, type WithoutChildrenOrChild } from '$lib/utils.js';
+  import SheetPortal from './sheet-portal.svelte';
+  import type { Snippet } from 'svelte';
   import type { ComponentProps } from 'svelte';
 
   let {
     ref = $bindable(null),
     class: className,
     side = 'right',
+    showCloseButton = true,
     portalProps,
     children,
     ...restProps
   }: WithoutChildrenOrChild<SheetPrimitive.ContentProps> & {
     portalProps?: WithoutChildrenOrChild<ComponentProps<typeof SheetPortal>>;
     side?: Side;
+    showCloseButton?: boolean;
     children: Snippet;
   } = $props();
 </script>
@@ -52,11 +55,13 @@
     {...restProps}
   >
     {@render children?.()}
-    <SheetPrimitive.Close
-      class="absolute end-4 top-4 rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none"
-    >
-      <X class="size-4" />
-      <span class="sr-only">Close</span>
-    </SheetPrimitive.Close>
+    {#if showCloseButton}
+      <SheetPrimitive.Close
+        class="absolute end-4 top-4 rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none"
+      >
+        <XIcon class="size-4" />
+        <span class="sr-only">Close</span>
+      </SheetPrimitive.Close>
+    {/if}
   </SheetPrimitive.Content>
 </SheetPortal>

@@ -1,9 +1,9 @@
 <script lang="ts">
-  import type { ComponentProps } from 'svelte';
-  import type Calendar from './calendar.svelte';
+  import { DateFormatter, getLocalTimeZone, type DateValue } from '@internationalized/date';
   import CalendarMonthSelect from './calendar-month-select.svelte';
   import CalendarYearSelect from './calendar-year-select.svelte';
-  import { DateFormatter, getLocalTimeZone, type DateValue } from '@internationalized/date';
+  import type Calendar from './calendar.svelte';
+  import type { ComponentProps } from 'svelte';
 
   let {
     captionLayout,
@@ -45,9 +45,8 @@
     {months}
     {monthFormat}
     value={month.month}
-    onchange={(e) => {
+    onValueChange={(v) => {
       if (!placeholder) return;
-      const v = Number.parseInt(e.currentTarget.value);
       const newPlaceholder = placeholder.set({ month: v });
       placeholder = newPlaceholder.subtract({ months: monthIndex });
     }}
@@ -55,7 +54,15 @@
 {/snippet}
 
 {#snippet YearSelect()}
-  <CalendarYearSelect {years} {yearFormat} value={month.year} />
+  <CalendarYearSelect
+    {years}
+    {yearFormat}
+    value={month.year}
+    onValueChange={(v) => {
+      if (!placeholder) return;
+      placeholder = placeholder.set({ year: v });
+    }}
+  />
 {/snippet}
 
 {#if captionLayout === 'dropdown'}

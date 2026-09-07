@@ -1,13 +1,11 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
   import type { ActionData } from './$types';
-  import '../../../styles/app.css';
   import { Button } from '$lib/components/ui/button';
   import { Spinner } from '$lib/components/ui/spinner';
   import * as Card from '$lib/components/ui/card';
-  import ThemeSwitch from '$lib/components/theme/theme-switch.svelte';
-  import LocaleSwitcher from '$lib/components/locale-switcher.svelte';
-  import LL from '$lib/i18n/i18n-svelte';
+  import AppearanceMenu from '$lib/components/appearance-menu.svelte';
+  import LL from '$lib/i18n';
 
   let { form }: { form: ActionData } = $props();
   let loadingProvider = $state<'github' | 'google' | null>(null);
@@ -17,7 +15,7 @@
   {@html `<script>(function(){var t=localStorage.getItem('theme');var d=t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');else document.documentElement.classList.remove('dark');})()</script>`}
 </svelte:head>
 
-<div class="relative flex min-h-dvh items-center justify-center bg-background px-4">
+<div class="relative z-10 flex min-h-dvh items-center justify-center px-4">
   <div class="mb-20 w-full max-w-sm">
     <div class="mb-8 text-center">
       <div class="mb-4 flex justify-center">
@@ -37,7 +35,7 @@
       <p class="mt-1 text-sm text-muted-foreground">{$LL.auth.signInSubtitle()}</p>
     </div>
 
-    <Card.Root>
+    <Card.Root variant="glass">
       <Card.Content class="space-y-3">
         <form
           method="post"
@@ -53,7 +51,7 @@
           <input type="hidden" name="provider" value="github" />
           <Button
             type="submit"
-            variant="outline"
+            variant="glass"
             class="w-full gap-2"
             disabled={loadingProvider !== null}
           >
@@ -84,7 +82,7 @@
           <input type="hidden" name="provider" value="google" />
           <Button
             type="submit"
-            variant="outline"
+            variant="glass"
             class="w-full gap-2"
             disabled={loadingProvider !== null}
           >
@@ -121,9 +119,7 @@
     </p>
   </div>
 
-  <div class="fixed right-4 bottom-4 z-10 flex flex-col items-end gap-2">
-    <LocaleSwitcher class="border border-border shadow-xs" variant="icon" />
-
-    <ThemeSwitch class="border-border shadow-xs" />
+  <div class="fixed right-4 bottom-4 z-10">
+    <AppearanceMenu class="border border-border shadow-xs" />
   </div>
 </div>

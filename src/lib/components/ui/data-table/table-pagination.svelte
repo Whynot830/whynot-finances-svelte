@@ -5,7 +5,8 @@
   import ChevronLeft from '@lucide/svelte/icons/chevron-left';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
-  import LL from '$lib/i18n/i18n-svelte';
+  import LL from '$lib/i18n';
+  import { cn } from '$lib/utils';
 
   interface PaginationTable {
     getRowModel: () => { rows: { length: number } };
@@ -25,16 +26,18 @@
   let {
     table,
     itemLabel = 'items',
+    class: className,
     pageSizeOptions = [10, 15, 25, 50] as const
   }: {
     table: PaginationTable;
     itemLabel?: string;
+    class?: string;
     pageSizeOptions?: readonly number[];
   } = $props();
 </script>
 
 <div
-  class="flex shrink-0 items-center justify-between gap-2 border-t px-6 pt-4.5 sm:gap-4 md:gap-6"
+  class={cn('flex flex-1 shrink-0 items-center justify-between gap-2 sm:gap-4 md:gap-6', className)}
 >
   <p class="text-xs text-muted-foreground">
     {table.getRowModel().rows.length} of {table.getFilteredRowModel().rows.length}
@@ -52,10 +55,10 @@
           }
         }}
       >
-        <Select.Trigger class="w-14" size="sm">
+        <Select.Trigger size="sm" class="gap-1">
           {table.getState().pagination.pageSize}
         </Select.Trigger>
-        <Select.Content>
+        <Select.Content align="start">
           {#each pageSizeOptions as size}
             <Select.Item value={String(size)} label={String(size)}>{size}</Select.Item>
           {/each}

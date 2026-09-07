@@ -2,7 +2,6 @@
   import { categoriesApi, type CreateCategoryInput } from '$lib/api';
   import { createDeleteCategoryHandler } from '$lib/actions/categories';
   import { PRESET_COLORS } from '$lib/constants/colors';
-  import * as Card from '$lib/components/ui/card';
   import { Button } from '$lib/components/ui/button';
   import { Badge } from '$lib/components/ui/badge';
   import { Input } from '$lib/components/ui/input';
@@ -11,26 +10,32 @@
   import * as Empty from '$lib/components/ui/empty';
   import { IconPicker } from '$lib/components/ui/icon-picker';
   import CategoryIcon from '$lib/components/category-icon.svelte';
-  import { createSvelteTable, FlexRender, TablePagination } from '$lib/components/ui/data-table';
-  import { createColumnHelper, getCoreRowModel, getPaginationRowModel } from '@tanstack/table-core';
+  import { createSvelteTable, DataTable, FlexRender } from '$lib/components/ui/data-table';
+  import {
+    createColumnHelper,
+    getCoreRowModel,
+    getPaginationRowModel,
+    getSortedRowModel,
+    type SortingState
+  } from '@tanstack/table-core';
   import Plus from '@lucide/svelte/icons/plus';
   import Pencil from '@lucide/svelte/icons/pencil';
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import Tags from '@lucide/svelte/icons/tags';
   import Loader2 from '@lucide/svelte/icons/loader-2';
-  import { readableColor } from '$lib/utils.js';
+  import { readableColor } from '$lib/utils';
   import { toast } from 'svelte-sonner';
   import { superForm } from 'sveltekit-superforms';
   import { defaults } from 'sveltekit-superforms';
   import { zod4, zod4Client } from 'sveltekit-superforms/adapters';
-  import { categorySchema, type CategoryFormData } from '$lib/schemas/category.js';
+  import { categorySchema, type CategoryFormData } from '$lib/schemas/category';
   import { Skeleton } from '$lib/components/ui/skeleton';
   import { beforeNavigate } from '$app/navigation';
   import { openAddCategory } from '$lib/stores/header-store';
   import type { Category } from '$lib/types';
   import CategoryDeleteDialog from '$lib/components/category-delete-dialog.svelte';
-  import { cn } from '$lib/utils';
-  import LL, { locale } from '$lib/i18n/i18n-svelte';
+  import LL from '$lib/i18n';
+
   const categoriesQuery = categoriesApi.queries.useCategoriesList();
   const createCategoryMutation = categoriesApi.mutations.useCreateCategory();
   const updateCategoryMutation = categoriesApi.mutations.useUpdateCategory();
@@ -45,6 +50,7 @@
   let editingCategory = $state<Category | null>(null);
   let deletingCategory = $state<Category | null>(null);
 
+  let sorting = $state<SortingState>([]);
   let pagination = $state({ pageIndex: 0, pageSize: 15 });
 
   function getInitialData(cat: Category | null) {
@@ -128,13 +134,15 @@
     colHelper.accessor((row) => row, {
       id: 'icon',
       header: $LL.categories.colIcon(),
+      enableSorting: false,
+      meta: { align: 'center' },
       cell: (info) => {
         const cat = info.getValue();
         return { icon: cat.icon, color: cat.color };
       }
     }),
     colHelper.accessor('color', { header: $LL.categories.colColor() }),
-    colHelper.display({ id: 'actions', header: '', cell: () => null })
+    colHelper.display({ id: 'actions', header: '', enableSorting: false, cell: () => null })
   ]);
 
   const table = createSvelteTable({
@@ -145,14 +153,22 @@
       return columns;
     },
     state: {
+      get sorting() {
+        return sorting;
+      },
       get pagination() {
         return pagination;
       }
     },
+    onSortingChange: (updater) => {
+      sorting = typeof updater === 'function' ? updater(sorting) : updater;
+    },
     onPaginationChange: (updater) => {
       pagination = typeof updater === 'function' ? updater(pagination) : pagination;
     },
+    getRowId: (row) => String(row.id),
     getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel()
   });
 
@@ -170,9 +186,9 @@
   });
 </script>
 
-<div class="flex h-full flex-col sm:p-4 md:p-6">
+<div class="flex h-full flex-col gap-1.5 overflow-hidden p-3 md:gap-2.5 md:p-4">
   {#if loading}
-    <Skeleton class="flex-1" />
+    <Skeleton class="flex-1" variant="glass" />
   {:else if categories.length === 0}
     <Empty.Root class="border-2 border-dashed">
       <Empty.Media variant="icon">
@@ -190,92 +206,44 @@
       </Empty.Content>
     </Empty.Root>
   {:else}
-    <Card.Root class="flex min-h-0 flex-1 flex-col gap-4.5 max-sm:rounded-none">
-      <Card.Content class="flex min-h-0 flex-1 flex-col overflow-hidden p-0">
-        <div class="min-h-0 flex-1 overflow-auto">
-          <table class="w-full text-sm">
-            <thead class="sticky top-0 z-10 border-b bg-muted">
-              {#each table.getHeaderGroups() as headerGroup}
-                <tr>
-                  {#each headerGroup.headers as header}
-                    <th
-                      class="px-3 py-2 font-medium text-muted-foreground md:px-4 md:py-3 {header
-                        .column.id === 'icon'
-                        ? 'text-center'
-                        : 'text-left'}"
-                    >
-                      {#if !header.isPlaceholder}
-                        <FlexRender
-                          content={header.column.columnDef.header}
-                          context={header.getContext()}
-                        />
-                      {/if}
-                    </th>
-                  {/each}
-                </tr>
-              {/each}
-            </thead>
-            <tbody>
-              {#each table.getRowModel().rows as row (row.id)}
-                {@const cat = row.original}
-                <tr class="border-b transition-colors hover:bg-muted/30">
-                  {#each row.getVisibleCells() as cell}
-                    <td
-                      class="px-3 py-2 font-medium md:px-4 md:py-3 {cell.column.id === 'icon'
-                        ? 'text-center'
-                        : ''}"
-                    >
-                      {#if cell.column.id === 'name'}
-                        {cat.name}
-                      {:else if cell.column.id === 'icon'}
-                        <div class="flex justify-center">
-                          <CategoryIcon icon={cat.icon} color={cat.color} size="lg" />
-                        </div>
-                      {:else if cell.column.id === 'color'}
-                        <div class="flex items-center gap-2">
-                          <div
-                            class="size-4 shrink-0 rounded-full"
-                            style="background-color: {cat.color}"
-                          ></div>
-                          <span class="font-mono text-sm font-medium text-muted-foreground"
-                            >{cat.color}</span
-                          >
-                        </div>
-                      {:else if cell.column.id === 'actions'}
-                        <div class="flex justify-end gap-1">
-                          <Button
-                            variant="secondary"
-                            size="icon"
-                            onclick={() => openEdit(cat)}
-                            aria-label={$LL.categories.editAria()}
-                          >
-                            <Pencil />
-                          </Button>
-                          <Button
-                            variant="destructive"
-                            size="icon"
-                            onclick={() => openDelete(cat)}
-                            aria-label={$LL.categories.deleteAria()}
-                          >
-                            <Trash2 />
-                          </Button>
-                        </div>
-                      {:else}
-                        <FlexRender
-                          content={cell.column.columnDef.cell}
-                          context={cell.getContext()}
-                        />
-                      {/if}
-                    </td>
-                  {/each}
-                </tr>
-              {/each}
-            </tbody>
-          </table>
-        </div>
-        <TablePagination {table} itemLabel={$LL.categories.itemLabel()} />
-      </Card.Content>
-    </Card.Root>
+    <DataTable {table} itemLabel={$LL.categories.itemLabel()}>
+      {#snippet cell({ cell, row })}
+        {@const cat = row.original}
+        {#if cell.column.id === 'name'}
+          {cat.name}
+        {:else if cell.column.id === 'icon'}
+          <div class="flex justify-center">
+            <CategoryIcon icon={cat.icon} color={cat.color} size="lg" />
+          </div>
+        {:else if cell.column.id === 'color'}
+          <div class="flex items-center gap-2">
+            <div class="size-4 shrink-0 rounded-full" style="background-color: {cat.color}"></div>
+            <span class="font-mono text-sm font-medium text-muted-foreground">{cat.color}</span>
+          </div>
+        {:else if cell.column.id === 'actions'}
+          <div class="flex justify-end gap-1">
+            <Button
+              variant="secondary"
+              size="icon"
+              onclick={() => openEdit(cat)}
+              aria-label={$LL.categories.editAria()}
+            >
+              <Pencil />
+            </Button>
+            <Button
+              variant="destructive"
+              size="icon"
+              onclick={() => openDelete(cat)}
+              aria-label={$LL.categories.deleteAria()}
+            >
+              <Trash2 />
+            </Button>
+          </div>
+        {:else}
+          <FlexRender content={cell.column.columnDef.cell} context={cell.getContext()} />
+        {/if}
+      {/snippet}
+    </DataTable>
   {/if}
 </div>
 

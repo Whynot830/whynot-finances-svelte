@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Drawer as DrawerPrimitive } from 'vaul-svelte';
-  import { cn } from '$lib/utils.js';
+  import { cn } from '$lib/utils';
 
   let {
     ref = $bindable(null),
@@ -12,6 +12,6 @@
 <DrawerPrimitive.Title
   bind:ref
   data-slot="drawer-title"
-  class={cn('font-semibold text-foreground', className)}
+  class={cn('text-base font-medium text-foreground', className)}
   {...restProps}
 />

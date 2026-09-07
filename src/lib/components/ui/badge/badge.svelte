@@ -1,7 +1,7 @@
 <script lang="ts">
+  import { cn, type WithElementRef } from '$lib/utils';
   import type { HTMLAnchorAttributes } from 'svelte/elements';
-  import { cn, type WithElementRef } from '$lib/utils.js';
-  import { badgeVariants, type BadgeVariant } from './badge-variants.js';
+  import { badgeVariants, type BadgeVariant } from './badge-variants';
 
   let {
     ref = $bindable(null),
@@ -19,6 +19,7 @@
   this={href ? 'a' : 'span'}
   bind:this={ref}
   data-slot="badge"
+  data-variant={variant}
   {href}
   class={cn(badgeVariants({ variant }), className)}
   {...restProps}

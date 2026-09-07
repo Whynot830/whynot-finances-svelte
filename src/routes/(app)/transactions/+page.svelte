@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
+  import { beforeNavigate } from '$app/navigation';
   import { page } from '$app/state';
   import { transactionsApi, categoriesApi, type CreateTransactionInput } from '$lib/api';
   import {
@@ -11,7 +12,7 @@
   import { Badge } from '$lib/components/ui/badge';
   import { Input } from '$lib/components/ui/input';
   import { IconDisplay } from '$lib/components/ui/icon-picker';
-  import { createSvelteTable, FlexRender, TablePagination } from '$lib/components/ui/data-table';
+  import { createSvelteTable, DataTable, FlexRender } from '$lib/components/ui/data-table';
   import {
     createColumnHelper,
     getCoreRowModel,
@@ -22,23 +23,25 @@
     type ColumnFiltersState,
     type FilterFn
   } from '@tanstack/table-core';
-  import ArrowUpDown from '@lucide/svelte/icons/arrow-up-down';
-  import ArrowUp from '@lucide/svelte/icons/arrow-up';
-  import ArrowDown from '@lucide/svelte/icons/arrow-down';
   import Check from '@lucide/svelte/icons/check';
   import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';
   import CalendarRange from '@lucide/svelte/icons/calendar-range';
+  import CalendarDays from '@lucide/svelte/icons/calendar-days';
   import X from '@lucide/svelte/icons/x';
   import Pencil from '@lucide/svelte/icons/pencil';
   import Trash2 from '@lucide/svelte/icons/trash-2';
-  import Plus from '@lucide/svelte/icons/plus';
   import * as Popover from '$lib/components/ui/popover';
+  import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
   import * as Combobox from '$lib/components/ui/combobox';
   import * as Command from '$lib/components/ui/command';
   import { Calendar } from '$lib/components/ui/calendar';
   import {
     CalendarDate,
+    endOfMonth,
+    endOfWeek,
     getLocalTimeZone,
+    startOfMonth,
+    startOfWeek,
     today,
     type CalendarDate as CalendarDateType
   } from '@internationalized/date';
@@ -46,12 +49,13 @@
   import { cn } from '$lib/utils';
   import { formatAmount, formatDate, formatDateLong } from '$lib/utils/format';
   import { toIntlLocaleTag } from '$lib/i18n/locale-tag';
-  import LL, { locale } from '$lib/i18n/i18n-svelte';
+  import LL, { locale } from '$lib/i18n';
   import CategoryIcon from '$lib/components/category-icon.svelte';
   import type { Category, Transaction } from '$lib/types';
   import TransactionForm from '$lib/components/transaction-form.svelte';
   import TransactionDeleteDialog from '$lib/components/transaction-delete-dialog.svelte';
   import { Skeleton } from '$lib/components/ui/skeleton';
+  import { openAddExpense } from '$lib/stores/header-store';
 
   const transactionsQuery = transactionsApi.queries.useTransactionsList({ limit: 500 });
   const categoriesQuery = categoriesApi.queries.useCategoriesList();
@@ -168,7 +172,7 @@
         header: $LL.transactions.colDescription(),
         cell: (info) => info.getValue() ?? '—'
       }),
-      colHelper.display({ id: 'actions', header: '', cell: () => null })
+      colHelper.display({ id: 'actions', header: '', enableSorting: false, cell: () => null })
     ];
   });
 
@@ -204,6 +208,7 @@
     onPaginationChange: (updater) => {
       pagination = typeof updater === 'function' ? updater(pagination) : updater;
     },
+    getRowId: (row) => String(row.id),
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
@@ -250,263 +255,327 @@
     });
   });
 
+  $effect(() => {
+    if ($openAddExpense) {
+      openCreate();
+      openAddExpense.set(false);
+    }
+  });
+
+  beforeNavigate(({ from }) => {
+    if (from?.url.pathname === '/transactions') {
+      openAddExpense.set(false);
+    }
+  });
+
   const calendarLocale = $derived(toIntlLocaleTag($locale));
 
   const formatCalendarDate = $derived.by(() => (d: CalendarDateType | undefined) => {
     if (!d) return undefined;
     return formatDateLong(d.toDate(getLocalTimeZone()), $locale);
   });
+
+  type QuickFilter = 'today' | 'week' | 'month';
+
+  function toYmd(d: CalendarDateType) {
+    return `${d.year}-${String(d.month).padStart(2, '0')}-${String(d.day).padStart(2, '0')}`;
+  }
+
+  const periodRanges = $derived.by(() => {
+    const now = today(getLocalTimeZone());
+    return {
+      today: [now, now],
+      week: [startOfWeek(now, 'en-GB'), endOfWeek(now, 'en-GB')],
+      month: [startOfMonth(now), endOfMonth(now)]
+    } as const satisfies Record<QuickFilter, readonly [CalendarDateType, CalendarDateType]>;
+  });
+
+  const activeQuickFilter = $derived.by((): QuickFilter | null => {
+    if (!dateFrom || !dateTo) return null;
+    const from = toYmd(dateFrom);
+    const to = toYmd(dateTo);
+    for (const key of ['today', 'week', 'month'] as const) {
+      const [start, end] = periodRanges[key];
+      if (from === toYmd(start) && to === toYmd(end)) return key;
+    }
+    return null;
+  });
+
+  function applyQuickFilter(period: QuickFilter) {
+    const [from, to] = periodRanges[period];
+    dateFrom = from;
+    dateTo = to;
+  }
+
+  function clearQuickFilter() {
+    dateFrom = undefined;
+    dateTo = undefined;
+  }
+
+  function clearCategoryFilter() {
+    selectedCategory = null;
+  }
+
+  const quickFilterLabel = $derived.by(() => {
+    if (activeQuickFilter === 'today') return $LL.transactions.today();
+    if (activeQuickFilter === 'week') return $LL.transactions.thisWeek();
+    if (activeQuickFilter === 'month') return $LL.transactions.thisMonth();
+    return $LL.transactions.quickFilter();
+  });
 </script>
 
-<div class="flex h-full flex-col sm:p-4 md:p-6">
+{#snippet filterClear(clear: () => void)}
+  <Button
+    size="icon-xs"
+    class="absolute inset-e-1 z-10"
+    aria-label={$LL.transactions.clearFilter()}
+    onclick={clear}
+  >
+    <X />
+  </Button>
+{/snippet}
+
+<div class="flex h-full flex-col gap-1.5 overflow-hidden p-3 md:gap-2.5 md:p-4">
   {#if loading}
-    <Skeleton class="flex-1" />
+    <Card.Header class="shrink-0 [&&]:p-0">
+      <div class="flex flex-1 flex-wrap items-center gap-3">
+        <Skeleton class="h-8 w-26" variant="glass" />
+        <Skeleton class="h-8 w-26" variant="glass" />
+        <Skeleton class="h-8 w-28" variant="glass" />
+        <Skeleton class="ml-auto h-8 max-w-sm min-w-32 flex-1" variant="glass" />
+      </div>
+    </Card.Header>
+    <Skeleton class="min-h-0 flex-1" variant="glass" />
   {:else}
-    <Card.Root class="flex min-h-0 flex-1 flex-col gap-4.5 max-sm:rounded-none">
-      <Card.Header class="shrink-0">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <Combobox.Root bind:open={categoryComboOpen}>
-              <Combobox.Trigger>
-                {#snippet children({ props }: { props: Record<string, unknown> })}
-                  <Button
-                    {...props}
-                    variant="outline"
-                    class="gap-2"
-                    style="background-color: {selectedCategory?.color}20; border-color: {selectedCategory?.color}40;"
-                    size="sm"
-                  >
-                    {#if selectedCategory}
-                      <IconDisplay name={selectedCategory.icon ?? undefined} class="size-4" />
-                      {selectedCategory.name}
-                    {:else}
-                      {$LL.transactions.filterCategory()}
-                    {/if}
+    <Card.Header class="shrink-0 [&&]:p-0">
+      <div class="flex flex-1 flex-wrap items-center gap-3">
+        <Combobox.Root bind:open={categoryComboOpen}>
+          <div class="relative inline-flex items-center">
+            <Combobox.Trigger>
+              {#snippet children({ props }: { props: Record<string, unknown> })}
+                <Button
+                  {...props}
+                  variant="outline"
+                  class={cn('shrink-0', { 'pe-8': selectedCategory })}
+                  style="background-color: {selectedCategory?.color}20; border-color: {selectedCategory?.color}40;"
+                  size="sm"
+                >
+                  {#if selectedCategory}
+                    <IconDisplay name={selectedCategory.icon ?? undefined} class="size-4" />
+                    {selectedCategory.name}
+                  {:else}
+                    {$LL.transactions.filterCategory()}
+                  {/if}
+                  {#if !selectedCategory}
                     <ChevronsUpDown class="opacity-50" />
-                  </Button>
-                {/snippet}
-              </Combobox.Trigger>
-              <Combobox.Content>
-                <Command.Root class="max-md:rounded-none">
-                  <Command.Input placeholder={$LL.transactions.searchCategories()} />
-                  <Command.List>
-                    <Command.Empty>{$LL.transactions.noCategoriesFound()}</Command.Empty>
-                    <Command.Group>
-                      <Command.Item
-                        value={$LL.transactions.filterAllCategories()}
-                        onSelect={() => {
-                          selectedCategory = null;
-                          categoryComboOpen = false;
-                        }}
-                        aria-checked={selectedCategory == null}
-                        class="flex items-center justify-between"
-                      >
-                        <span>{$LL.transactions.filterAllCategories()}</span>
-                        <Check
-                          class={cn(
-                            'size-4 shrink-0',
-                            selectedCategory != null && 'text-transparent'
-                          )}
-                        />
-                      </Command.Item>
-                      {#each categories as cat (cat.id)}
-                        <Command.Item
-                          value={cat.name}
-                          onSelect={() => {
-                            selectedCategory = cat;
-                            categoryComboOpen = false;
-                          }}
-                          class="flex items-center justify-between"
-                        >
-                          <span class="flex items-center gap-2">
-                            <span style="color: {cat.color}">
-                              <IconDisplay name={cat.icon ?? undefined} class="text-inherit" />
-                            </span>
-                            {cat.name}
-                          </span>
-                          <Check
-                            class={cn(
-                              'size-4 shrink-0',
-                              selectedCategory !== cat && 'text-transparent'
-                            )}
-                          />
-                        </Command.Item>
-                      {/each}
-                    </Command.Group>
-                  </Command.List>
-                </Command.Root>
-              </Combobox.Content>
-            </Combobox.Root>
-            <Popover.Root>
-              <Popover.Trigger>
-                {#snippet child({ props })}
-                  <Button variant={dateFrom || dateTo ? 'default' : 'outline'} size="sm" {...props}>
-                    <CalendarRange />
-                    {#if dateFrom || dateTo}
-                      {formatCalendarDate(dateFrom) ?? '…'} – {formatCalendarDate(dateTo) ?? '…'}
-                    {:else}
-                      {$LL.transactions.dateRange()}
-                    {/if}
-                  </Button>
-                {/snippet}
-              </Popover.Trigger>
-              <Popover.Content class="w-auto p-0" align="start">
-                <div class="flex flex-col sm:flex-row">
-                  <div class="border-b sm:border-r sm:border-b-0">
-                    <p class="px-4 pt-3 text-xs font-medium text-muted-foreground">
-                      {$LL.transactions.dateFrom()}
-                    </p>
-                    <Calendar
-                      type="single"
-                      locale={calendarLocale}
-                      bind:value={dateFrom}
-                      maxValue={dateTo ?? today(getLocalTimeZone())}
-                      captionLayout="dropdown"
-                    />
-                  </div>
-                  <div>
-                    <p class="px-4 pt-3 text-xs font-medium text-muted-foreground">
-                      {$LL.transactions.dateTo()}
-                    </p>
-                    <Calendar
-                      type="single"
-                      locale={calendarLocale}
-                      bind:value={dateTo}
-                      minValue={dateFrom}
-                      maxValue={today(getLocalTimeZone())}
-                      captionLayout="dropdown"
-                    />
-                  </div>
-                </div>
-                {#if dateFrom || dateTo}
-                  <div class="border-t p-2">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      class="w-full"
-                      onclick={() => {
-                        dateFrom = undefined;
-                        dateTo = undefined;
-                      }}
-                    >
-                      <X />
-                      {$LL.transactions.clearFilter()}
-                    </Button>
-                  </div>
-                {/if}
-              </Popover.Content>
-            </Popover.Root>
-            <Input
-              placeholder={$LL.transactions.searchPlaceholder()}
-              bind:value={globalFilter}
-              class="h-8 w-36 sm:w-48"
-            />
+                  {/if}
+                </Button>
+              {/snippet}
+            </Combobox.Trigger>
+            {#if selectedCategory}
+              {@render filterClear(clearCategoryFilter)}
+            {/if}
           </div>
-          <Button onclick={openCreate} size="sm">
-            <Plus />
-            {$LL.transactions.addExpense()}
-          </Button>
-        </div>
-      </Card.Header>
-      <Card.Content class="flex min-h-0 flex-1 flex-col overflow-hidden p-0">
-        <div class="min-h-0 flex-1 overflow-auto">
-          <table class="w-full text-sm">
-            <thead class="sticky top-0 z-10 border-b bg-muted">
-              {#each table.getHeaderGroups() as headerGroup}
-                <tr>
-                  {#each headerGroup.headers as header}
-                    <th
-                      class="px-3 py-2 text-left font-medium text-muted-foreground md:px-4 md:py-3"
+          <Combobox.Content>
+            <Command.Root class="max-md:rounded-none">
+              <Command.Input placeholder={$LL.transactions.searchCategories()} />
+              <Command.List>
+                <Command.Empty>{$LL.transactions.noCategoriesFound()}</Command.Empty>
+                <Command.Group>
+                  <Command.Item
+                    value={$LL.transactions.filterAllCategories()}
+                    onSelect={() => {
+                      selectedCategory = null;
+                      categoryComboOpen = false;
+                    }}
+                    aria-checked={selectedCategory == null}
+                    class="flex items-center justify-between"
+                  >
+                    <span>{$LL.transactions.filterAllCategories()}</span>
+                    <Check
+                      class={cn('size-4 shrink-0', selectedCategory != null && 'text-transparent')}
+                    />
+                  </Command.Item>
+                  {#each categories as cat (cat.id)}
+                    <Command.Item
+                      value={cat.name}
+                      onSelect={() => {
+                        selectedCategory = cat;
+                        categoryComboOpen = false;
+                      }}
+                      class="flex items-center justify-between"
                     >
-                      {#if !header.isPlaceholder}
-                        {#if header.column.getCanSort()}
-                          <button
-                            class="flex items-center gap-1 hover:text-foreground"
-                            onclick={header.column.getToggleSortingHandler()}
-                          >
-                            <FlexRender
-                              content={header.column.columnDef.header}
-                              context={header.getContext()}
-                            />
-                            {#if header.column.getIsSorted() === 'asc'}
-                              <ArrowUp class="size-4 text-foreground" />
-                            {:else if header.column.getIsSorted() === 'desc'}
-                              <ArrowDown class="size-4 text-foreground" />
-                            {:else}
-                              <ArrowUpDown class="size-4 opacity-40" />
-                            {/if}
-                          </button>
-                        {:else}
-                          <FlexRender
-                            content={header.column.columnDef.header}
-                            context={header.getContext()}
-                          />
-                        {/if}
-                      {/if}
-                    </th>
+                      <span class="flex items-center gap-2">
+                        <span style="color: {cat.color}">
+                          <IconDisplay name={cat.icon ?? undefined} class="text-inherit" />
+                        </span>
+                        {cat.name}
+                      </span>
+                      <Check
+                        class={cn(
+                          'size-4 shrink-0',
+                          selectedCategory !== cat && 'text-transparent'
+                        )}
+                      />
+                    </Command.Item>
                   {/each}
-                </tr>
-              {/each}
-            </thead>
-            <tbody>
-              {#each table.getRowModel().rows as row (row.id)}
-                {@const tx = row.original}
-                <tr class="border-b transition-colors hover:bg-muted/30">
-                  {#each row.getVisibleCells() as cell}
-                    <td class="px-3 py-2 font-medium md:px-4 md:py-3">
-                      {#if cell.column.id === 'category'}
-                        {#if tx.category}
-                          <div class="flex items-center gap-2">
-                            <CategoryIcon icon={tx.category.icon} color={tx.category.color} />
-                            {tx.category.name}
-                          </div>
-                        {:else}
-                          <span class="text-muted-foreground">—</span>
-                        {/if}
-                      {:else if cell.column.id === 'amount'}
-                        <span class="font-medium text-destructive">−{formatAmount(tx.amount)}</span>
-                      {:else if cell.column.id === 'actions'}
-                        <div class="flex justify-end gap-1">
-                          <Button
-                            variant="secondary"
-                            size="icon"
-                            onclick={() => openEdit(tx)}
-                            aria-label={$LL.transactions.editAria()}
-                          >
-                            <Pencil />
-                          </Button>
-                          <Button
-                            variant="destructive"
-                            size="icon"
-                            onclick={() => openDelete(tx)}
-                            aria-label={$LL.transactions.deleteAria()}
-                          >
-                            <Trash2 />
-                          </Button>
-                        </div>
-                      {:else}
-                        <FlexRender
-                          content={cell.column.columnDef.cell}
-                          context={cell.getContext()}
-                        />
-                      {/if}
-                    </td>
-                  {/each}
-                </tr>
-              {/each}
-              {#if table.getRowModel().rows.length === 0}
-                <tr>
-                  <td colspan={5} class="px-4 py-8 text-center text-muted-foreground">
-                    {$LL.transactions.noResults()}
-                  </td>
-                </tr>
-              {/if}
-            </tbody>
-          </table>
-        </div>
-        <TablePagination {table} itemLabel={$LL.transactions.itemLabel()} />
-      </Card.Content>
-    </Card.Root>
+                </Command.Group>
+              </Command.List>
+            </Command.Root>
+          </Combobox.Content>
+        </Combobox.Root>
+        <DropdownMenu.Root>
+          <div class="relative inline-flex items-center">
+            <DropdownMenu.Trigger>
+              {#snippet child({ props })}
+                <Button
+                  variant={activeQuickFilter ? 'default' : 'outline'}
+                  size="sm"
+                  class={cn('shrink-0', { 'pe-8': activeQuickFilter })}
+                  {...props}
+                >
+                  <CalendarDays />
+                  {quickFilterLabel}
+                </Button>
+              {/snippet}
+            </DropdownMenu.Trigger>
+            {#if activeQuickFilter}
+              {@render filterClear(clearQuickFilter)}
+            {/if}
+          </div>
+          <DropdownMenu.Content>
+            <DropdownMenu.Item onSelect={() => applyQuickFilter('today')}>
+              {$LL.transactions.today()}
+              <Check
+                class={cn('ms-auto size-4', activeQuickFilter !== 'today' && 'text-transparent')}
+              />
+            </DropdownMenu.Item>
+            <DropdownMenu.Item onSelect={() => applyQuickFilter('week')}>
+              {$LL.transactions.thisWeek()}
+              <Check
+                class={cn('ms-auto size-4', activeQuickFilter !== 'week' && 'text-transparent')}
+              />
+            </DropdownMenu.Item>
+            <DropdownMenu.Item onSelect={() => applyQuickFilter('month')}>
+              {$LL.transactions.thisMonth()}
+              <Check
+                class={cn('ms-auto size-4', activeQuickFilter !== 'month' && 'text-transparent')}
+              />
+            </DropdownMenu.Item>
+          </DropdownMenu.Content>
+        </DropdownMenu.Root>
+        <Popover.Root>
+          <Popover.Trigger>
+            {#snippet child({ props })}
+              <Button
+                variant={dateFrom || dateTo ? 'default' : 'outline'}
+                size="sm"
+                class="shrink-0"
+                {...props}
+              >
+                <CalendarRange />
+                {#if dateFrom || dateTo}
+                  {formatCalendarDate(dateFrom) ?? '…'} – {formatCalendarDate(dateTo) ?? '…'}
+                {:else}
+                  {$LL.transactions.dateRange()}
+                {/if}
+              </Button>
+            {/snippet}
+          </Popover.Trigger>
+          <Popover.Content class="w-auto p-0" align="start">
+            <div class="flex flex-col sm:flex-row">
+              <div class="border-b sm:border-r sm:border-b-0">
+                <p class="px-4 pt-3 text-xs font-medium text-muted-foreground">
+                  {$LL.transactions.dateFrom()}
+                </p>
+                <Calendar
+                  type="single"
+                  locale={calendarLocale}
+                  bind:value={dateFrom}
+                  maxValue={dateTo ?? today(getLocalTimeZone())}
+                  captionLayout="dropdown"
+                />
+              </div>
+              <div>
+                <p class="px-4 pt-3 text-xs font-medium text-muted-foreground">
+                  {$LL.transactions.dateTo()}
+                </p>
+                <Calendar
+                  type="single"
+                  locale={calendarLocale}
+                  bind:value={dateTo}
+                  minValue={dateFrom}
+                  maxValue={today(getLocalTimeZone())}
+                  captionLayout="dropdown"
+                />
+              </div>
+            </div>
+            {#if dateFrom || dateTo}
+              <div class="border-t p-2">
+                <Button
+                  size="sm"
+                  class="w-full"
+                  onclick={() => {
+                    dateFrom = undefined;
+                    dateTo = undefined;
+                  }}
+                >
+                  <X />
+                  {$LL.transactions.clearFilter()}
+                </Button>
+              </div>
+            {/if}
+          </Popover.Content>
+        </Popover.Root>
+        <Input
+          placeholder={$LL.transactions.searchPlaceholder()}
+          bind:value={globalFilter}
+          class="ml-auto max-w-sm min-w-32 flex-1 shrink-0"
+        />
+      </div>
+    </Card.Header>
+    <DataTable
+      {table}
+      itemLabel={$LL.transactions.itemLabel()}
+      empty={$LL.transactions.noResults()}
+    >
+      {#snippet cell({ cell, row })}
+        {@const tx = row.original}
+        {#if cell.column.id === 'category'}
+          {#if tx.category}
+            <div class="flex items-center gap-2">
+              <CategoryIcon icon={tx.category.icon} color={tx.category.color} />
+              {tx.category.name}
+            </div>
+          {:else}
+            <span class="text-muted-foreground">—</span>
+          {/if}
+        {:else if cell.column.id === 'amount'}
+          <span class="font-medium text-destructive">−{formatAmount(tx.amount)}</span>
+        {:else if cell.column.id === 'actions'}
+          <div class="flex justify-end gap-1">
+            <Button
+              variant="secondary"
+              size="icon"
+              onclick={() => openEdit(tx)}
+              aria-label={$LL.transactions.editAria()}
+            >
+              <Pencil />
+            </Button>
+            <Button
+              variant="destructive"
+              size="icon"
+              onclick={() => openDelete(tx)}
+              aria-label={$LL.transactions.deleteAria()}
+            >
+              <Trash2 />
+            </Button>
+          </div>
+        {:else}
+          <FlexRender content={cell.column.columnDef.cell} context={cell.getContext()} />
+        {/if}
+      {/snippet}
+    </DataTable>
   {/if}
 </div>
 
@@ -518,5 +587,4 @@
   onConfirm={() => {
     if (deletingTransaction) deleteTransaction(deletingTransaction);
   }}
-  onCancel={() => (deletingTransaction = null)}
 />

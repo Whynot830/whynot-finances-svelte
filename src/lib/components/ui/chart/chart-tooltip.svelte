@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { cn, type WithElementRef, type WithoutChildren } from '$lib/utils.js';
-  import type { HTMLAttributes } from 'svelte/elements';
-  import { getPayloadConfigFromPayload, useChart, type TooltipPayload } from './chart-utils.js';
-  import { Tooltip as TooltipPrimitive } from 'layerchart';
+  import { getChartContext, Tooltip as TooltipPrimitive } from 'layerchart';
+  import { cn, type WithElementRef, type WithoutChildren } from '$lib/utils';
+  import { getPayloadConfigFromPayload, useChart, type TooltipPayload } from './chart-utils';
   import type { Snippet } from 'svelte';
+  import type { HTMLAttributes } from 'svelte/elements';
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   function defaultFormatter(value: any, _payload: TooltipPayload[]) {
@@ -23,6 +23,7 @@
     formatter,
     nameKey,
     color,
+    variant = 'default',
     ...restProps
   }: WithoutChildren<WithElementRef<HTMLAttributes<HTMLDivElement>>> & {
     hideLabel?: boolean;
@@ -32,7 +33,9 @@
     labelKey?: string;
     hideIndicator?: boolean;
     labelClassName?: string;
-    labelFormatter?: // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    variant?: 'default' | 'glass';
+    labelFormatter?:
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       ((value: any, payload: TooltipPayload[]) => string | number | Snippet) | null;
     formatter?: Snippet<
       [
@@ -48,27 +51,50 @@
   } = $props();
 
   const chart = useChart();
+  const chartCtx = getChartContext();
 
-  function getFormattedLabel(payload: TooltipPayload[]) {
-    if (hideLabel || !payload?.length) return null;
+  // Filter to series with defined values (important for item-based charts like Pie/Arc
+  // where only the hovered item has a value). Skip empty months that still have a
+  // tooltip datum but no series values — otherwise an empty box floats on hover.
+  const visibleSeries = $derived(
+    chartCtx.tooltip.series.filter((s: TooltipPayload) => s.visible !== false && s.value != null)
+  );
 
-    const [item] = payload;
-    const key = labelKey ?? item?.label ?? item?.name ?? 'value';
+  const formattedLabel = $derived.by(() => {
+    if (hideLabel || !visibleSeries?.length) return null;
 
-    const itemConfig = getPayloadConfigFromPayload(chart.config, item, key);
+    const [item] = visibleSeries;
+    const tooltipData = chartCtx.tooltip.data;
 
-    const value =
-      !labelKey && typeof label === 'string'
-        ? (chart.config[label as keyof typeof chart.config]?.label ?? label)
-        : (itemConfig?.label ?? item.label);
+    // Get the x-axis label value from the raw tooltip data (e.g. a Date or month string)
+    const dataLabel = tooltipData != null ? chartCtx.x(tooltipData) : undefined;
+
+    const key = labelKey ?? item?.label ?? item?.key ?? 'value';
+    const itemConfig = getPayloadConfigFromPayload(
+      chart.config,
+      item,
+      key,
+      tooltipData as Record<string, unknown> | null
+    );
+
+    let value: unknown;
+    if (!labelKey && typeof label === 'string') {
+      value = chart.config[label as keyof typeof chart.config]?.label ?? label;
+    } else if (labelKey) {
+      value = itemConfig?.label ?? dataLabel;
+    } else {
+      value = dataLabel;
+    }
 
     if (value === undefined) return null;
     if (!labelFormatter) return value;
-    return labelFormatter(value, payload);
-  }
+    return labelFormatter(value, visibleSeries);
+  });
+
+  const nestLabel = $derived(visibleSeries.length === 1 && indicator !== 'dot');
 </script>
 
-{#snippet TooltipLabel(formattedLabel: ReturnType<typeof getFormattedLabel>)}
+{#snippet TooltipLabel()}
   {#if formattedLabel}
     <div class={cn('font-medium', labelClassName)}>
       {#if typeof formattedLabel === 'function'}
@@ -80,39 +106,46 @@
   {/if}
 {/snippet}
 
-<TooltipPrimitive.Root variant="none">
-  {#snippet children({ payload })}
-    {@const formattedLabel = getFormattedLabel(payload)}
-    {@const nestLabel = payload.length === 1 && indicator !== 'dot'}
+{#if visibleSeries.length > 0}
+  <TooltipPrimitive.Root variant="none">
     <div
       bind:this={ref}
+      data-variant={variant}
       class={cn(
-        'grid min-w-36 items-start gap-1.5 rounded-lg border border-border/50 bg-popover px-2.5 py-1.5 text-xs shadow-lg',
+        'grid min-w-[9rem] items-start gap-1.5 rounded-lg px-2.5 py-1.5 text-xs',
+        variant === 'glass'
+          ? 'glass-frosted shadow-none'
+          : 'border border-border/50 bg-background shadow-xl',
         className
       )}
       {...restProps}
     >
       {#if !nestLabel}
-        {@render TooltipLabel(formattedLabel)}
+        {@render TooltipLabel()}
       {/if}
       <div class="grid gap-1.5">
-        {#each payload as item, i (`payload-${i}-${item.key ?? item.name ?? ''}`)}
-          {@const key = `${nameKey || item.key || item.name || 'value'}`}
-          {@const itemConfig = getPayloadConfigFromPayload(chart.config, item, key)}
-          {@const indicatorColor = color || item.payload?.color || item.color}
+        {#each visibleSeries as item, i (item.key + i)}
+          {@const key = `${nameKey || item.key || item.label || 'value'}`}
+          {@const itemConfig = getPayloadConfigFromPayload(
+            chart.config,
+            item,
+            key,
+            chartCtx.tooltip.data
+          )}
+          {@const indicatorColor = color || item.config?.color || item.color}
           <div
             class={cn(
-              'flex w-full flex-wrap items-stretch gap-2 [&>svg]:size-2.5 [&>svg]:text-muted-foreground',
+              'flex w-full items-stretch gap-2 [&>svg]:size-2.5 [&>svg]:text-muted-foreground',
               indicator === 'dot' && 'items-center'
             )}
           >
-            {#if formatter && item.value !== undefined && item.name}
+            {#if formatter && item.value != null && item.label}
               {@render formatter({
                 value: item.value,
-                name: item.name,
+                name: item.label,
                 item,
                 index: i,
-                payload
+                payload: visibleSeries
               })}
             {:else}
               {#if itemConfig?.icon}
@@ -130,28 +163,28 @@
               {/if}
               <div
                 class={cn(
-                  'flex flex-1 shrink-0 justify-between gap-x-4 leading-none',
+                  'flex min-w-0 flex-1 justify-between gap-4 leading-none',
                   nestLabel ? 'items-end' : 'items-center'
                 )}
               >
                 <div class="grid min-w-0 gap-1.5">
                   {#if nestLabel}
-                    {@render TooltipLabel(formattedLabel)}
+                    {@render TooltipLabel()}
                   {/if}
-                  <span class="min-w-0 truncate text-muted-foreground">
-                    {itemConfig?.label || item.name}
+                  <span class="text-muted-foreground">
+                    {itemConfig?.label || item.label}
                   </span>
                 </div>
-                <span class="shrink-0 font-mono font-medium text-foreground tabular-nums">
-                  {item.value !== undefined && item.value !== null
-                    ? item.value.toLocaleString()
-                    : '0'}
-                </span>
+                {#if item.value != null}
+                  <span class="ms-auto font-mono font-medium text-foreground tabular-nums">
+                    {item.value.toLocaleString()}
+                  </span>
+                {/if}
               </div>
             {/if}
           </div>
         {/each}
       </div>
     </div>
-  {/snippet}
-</TooltipPrimitive.Root>
+  </TooltipPrimitive.Root>
+{/if}

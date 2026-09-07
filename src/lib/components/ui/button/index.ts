@@ -4,7 +4,7 @@ import {
   type ButtonProps,
   type ButtonSize,
   type ButtonVariant
-} from './button-variants.js';
+} from './button-variants';
 
 export {
   Root,

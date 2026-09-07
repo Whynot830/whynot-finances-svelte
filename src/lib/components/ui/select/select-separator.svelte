@@ -1,7 +1,7 @@
 <script lang="ts">
+  import { Separator } from '$lib/components/ui/separator/index';
+  import { cn } from '$lib/utils';
   import type { Separator as SeparatorPrimitive } from 'bits-ui';
-  import { Separator } from '$lib/components/ui/separator';
-  import { cn } from '$lib/utils.js';
 
   let {
     ref = $bindable(null),

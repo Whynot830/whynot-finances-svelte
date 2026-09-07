@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { Button } from '$lib/components/ui/button';
+  import PanelLeftIcon from '@lucide/svelte/icons/panel-left';
+  import { Button } from '$lib/components/ui/button/index';
   import { cn } from '$lib/utils';
-  import PanelLeft from '@lucide/svelte/icons/panel-left';
-  import type { ComponentProps } from 'svelte';
   import { useSidebar } from './context.svelte';
+  import type { ComponentProps } from 'svelte';
 
   let {
     ref = $bindable(null),
@@ -18,11 +18,12 @@
 </script>
 
 <Button
+  bind:ref
   data-sidebar="trigger"
   data-slot="sidebar-trigger"
   variant="ghost"
   size="icon"
-  class={cn(className)}
+  class={cn('cn-sidebar-trigger', className)}
   type="button"
   onclick={(e) => {
     onclick?.(e);
@@ -30,6 +31,6 @@
   }}
   {...restProps}
 >
-  <PanelLeft />
+  <PanelLeftIcon />
   <span class="sr-only">Toggle Sidebar</span>
 </Button>

@@ -1,9 +1,9 @@
 <script lang="ts">
-  import * as Sheet from '$lib/components/ui/sheet';
-  import { cn, type WithElementRef } from '$lib/utils.js';
+  import * as Sheet from '$lib/components/ui/sheet/index';
+  import { cn, type WithElementRef } from '$lib/utils';
+  import { SIDEBAR_WIDTH_MOBILE } from './constants';
+  import { useSidebar } from './context.svelte';
   import type { HTMLAttributes } from 'svelte/elements';
-  import { SIDEBAR_WIDTH_MOBILE } from './constants.js';
-  import { useSidebar } from './context.svelte.js';
 
   let {
     ref = $bindable(null),
@@ -25,7 +25,7 @@
 {#if collapsible === 'none'}
   <div
     class={cn(
-      'flex h-full w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground',
+      'flex h-full w-(--sidebar-width) flex-col gap-3 overflow-hidden text-sidebar-foreground',
       className
     )}
     bind:this={ref}
@@ -36,10 +36,14 @@
 {:else if sidebar.isMobile}
   <Sheet.Root bind:open={() => sidebar.openMobile, (v) => sidebar.setOpenMobile(v)} {...restProps}>
     <Sheet.Content
+      bind:ref
       data-sidebar="sidebar"
       data-slot="sidebar"
       data-mobile="true"
-      class="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
+      class={cn(
+        'inset-y-3 start-3 h-auto max-h-[calc(100dvh-1.5rem)] w-(--sidebar-width) overflow-hidden rounded-lg border-0 bg-transparent p-0 text-sidebar-foreground shadow-none backdrop-blur-none [&>button]:hidden',
+        className
+      )}
       style="--sidebar-width: {SIDEBAR_WIDTH_MOBILE};"
       {side}
     >
@@ -47,7 +51,7 @@
         <Sheet.Title>Sidebar</Sheet.Title>
         <Sheet.Description>Displays the mobile sidebar.</Sheet.Description>
       </Sheet.Header>
-      <div class="flex h-full w-full flex-col">
+      <div class="flex h-full w-full flex-col gap-3">
         {@render children?.()}
       </div>
     </Sheet.Content>
@@ -55,7 +59,7 @@
 {:else}
   <div
     bind:this={ref}
-    class="group peer hidden text-sidebar-foreground md:block"
+    class="group peer hidden text-sidebar-foreground lg:block"
     data-state={sidebar.state}
     data-collapsible={sidebar.state === 'collapsed' ? collapsible : ''}
     data-variant={variant}
@@ -70,21 +74,21 @@
         'group-data-[collapsible=offcanvas]:w-0',
         'group-data-[side=right]:rotate-180',
         variant === 'floating' || variant === 'inset'
-          ? 'group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]'
+          ? 'group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(6)))]'
           : 'group-data-[collapsible=icon]:w-(--sidebar-width-icon)'
       )}
     ></div>
     <div
       data-slot="sidebar-container"
       class={cn(
-        'fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear md:flex',
+        'fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear lg:flex',
         side === 'left'
           ? 'start-0 group-data-[collapsible=offcanvas]:start-[calc(var(--sidebar-width)*-1)]'
           : 'end-0 group-data-[collapsible=offcanvas]:end-[calc(var(--sidebar-width)*-1)]',
         // Adjust the padding for floating and inset variants.
         variant === 'floating' || variant === 'inset'
-          ? 'p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]'
-          : 'group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-e group-data-[side=right]:border-s',
+          ? 'p-3 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(6))+2px)]'
+          : 'group-data-[collapsible=icon]:w-(--sidebar-width-icon)',
         className
       )}
       {...restProps}
@@ -92,7 +96,7 @@
       <div
         data-sidebar="sidebar"
         data-slot="sidebar-inner"
-        class="flex h-full w-full flex-col bg-sidebar group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow-sm"
+        class="flex size-full flex-col gap-3 overflow-hidden"
       >
         {@render children?.()}
       </div>
