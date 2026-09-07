@@ -18,12 +18,12 @@
   import { zod4, zod4Client } from 'sveltekit-superforms/adapters';
   import { CalendarDate, today, getLocalTimeZone } from '@internationalized/date';
   import { toast } from 'svelte-sonner';
-  import { cn } from '$lib/utils.js';
-  import type { Category, Transaction } from '$lib/types.js';
-  import { transactionSchema, type TransactionFormData } from '$lib/schemas/transaction.js';
+  import { cn } from '$lib/utils';
+  import type { Category, Transaction } from '$lib/types';
+  import { transactionSchema, type TransactionFormData } from '$lib/schemas/transaction';
   import { formatDateLong } from '$lib/utils/format';
   import { toIntlLocaleTag } from '$lib/i18n/locale-tag';
-  import LL, { locale } from '$lib/i18n/i18n-svelte';
+  import LL, { locale } from '$lib/i18n';
 
   let {
     initialData,
@@ -149,7 +149,7 @@
                   {...props}
                   {...triggerProps}
                   variant="outline"
-                  class="w-full justify-between"
+                  class="flex w-full justify-between"
                   role="combobox"
                   aria-expanded={catComboOpen}
                 >
@@ -213,7 +213,12 @@
           <Popover.Root bind:open={calendarOpen}>
             <Popover.Trigger>
               {#snippet child({ props: triggerProps })}
-                <Button {...props} {...triggerProps} variant="outline" class="w-full justify-start">
+                <Button
+                  {...props}
+                  {...triggerProps}
+                  variant="outline"
+                  class="flex w-full justify-start"
+                >
                   <CalendarIcon />
                   {formatDateLong(calendarDate.toDate(getLocalTimeZone()), $locale)}
                 </Button>

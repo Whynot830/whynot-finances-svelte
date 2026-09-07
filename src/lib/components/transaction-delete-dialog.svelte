@@ -4,7 +4,7 @@
   import { formatAmount } from '$lib/utils/format';
   import type { Transaction } from '$lib/types';
   import { buttonVariants } from './ui/button';
-  import LL from '$lib/i18n/i18n-svelte';
+  import LL from '$lib/i18n';
 
   let {
     open = $bindable(false),

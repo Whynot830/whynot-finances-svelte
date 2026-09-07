@@ -3,7 +3,7 @@
   import Loader2 from '@lucide/svelte/icons/loader-2';
   import type { Category } from '$lib/types';
   import { buttonVariants } from './ui/button';
-  import LL from '$lib/i18n/i18n-svelte';
+  import LL from '$lib/i18n';
 
   let {
     open = $bindable(false),
