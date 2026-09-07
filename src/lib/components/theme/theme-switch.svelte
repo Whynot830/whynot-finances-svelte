@@ -3,11 +3,11 @@
   import Monitor from '@lucide/svelte/icons/monitor';
   import Moon from '@lucide/svelte/icons/moon';
   import Sun from '@lucide/svelte/icons/sun';
-  import { theme } from './theme.js';
-  import { getThemeModeLabel } from './theme-labels.js';
+  import { theme } from './theme';
+  import { getThemeModeLabel } from './theme-labels';
   import { Button } from '$lib/components/ui/button';
   import * as Tooltip from '$lib/components/ui/tooltip';
-  import LL from '$lib/i18n/i18n-svelte';
+  import LL from '$lib/i18n';
 
   let { class: className = '' } = $props();
   let mounted = $state(false);
@@ -35,6 +35,6 @@
     {/snippet}
   </Tooltip.Trigger>
   <Tooltip.Content side="top">
-    {$LL.sidebar.theme()} · {currentThemeLabel}
+    {$LL.sidebar.theme()} • {currentThemeLabel}
   </Tooltip.Content>
 </Tooltip.Root>

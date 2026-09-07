@@ -11,9 +11,8 @@
   import * as Sidebar from '$lib/components/ui/sidebar';
   import * as Tooltip from '$lib/components/ui/tooltip';
   import * as AlertDialog from '$lib/components/ui/alert-dialog';
-  import ThemeSwitch from '$lib/components/theme/theme-switch.svelte';
-  import LocaleSwitcher from '$lib/components/locale-switcher.svelte';
-  import LL from '$lib/i18n/i18n-svelte';
+  import AppearanceMenu from '$lib/components/appearance-menu.svelte';
+  import LL from '$lib/i18n';
   import { Spinner } from '$lib/components/ui/spinner';
   import { buttonVariants } from './ui/button';
   import { cn } from '$lib/utils';
@@ -39,27 +38,18 @@
   const user = $derived(page.data.user);
 </script>
 
-<Sidebar.Root>
-  <Sidebar.Header class="border-b px-4 py-3">
+<Sidebar.Root variant="floating" class="pe-0">
+  <Sidebar.Header>
     <div class="flex items-center gap-2">
       <div
-        class="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground"
+        class="flex size-9 items-center justify-center rounded-sm bg-accent text-accent-foreground"
       >
         <span class="text-sm font-bold">₽</span>
       </div>
 
-      <p class="ms-1 font-bold">
-        Why<span
-          style="color: color-mix(in oklab, var(--color-accent) 60%, var(--color-foreground))"
-          >Not</span
-        >
-        Finances
-      </p>
+      <p class="ms-0.5 min-w-0 flex-1 truncate font-bold">WhyNot Finances</p>
 
-      <div class="flex flex-1 items-center justify-end">
-        <LocaleSwitcher variant="icon" />
-        <ThemeSwitch class="shrink-0" />
-      </div>
+      <AppearanceMenu />
     </div>
   </Sidebar.Header>
 
@@ -91,7 +81,7 @@
     </Sidebar.Group>
   </Sidebar.Content>
 
-  <Sidebar.Footer class="gap-3 border-t px-3 py-3">
+  <Sidebar.Footer class="gap-3 px-3 py-3">
     {#if user}
       <div class="flex min-w-0 items-center gap-2">
         {#if user.image}

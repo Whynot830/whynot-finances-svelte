@@ -76,6 +76,7 @@
     "@tanstack/svelte-query": "^6.1.0",
     "@tanstack/svelte-virtual": "^3.13.21",
     "fuse.js": "^7.1.0",
+    "motion": "^13.2.0",
     "postgres": "^3.4.8",
     "valibot": "^1.2.0"
   }

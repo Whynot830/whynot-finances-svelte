@@ -8,8 +8,7 @@
   import { Button } from '$lib/components/ui/button';
   import { openAddExpense, openAddCategory, headerExtras } from '$lib/stores/header-store';
   import Plus from '@lucide/svelte/icons/plus';
-  import LL from '$lib/i18n/i18n-svelte';
-  import '../../styles/app.css';
+  import LL from '$lib/i18n';
 
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -32,6 +31,8 @@
         return $LL.nav.categories();
       case '/analytics':
         return $LL.nav.analytics();
+      case '/lab/analytics':
+        return $LL.lab.analyticsNav();
       case '/ui':
         return 'UI';
       default:
@@ -39,20 +40,24 @@
     }
   });
   const isHome = $derived(page.url.pathname === '/');
+  const isTransactions = $derived(page.url.pathname === '/transactions');
   const isCategories = $derived(page.url.pathname === '/categories');
+  const showAddExpense = $derived((isHome && $headerExtras.showAddButton) || isTransactions);
 </script>
 
 <QueryClientProvider client={queryClient}>
-  <Sidebar.Provider class="h-dvh min-h-0 overflow-hidden">
+  <Sidebar.Provider class="relative z-10 h-dvh min-h-0 overflow-hidden">
     <AppSidebar />
-    <Sidebar.Inset class="min-h-0">
-      <Toaster richColors position="top-center" />
-      <header class="flex shrink-0 items-center gap-2 border-b px-4 py-3">
-        <Sidebar.Trigger class="" />
+    <Toaster richColors position="top-center" />
+    <Sidebar.Inset class="min-h-0 overflow-hidden sm:gap-3 sm:p-3">
+      <header
+        class="glass-frosted flex shrink-0 items-center gap-2 overflow-hidden p-2 sm:rounded-lg [&&]:max-sm:border-0 [&&]:max-sm:border-b"
+      >
+        <Sidebar.Trigger />
         <h1 class="text-lg font-semibold">{pageTitle}</h1>
-        {#if isHome && $headerExtras.showAddButton}
+        {#if showAddExpense}
           <div class="ml-auto">
-            <Button size="sm" onclick={() => openAddExpense.set(true)}>
+            <Button onclick={() => openAddExpense.set(true)}>
               <Plus />
               <span class="hidden sm:max-md:inline">{$LL.header.add()}</span>
               <span class="hidden md:inline">{$LL.header.addExpense()}</span>
@@ -61,7 +66,7 @@
         {/if}
         {#if isCategories}
           <div class="ml-auto">
-            <Button size="sm" onclick={() => openAddCategory.set(true)}>
+            <Button onclick={() => openAddCategory.set(true)}>
               <Plus />
               <span class="hidden sm:max-md:inline">{$LL.header.add()}</span>
               <span class="hidden md:inline">{$LL.header.addCategory()}</span>
@@ -69,8 +74,12 @@
           </div>
         {/if}
       </header>
-      <main class="min-h-0 flex-1 overflow-auto">
-        {@render children()}
+      <main
+        class="glass-frosted flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg [&&]:max-sm:rounded-none [&&]:max-sm:border-0"
+      >
+        <div class="flex-1 overflow-auto">
+          {@render children()}
+        </div>
       </main>
     </Sidebar.Inset>
   </Sidebar.Provider>

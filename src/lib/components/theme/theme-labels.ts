@@ -1,5 +1,5 @@
 import type { TranslationFunctions } from '$lib/i18n/i18n-types';
-import type { Theme } from './theme.js';
+import type { Theme } from './theme';
 
 const THEME_MODE_KEYS = ['light', 'dark', 'system'] as const satisfies readonly Theme[];
 

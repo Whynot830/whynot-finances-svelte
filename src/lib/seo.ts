@@ -39,5 +39,5 @@ export function getSeoForPath(pathname: string) {
 }
 
 export function getFullTitle(title: string) {
-  return title === SITE_NAME ? title : `${title} · ${SITE_NAME}`;
+  return title === SITE_NAME ? title : `${title} • ${SITE_NAME}`;
 }
