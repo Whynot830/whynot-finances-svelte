@@ -2,7 +2,7 @@
   import { tv, type VariantProps } from 'tailwind-variants';
 
   export const sheetVariants = tv({
-    base: 'bg-background data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-50 flex flex-col gap-4 transition ease-in-out data-state:duration-250',
+    base: 'glass-frosted data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-50 flex flex-col gap-4 transition ease-in-out data-state:duration-250',
     variants: {
       side: {
         top: 'data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top inset-x-0 top-0 h-auto border-b',
@@ -24,7 +24,7 @@
 <script lang="ts">
   import { Dialog as SheetPrimitive } from 'bits-ui';
   import XIcon from '@lucide/svelte/icons/x';
-  import { cn, type WithoutChildrenOrChild } from '$lib/utils.js';
+  import { cn, type WithoutChildrenOrChild } from '$lib/utils';
   import SheetOverlay from './sheet-overlay.svelte';
   import SheetPortal from './sheet-portal.svelte';
   import type { Snippet } from 'svelte';

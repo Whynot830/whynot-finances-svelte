@@ -1,6 +1,6 @@
 <script lang="ts">
   import * as FormPrimitive from 'formsnap';
-  import { cn, type WithoutChild } from '$lib/utils.js';
+  import { cn, type WithoutChild } from '$lib/utils';
 
   let {
     ref = $bindable(null),
@@ -13,18 +13,18 @@
   } = $props();
 </script>
 
-<FormPrimitive.FieldErrors
-  bind:ref
-  class={cn('text-sm font-medium text-destructive', className)}
-  {...restProps}
->
-  {#snippet children({ errors, errorProps })}
-    {#if childrenProp}
-      {@render childrenProp({ errors, errorProps })}
-    {:else}
-      {#each errors as error (error)}
-        <div {...errorProps} class={cn(errorClasses)}>{error}</div>
-      {/each}
+<FormPrimitive.FieldErrors bind:ref {...restProps}>
+  {#snippet child({ props, errors, errorProps })}
+    {#if errors.length > 0}
+      <div {...props} class={cn('text-sm font-medium text-destructive', className)}>
+        {#if childrenProp}
+          {@render childrenProp({ errors, errorProps })}
+        {:else}
+          {#each errors as error (error)}
+            <div {...errorProps} class={cn(errorClasses)}>{error}</div>
+          {/each}
+        {/if}
+      </div>
     {/if}
   {/snippet}
 </FormPrimitive.FieldErrors>

@@ -31,7 +31,7 @@
 
 {#if toast}
   <Card.Root role="alert" class="fixed right-4 bottom-4 z-[9999] w-full max-w-sm">
-    <Card.Header class="flex items-center gap-3">
+    <Card.Header class="flex items-center [&&]:gap-3">
       {#if $offlineReady}
         <div
           class="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground"
@@ -49,7 +49,7 @@
       {/if}
     </Card.Header>
 
-    <Card.Footer class="flex flex-row justify-end gap-2">
+    <Card.Footer class="flex flex-row justify-end [&&]:gap-2">
       {#if $needRefresh}
         <Button size="sm" onclick={() => updateServiceWorker(true)}>
           <RefreshCw class="size-3.5" />

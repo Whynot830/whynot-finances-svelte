@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { cn } from '$lib/utils.js';
-  import { buttonVariants, type ButtonProps } from './button-variants.js';
+  import { cn } from '$lib/utils';
+  import { buttonVariants, type ButtonProps } from './button-variants';
 
   let {
     class: className,
@@ -19,6 +19,7 @@
   <a
     bind:this={ref}
     data-slot="button"
+    data-variant={variant}
     class={cn(buttonVariants({ variant, size }), className)}
     href={disabled ? undefined : href}
     aria-disabled={disabled}
@@ -32,6 +33,7 @@
   <button
     bind:this={ref}
     data-slot="button"
+    data-variant={variant}
     class={cn(buttonVariants({ variant, size }), className)}
     {type}
     {disabled}

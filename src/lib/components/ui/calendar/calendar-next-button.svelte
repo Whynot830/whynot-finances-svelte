@@ -1,8 +1,8 @@
 <script lang="ts">
   import { Calendar as CalendarPrimitive } from 'bits-ui';
   import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
-  import { buttonVariants, type ButtonVariant } from '$lib/components/ui/button/index.js';
-  import { cn } from '$lib/utils.js';
+  import { buttonVariants, type ButtonVariant } from '$lib/components/ui/button/index';
+  import { cn } from '$lib/utils';
 
   let {
     ref = $bindable(null),
@@ -23,7 +23,7 @@
   bind:ref
   class={cn(
     buttonVariants({ variant }),
-    'size-(--cell-size) bg-transparent p-0 select-none disabled:opacity-50 rtl:rotate-180',
+    'pointer-events-auto size-(--cell-size) bg-transparent p-0 select-none disabled:opacity-50 rtl:rotate-180',
     className
   )}
   {...restProps}

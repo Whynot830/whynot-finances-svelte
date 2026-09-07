@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { cn, type WithElementRef } from '$lib/utils.js';
+  import { cn, type WithElementRef } from '$lib/utils';
   import type { HTMLAttributes } from 'svelte/elements';
 
   let {
@@ -14,7 +14,7 @@
   bind:this={ref}
   data-slot="sidebar-header"
   data-sidebar="header"
-  class={cn('flex flex-col gap-2 p-2', className)}
+  class={cn('glass-frosted flex flex-col gap-2 rounded-lg p-2', className)}
   {...restProps}
 >
   {@render children?.()}

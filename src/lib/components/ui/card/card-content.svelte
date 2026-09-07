@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { cn, type WithElementRef } from '$lib/utils.js';
+  import { cn, type WithElementRef } from '$lib/utils';
   import type { HTMLAttributes } from 'svelte/elements';
 
   let {
@@ -10,6 +10,6 @@
   }: WithElementRef<HTMLAttributes<HTMLDivElement>> = $props();
 </script>
 
-<div bind:this={ref} data-slot="card-content" class={cn('px-6', className)} {...restProps}>
+<div bind:this={ref} data-slot="card-content" class={cn('px-3 md:px-4', className)} {...restProps}>
   {@render children?.()}
 </div>

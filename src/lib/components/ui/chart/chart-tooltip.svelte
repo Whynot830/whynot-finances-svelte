@@ -1,7 +1,7 @@
 <script lang="ts">
   import { getChartContext, Tooltip as TooltipPrimitive } from 'layerchart';
-  import { cn, type WithElementRef, type WithoutChildren } from '$lib/utils.js';
-  import { getPayloadConfigFromPayload, useChart, type TooltipPayload } from './chart-utils.js';
+  import { cn, type WithElementRef, type WithoutChildren } from '$lib/utils';
+  import { getPayloadConfigFromPayload, useChart, type TooltipPayload } from './chart-utils';
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
 
@@ -23,6 +23,7 @@
     formatter,
     nameKey,
     color,
+    variant = 'default',
     ...restProps
   }: WithoutChildren<WithElementRef<HTMLAttributes<HTMLDivElement>>> & {
     hideLabel?: boolean;
@@ -32,6 +33,7 @@
     labelKey?: string;
     hideIndicator?: boolean;
     labelClassName?: string;
+    variant?: 'default' | 'glass';
     labelFormatter?:
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       ((value: any, payload: TooltipPayload[]) => string | number | Snippet) | null;
@@ -108,8 +110,12 @@
   <TooltipPrimitive.Root variant="none">
     <div
       bind:this={ref}
+      data-variant={variant}
       class={cn(
-        'grid min-w-[9rem] items-start gap-1.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl',
+        'grid min-w-[9rem] items-start gap-1.5 rounded-lg px-2.5 py-1.5 text-xs',
+        variant === 'glass'
+          ? 'glass-frosted shadow-none'
+          : 'border border-border/50 bg-background shadow-xl',
         className
       )}
       {...restProps}

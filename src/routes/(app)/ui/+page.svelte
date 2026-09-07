@@ -43,7 +43,7 @@
   import * as ButtonGroup from '$lib/components/ui/button-group';
   import * as Resizable from '$lib/components/ui/resizable';
   import { cn } from '$lib/utils';
-  import { locale } from '$lib/i18n/i18n-svelte';
+  import { locale } from '$lib/i18n';
   import { toIntlLocaleTag } from '$lib/i18n/locale-tag';
   import Section from './section.svelte';
 
@@ -53,7 +53,8 @@
     'secondary',
     'ghost',
     'destructive',
-    'link'
+    'link',
+    'glass'
   ];
   const textSizes: ButtonSize[] = ['xs', 'sm', 'default', 'lg'];
   const iconSizes: ButtonSize[] = ['icon-xs', 'icon-sm', 'icon', 'icon-lg'];
@@ -63,10 +64,12 @@
     'destructive',
     'outline',
     'ghost',
-    'link'
+    'link',
+    'glass'
   ];
 
   const toc = [
+    { id: 'glass-experiments', label: 'Glass Frosted' },
     { id: 'concerns', label: 'What to check' },
     { id: 'button', label: 'Button' },
     { id: 'badge', label: 'Badge' },
@@ -190,13 +193,135 @@
   </nav>
 
   <div class="min-w-0 flex-1 space-y-10">
-    <header class="space-y-2">
-      <h1 class="text-2xl font-semibold">Component gallery</h1>
-      <p class="max-w-2xl text-sm text-muted-foreground">
-        All shadcn-svelte pieces used in the app, plus the spots that likely changed after the
-        update. Switch theme in the sidebar, then click through overlays and toasts.
-      </p>
+    <header class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div class="space-y-2">
+        <h1 class="text-2xl font-semibold">Component gallery</h1>
+        <p class="max-w-2xl text-sm text-muted-foreground">
+          All shadcn-svelte pieces used in the app, plus the spots that likely changed after the
+          update. Switch theme in the sidebar, then click through overlays and toasts.
+        </p>
+      </div>
     </header>
+
+    <Section
+      id="glass-experiments"
+      title="Эксперименты с glass-frosted"
+      note="Монохромные градиенты, передающие едва заметную переливку стекла. Сравните 4 варианта бликов и светотени."
+    >
+      <div class="grid gap-4 sm:grid-cols-2">
+        <!-- Variant 1: Ambient + Diagonal Wave (текущий glass-frosted) -->
+        <div
+          class="relative glass-frosted flex flex-col justify-between overflow-hidden rounded-2xl p-6"
+        >
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <Badge variant="outline" class="font-mono text-xs">.glass-frosted</Badge>
+              <span class="text-xs text-muted-foreground">Default (Ambient + Wave)</span>
+            </div>
+            <div>
+              <h3 class="text-base font-semibold">Рассеянный свет + волна</h3>
+              <p class="text-xs text-muted-foreground">
+                Верхний мягкий радиальный отблеск (15% 0%) + диагональная интерференция под 135° с
+                микро-фаской.
+              </p>
+            </div>
+            <div class="flex items-baseline gap-2 pt-2">
+              <span class="text-2xl font-bold tracking-tight">32 450 ₽</span>
+              <span class="text-xs font-medium text-emerald-400">+8.4%</span>
+            </div>
+          </div>
+          <div class="mt-6 flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
+            <Button size="sm" variant="outline">Действие</Button>
+            <Button size="sm" variant="ghost">Детали</Button>
+            <span class="ml-auto font-mono text-xs text-muted-foreground">blur-md • rim-1px</span>
+          </div>
+        </div>
+
+        <!-- Variant 2: Pure Prism Wave (.glass-frosted-prism) -->
+        <div
+          class="glass-frosted-prism relative flex flex-col justify-between overflow-hidden rounded-2xl p-6"
+        >
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <Badge variant="outline" class="font-mono text-xs">.glass-frosted-prism</Badge>
+              <span class="text-xs text-muted-foreground">Prism Sheen</span>
+            </div>
+            <div>
+              <h3 class="text-base font-semibold">Призматический диагональный перелив</h3>
+              <p class="text-xs text-muted-foreground">
+                Чистый диагональный градиент 135° с волнообразным изменением альфы (8% → 1.8% → 6.5%
+                → 1.2% → 4.5%).
+              </p>
+            </div>
+            <div class="flex items-baseline gap-2 pt-2">
+              <span class="text-2xl font-bold tracking-tight">18 900 ₽</span>
+              <span class="text-xs font-medium text-muted-foreground">Транзакции</span>
+            </div>
+          </div>
+          <div class="mt-6 flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
+            <Button size="sm" variant="outline">Действие</Button>
+            <Button size="sm" variant="ghost">Детали</Button>
+            <span class="ml-auto font-mono text-xs text-muted-foreground">wave-135°</span>
+          </div>
+        </div>
+
+        <!-- Variant 3: Silk Veil (.glass-frosted-silk) -->
+        <div
+          class="glass-frosted-silk relative flex flex-col justify-between overflow-hidden rounded-2xl p-6"
+        >
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <Badge variant="outline" class="font-mono text-xs">.glass-frosted-silk</Badge>
+              <span class="text-xs text-muted-foreground">Subtle Silk</span>
+            </div>
+            <div>
+              <h3 class="text-base font-semibold">Шелковистая вуаль</h3>
+              <p class="text-xs text-muted-foreground">
+                Ультра-деликатный градиент под 120° с минимальным контрастом и деликатным свечением
+                верхнего ребра.
+              </p>
+            </div>
+            <div class="flex items-baseline gap-2 pt-2">
+              <span class="text-2xl font-bold tracking-tight">124 500 ₽</span>
+              <span class="text-xs font-medium text-muted-foreground">Накопления</span>
+            </div>
+          </div>
+          <div class="mt-6 flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
+            <Button size="sm" variant="outline">Действие</Button>
+            <Button size="sm" variant="ghost">Детали</Button>
+            <span class="ml-auto font-mono text-xs text-muted-foreground">smooth-120°</span>
+          </div>
+        </div>
+
+        <!-- Variant 4: Living Sheen (.glass-frosted-dynamic) -->
+        <div
+          class="glass-frosted-dynamic relative flex flex-col justify-between overflow-hidden rounded-2xl p-6"
+        >
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <Badge variant="outline" class="font-mono text-xs">.glass-frosted-dynamic</Badge>
+              <span class="text-xs text-muted-foreground">Animated Drift</span>
+            </div>
+            <div>
+              <h3 class="text-base font-semibold">Живой дрейф света</h3>
+              <p class="text-xs text-muted-foreground">
+                Плавная микро-анимация (18s): световой блик едва заметно скользит по стеклу,
+                создавая ощущение реальной оптики.
+              </p>
+            </div>
+            <div class="flex items-baseline gap-2 pt-2">
+              <span class="text-2xl font-bold tracking-tight">9 840 ₽</span>
+              <span class="text-xs font-medium text-indigo-400">Инвестиции</span>
+            </div>
+          </div>
+          <div class="mt-6 flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
+            <Button size="sm" variant="outline">Действие</Button>
+            <Button size="sm" variant="ghost">Детали</Button>
+            <span class="ml-auto font-mono text-xs text-muted-foreground">18s drift</span>
+          </div>
+        </div>
+      </div>
+    </Section>
 
     <Section
       id="concerns"
@@ -277,7 +402,7 @@
       id="button"
       title="Button"
       concern
-      note="Every variant × size. Destructive used to be a solid red fill."
+      note="Every variant × size, including the 'glass' frosted variant."
     >
       <div class="space-y-4">
         {#each buttonVariants as variant (variant)}
@@ -297,6 +422,7 @@
         <div class="flex flex-wrap gap-2">
           <Button href="/ui">as link</Button>
           <Button variant="outline" href="/ui">outline link</Button>
+          <Button variant="glass" href="/ui">glass link</Button>
         </div>
       </div>
     </Section>
@@ -962,7 +1088,7 @@
           <Card.Description>Select inside this one has no Group — same as the app.</Card.Description
           >
         </Card.Header>
-        <Card.Content class="p-0">
+        <Card.Content class="[&&]:p-0">
           <TablePagination table={mockTable} itemLabel="rows" />
         </Card.Content>
       </Card.Root>
@@ -1095,8 +1221,9 @@
 
     <Section id="misc" title="Skeleton / Spinner / Separator">
       <div class="flex flex-wrap items-center gap-4">
-        <Skeleton class="h-8 w-40" />
-        <Skeleton class="size-8 rounded-full" />
+        <Skeleton variant="glass" class="h-8 w-40" />
+        <Skeleton variant="glass" class="h-8 w-40" />
+        <Skeleton variant="glass" class="size-8 rounded-full" />
         <Spinner />
         <Spinner class="size-6" />
       </div>

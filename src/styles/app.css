@@ -7,9 +7,9 @@
 :root {
   color-scheme: light;
   --radius: 0.75rem;
-  --background: oklch(0.96 0.0175 285);
+  --background: oklch(94.84% 0.02423 285.872);
   --foreground: oklch(0.1 0.1 110);
-  --card: oklch(1 0.1 285);
+  --card: oklch(93.519% 0.03243 285.717);
   --card-foreground: oklch(0 0.1 110);
   --popover: oklch(0.99 0.025 285);
   --popover-foreground: oklch(0 0.1 110);
@@ -18,11 +18,11 @@
   --secondary: oklch(0.9 0.05 285);
   --secondary-foreground: oklch(0.01 0.1 110);
   --muted: oklch(0.97 0.15 285);
-  --muted-foreground: oklch(0.55 0.01 110);
+  --muted-foreground: oklch(0.35 0.01 110);
   --accent: oklch(0.92 0.1 285);
   --accent-foreground: oklch(0.01 0.05 110);
   --destructive: oklch(0.5 0.275 25);
-  --border: oklch(0.2 0.1 285 / 0.075);
+  --border: oklch(0.85 0 0);
   --input: oklch(0.1 0.15 285 / 0.2);
   --ring: oklch(0.65 0.075 285);
   --chart-1: oklch(0.7 0.15 285);
@@ -34,7 +34,7 @@
   --sidebar-foreground: oklch(0.01 0.01 110);
   --sidebar-primary: oklch(0.205 0.025 285);
   --sidebar-primary-foreground: oklch(0.985 0.025 285);
-  --sidebar-accent: oklch(0.95 0.05 285);
+  --sidebar-accent: oklch(0.92 0.1 285);
   --sidebar-accent-foreground: oklch(0.01 0.01 110);
   --sidebar-border: oklch(1 0 0 / 0.1);
   --sidebar-ring: oklch(0.65 0.05 285);
@@ -54,10 +54,10 @@
   --secondary-foreground: oklch(0.99 0.015 110);
   --muted: oklch(0.27 0.025 285);
   --muted-foreground: oklch(0.7 0.01 110);
-  --accent: oklch(0.4 0.075 285);
+  --accent: oklch(0.3 0.05 285);
   --accent-foreground: oklch(1 0.015 110);
   --destructive: oklch(0.65 0.2 25);
-  --border: oklch(1 0.1 285 / 0.075);
+  --border: oklch(1 0 0 / 0.1);
   --input: oklch(1 0.075 285 / 0.15);
   --ring: oklch(0.65 0.075 285);
   --chart-1: oklch(0.7 0.15 285);
@@ -141,6 +141,80 @@
     scrollbar-color: color-mix(in oklch, var(--primary) 50%, transparent) transparent;
     scrollbar-width: thin;
   }
+}
+
+@utility glass-contain {
+  isolation: isolate;
+}
+
+@utility glass-frosted {
+  isolation: isolate;
+  @apply border bg-background/60 backdrop-blur-md;
+  will-change: filter, border, background;
+}
+
+@utility glass-control {
+  isolation: isolate;
+  @apply backdrop-blur-[10px] backdrop-saturate-[1.45];
+}
+
+@utility glass-liquid {
+  isolation: isolate;
+  background-image:
+    radial-gradient(
+      120% 85% at 15% 8%,
+      rgba(255, 255, 255, 0.55) 0%,
+      rgba(255, 255, 255, 0.18) 38%,
+      rgba(255, 255, 255, 0) 70%
+    ),
+    radial-gradient(110% 80% at 85% 100%, rgba(255, 210, 230, 0.22) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.12) 100%);
+  background-size:
+    200% 200%,
+    180% 180%,
+    100% 100%;
+  background-repeat: no-repeat;
+  animation: liquid-drift 18s ease-in-out infinite;
+  will-change: background-position;
+  @apply border border-white/45 bg-white/10 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.65),inset_0_-12px_24px_-10px_rgba(255,255,255,0.45),inset_1px_0_0_0_rgba(255,255,255,0.22),inset_-1px_0_0_0_rgba(255,255,255,0.18),0_24px_60px_-18px_rgba(15,23,42,0.3),0_8px_24px_-8px_rgba(15,23,42,0.18)] backdrop-blur-[12px] backdrop-brightness-[1.05] backdrop-saturate-[1.8] dark:border-white/10 dark:bg-white/[0.04] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.3),inset_0_-14px_28px_-10px_rgba(180,210,255,0.18),inset_1px_0_0_0_rgba(255,255,255,0.1),inset_-1px_0_0_0_rgba(255,255,255,0.08),0_28px_70px_-18px_rgba(0,0,0,0.55),0_10px_28px_-10px_rgba(0,0,0,0.4)] dark:backdrop-brightness-[0.95] dark:backdrop-saturate-[1.6];
+}
+
+.dark .glass-liquid {
+  background-image:
+    radial-gradient(
+      120% 85% at 15% 8%,
+      rgba(255, 255, 255, 0.18) 0%,
+      rgba(255, 255, 255, 0.05) 40%,
+      rgba(255, 255, 255, 0) 70%
+    ),
+    radial-gradient(110% 80% at 85% 100%, rgba(120, 170, 255, 0.12) 0%, rgba(0, 0, 0, 0) 60%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(0, 0, 0, 0.18) 100%);
+}
+
+html[data-ui-glass='off'] :is(.glass-frosted, [data-variant='glass']) {
+  background-color: var(--card) !important;
+  background-image: none !important;
+  border-color: var(--border) !important;
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-ui-glass='on'] :is(.glass-frosted, [data-variant='glass']) {
+  --border: light-dark(oklch(0.05 0 0 / 0.1), oklch(0.85 0 0 / 0.1));
+}
+
+/* 1ms (not 0 / none) so transitionend / animationend still fire for bits-ui. */
+html[data-ui-motion='off'] *,
+html[data-ui-motion='off'] ::before,
+html[data-ui-motion='off'] ::after {
+  animation-delay: -1ms !important;
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  background-attachment: scroll !important;
+  scroll-behavior: auto !important;
+  transition-duration: 1ms !important;
+  transition-delay: -1ms !important;
 }
 
 @layer utilities {

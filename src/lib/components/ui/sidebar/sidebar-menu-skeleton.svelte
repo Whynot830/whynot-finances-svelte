@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { Skeleton } from '$lib/components/ui/skeleton/index.js';
-  import { cn, type WithElementRef } from '$lib/utils.js';
+  import { Skeleton } from '$lib/components/ui/skeleton/index';
+  import { cn, type WithElementRef } from '$lib/utils';
   import type { HTMLAttributes } from 'svelte/elements';
 
   let {
@@ -25,12 +25,13 @@
   {...restProps}
 >
   {#if showIcon}
-    <Skeleton class="size-4 rounded-md" data-sidebar="menu-skeleton-icon" />
+    <Skeleton class="size-4" data-sidebar="menu-skeleton-icon" variant="glass" />
   {/if}
   <Skeleton
     class="h-4 max-w-(--skeleton-width) flex-1"
     data-sidebar="menu-skeleton-text"
     style="--skeleton-width: {width};"
+    variant="glass"
   />
   {@render children?.()}
 </div>

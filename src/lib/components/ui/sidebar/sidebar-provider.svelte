@@ -1,13 +1,13 @@
 <script lang="ts">
-  import * as Tooltip from '$lib/components/ui/tooltip/index.js';
-  import { cn, type WithElementRef } from '$lib/utils.js';
+  import * as Tooltip from '$lib/components/ui/tooltip/index';
+  import { cn, type WithElementRef } from '$lib/utils';
   import {
     SIDEBAR_COOKIE_MAX_AGE,
     SIDEBAR_COOKIE_NAME,
     SIDEBAR_WIDTH,
     SIDEBAR_WIDTH_ICON
-  } from './constants.js';
-  import { setSidebar } from './context.svelte.js';
+  } from './constants';
+  import { setSidebar } from './context.svelte';
   import type { HTMLAttributes } from 'svelte/elements';
 
   let {

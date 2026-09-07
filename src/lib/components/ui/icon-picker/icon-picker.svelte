@@ -5,10 +5,10 @@
   import { Button, buttonVariants } from '$lib/components/ui/button';
   import { Input } from '$lib/components/ui/input';
   import * as Tooltip from '$lib/components/ui/tooltip';
-  import { iconsData } from '$lib/data/icons-data.js';
-  import { kebabToPascal } from '$lib/utils/icon-utils.js';
+  import { iconsData } from '$lib/data/icons-data';
+  import { kebabToPascal } from '$lib/utils/icon-utils';
   import IconDisplay from './icon-display.svelte';
-  import { cn } from '$lib/utils.js';
+  import { cn } from '$lib/utils';
   import Fuse from 'fuse.js';
   import { createVirtualizer } from '@tanstack/svelte-virtual';
   import { get, type Readable } from 'svelte/store';

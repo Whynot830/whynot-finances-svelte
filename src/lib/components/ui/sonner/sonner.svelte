@@ -6,7 +6,7 @@
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 
   import { Toaster as Sonner, type ToasterProps as SonnerProps } from 'svelte-sonner';
-  import { theme } from '$lib/components/theme/theme.js';
+  import { theme } from '$lib/components/theme/theme';
 
   let { ...restProps }: SonnerProps = $props();
 
