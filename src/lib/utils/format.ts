@@ -1,6 +1,6 @@
 import { get } from 'svelte/store';
 import type { Locales } from '$lib/i18n/i18n-types';
-import { locale } from '$lib/i18n/i18n-svelte';
+import { locale } from '$lib/i18n';
 import { toIntlLocaleTag } from '$lib/i18n/locale-tag';
 import {
   formatRussianDayMonth,
@@ -51,6 +51,15 @@ const RUB_FORMATTER = new Intl.NumberFormat('ru-RU', {
  */
 export function formatAmount(kopecks: number, _loc?: Locales): string {
   return RUB_FORMATTER.format(kopecks / 100);
+}
+
+/** Compact chart-axis number (e.g. "20K" / "20 тыс."). */
+export function formatCompactNumber(value: number, loc?: Locales): string {
+  return new Intl.NumberFormat(resolveIntlTag(loc), {
+    notation: 'compact',
+    compactDisplay: 'short',
+    maximumFractionDigits: 1
+  }).format(value);
 }
 
 /**
@@ -151,4 +160,9 @@ export function formatDeltaPercent(value: number | null, digits = 1): string {
   const rounded = Number(value.toFixed(digits));
   if (rounded === 0) return '0%';
   return rounded > 0 ? `+${rounded}%` : `${rounded}%`;
+}
+
+/** Locale-aware integer for counts (e.g. "20" / "1 000"). */
+export function formatCount(value: number, loc?: Locales): string {
+  return new Intl.NumberFormat(resolveIntlTag(loc), { maximumFractionDigits: 0 }).format(value);
 }
