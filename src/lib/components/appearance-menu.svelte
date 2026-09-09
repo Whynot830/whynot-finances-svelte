@@ -13,6 +13,7 @@
   import { setFormatLocale } from '$lib/utils/format';
   import { uiPrefs } from '$lib/ui-prefs.svelte';
   import { cn } from '$lib/utils';
+  import { IsMobile } from '$lib/hooks/is-mobile.svelte';
   import Settings2 from '@lucide/svelte/icons/settings-2';
   import Sun from '@lucide/svelte/icons/sun';
   import Moon from '@lucide/svelte/icons/moon';
@@ -25,6 +26,7 @@
 
   let { class: className = '' }: { class?: string } = $props();
 
+  const isMobile = new IsMobile();
   let localePending = $state(false);
   let activeSub = $state<'theme' | 'lang' | 'prefs' | null>(null);
 
@@ -50,7 +52,69 @@
       localePending = false;
     }
   }
+
+  function onThemeChange(value: string) {
+    if (value === 'light' || value === 'dark' || value === 'system') {
+      theme.set(value);
+    }
+  }
 </script>
+
+{#snippet themeIcon(mode: Theme)}
+  {#if mode === 'light'}
+    <Sun class="size-4 text-muted-foreground" />
+  {:else if mode === 'dark'}
+    <Moon class="size-4 text-muted-foreground" />
+  {:else}
+    <Monitor class="size-4 text-muted-foreground" />
+  {/if}
+{/snippet}
+
+{#snippet themeOptions()}
+  <DropdownMenu.RadioGroup value={$theme} onValueChange={onThemeChange}>
+    {#each THEME_MODE_KEYS as mode (mode)}
+      <DropdownMenu.RadioItem value={mode}>
+        <span class="flex items-center gap-2">
+          {@render themeIcon(mode)}
+          <span>{getThemeModeLabel($LL, mode)}</span>
+        </span>
+      </DropdownMenu.RadioItem>
+    {/each}
+  </DropdownMenu.RadioGroup>
+{/snippet}
+
+{#snippet localeOptions()}
+  <DropdownMenu.RadioGroup value={currentLocale} onValueChange={onLocaleChange}>
+    {#each locales as locale (locale)}
+      <DropdownMenu.RadioItem value={locale} disabled={localePending}>
+        {getLocaleEndonym(locale)}
+      </DropdownMenu.RadioItem>
+    {/each}
+  </DropdownMenu.RadioGroup>
+{/snippet}
+
+{#snippet prefsOptions()}
+  <DropdownMenu.CheckboxItem
+    checked={uiPrefs.glass}
+    onCheckedChange={(checked) => uiPrefs.setGlass(checked === true)}
+    closeOnSelect={false}
+  >
+    <span class="flex items-center gap-2">
+      <Sparkles class="size-4 text-muted-foreground" />
+      <span>{$LL.ui.glass()}</span>
+    </span>
+  </DropdownMenu.CheckboxItem>
+  <DropdownMenu.CheckboxItem
+    checked={uiPrefs.motion}
+    onCheckedChange={(checked) => uiPrefs.setMotion(checked === true)}
+    closeOnSelect={false}
+  >
+    <span class="flex items-center gap-2">
+      <Film class="size-4 text-muted-foreground" />
+      <span>{$LL.ui.motion()}</span>
+    </span>
+  </DropdownMenu.CheckboxItem>
+{/snippet}
 
 <DropdownMenu.Root
   onOpenChange={(open) => {
@@ -73,113 +137,74 @@
     {/snippet}
   </DropdownMenu.Trigger>
   <DropdownMenu.Content align="end" class="w-56">
-    <DropdownMenu.Label>{$LL.ui.appearance()}</DropdownMenu.Label>
-    <DropdownMenu.Separator />
+    {#if isMobile.current}
+      <DropdownMenu.Group>
+        <DropdownMenu.GroupHeading>{$LL.sidebar.theme()}</DropdownMenu.GroupHeading>
+        {@render themeOptions()}
+      </DropdownMenu.Group>
+      <DropdownMenu.Separator />
+      <DropdownMenu.Group>
+        <DropdownMenu.GroupHeading>{$LL.sidebar.language()}</DropdownMenu.GroupHeading>
+        {@render localeOptions()}
+      </DropdownMenu.Group>
+      <DropdownMenu.Separator />
+      <DropdownMenu.Group>
+        <DropdownMenu.GroupHeading>{$LL.ui.uiPreferences()}</DropdownMenu.GroupHeading>
+        {@render prefsOptions()}
+      </DropdownMenu.Group>
+    {:else}
+      <DropdownMenu.Label>{$LL.ui.appearance()}</DropdownMenu.Label>
+      <DropdownMenu.Separator />
 
-    <!-- Theme Submenu -->
-    <DropdownMenu.Sub
-      open={activeSub === 'theme'}
-      onOpenChange={(open) => {
-        if (open) activeSub = 'theme';
-        else if (activeSub === 'theme') activeSub = null;
-      }}
-    >
-      <DropdownMenu.SubTrigger>
-        {#if $theme === 'dark'}
-          <Moon class="size-4 text-muted-foreground" />
-        {:else if $theme === 'light'}
-          <Sun class="size-4 text-muted-foreground" />
-        {:else}
-          <Monitor class="size-4 text-muted-foreground" />
-        {/if}
-        <span>{$LL.sidebar.theme()}</span>
-      </DropdownMenu.SubTrigger>
-      <DropdownMenu.SubContent class="w-44">
-        <DropdownMenu.RadioGroup
-          value={$theme}
-          onValueChange={(value) => {
-            if (value === 'light' || value === 'dark' || value === 'system') {
-              theme.set(value);
-            }
-          }}
-        >
-          {#each THEME_MODE_KEYS as mode (mode)}
-            <DropdownMenu.RadioItem value={mode}>
-              <span class="flex items-center gap-2">
-                {#if mode === 'light'}
-                  <Sun class="size-4 text-muted-foreground" />
-                {:else if mode === 'dark'}
-                  <Moon class="size-4 text-muted-foreground" />
-                {:else}
-                  <Monitor class="size-4 text-muted-foreground" />
-                {/if}
-                <span>{getThemeModeLabel($LL, mode as Theme)}</span>
-              </span>
-            </DropdownMenu.RadioItem>
-          {/each}
-        </DropdownMenu.RadioGroup>
-      </DropdownMenu.SubContent>
-    </DropdownMenu.Sub>
+      <DropdownMenu.Sub
+        open={activeSub === 'theme'}
+        onOpenChange={(open) => {
+          if (open) activeSub = 'theme';
+          else if (activeSub === 'theme') activeSub = null;
+        }}
+      >
+        <DropdownMenu.SubTrigger>
+          {@render themeIcon($theme)}
+          <span>{$LL.sidebar.theme()}</span>
+        </DropdownMenu.SubTrigger>
+        <DropdownMenu.SubContent class="w-44">
+          {@render themeOptions()}
+        </DropdownMenu.SubContent>
+      </DropdownMenu.Sub>
 
-    <!-- Language Submenu -->
-    <DropdownMenu.Sub
-      open={activeSub === 'lang'}
-      onOpenChange={(open) => {
-        if (open) activeSub = 'lang';
-        else if (activeSub === 'lang') activeSub = null;
-      }}
-    >
-      <DropdownMenu.SubTrigger>
-        <Languages class="size-4 text-muted-foreground" />
-        <span>{$LL.sidebar.language()}</span>
-      </DropdownMenu.SubTrigger>
-      <DropdownMenu.SubContent class="w-40">
-        <DropdownMenu.RadioGroup value={currentLocale} onValueChange={onLocaleChange}>
-          {#each locales as locale (locale)}
-            <DropdownMenu.RadioItem value={locale} disabled={localePending}>
-              {getLocaleEndonym(locale)}
-            </DropdownMenu.RadioItem>
-          {/each}
-        </DropdownMenu.RadioGroup>
-      </DropdownMenu.SubContent>
-    </DropdownMenu.Sub>
+      <DropdownMenu.Sub
+        open={activeSub === 'lang'}
+        onOpenChange={(open) => {
+          if (open) activeSub = 'lang';
+          else if (activeSub === 'lang') activeSub = null;
+        }}
+      >
+        <DropdownMenu.SubTrigger>
+          <Languages class="size-4 text-muted-foreground" />
+          <span>{$LL.sidebar.language()}</span>
+        </DropdownMenu.SubTrigger>
+        <DropdownMenu.SubContent class="w-40">
+          {@render localeOptions()}
+        </DropdownMenu.SubContent>
+      </DropdownMenu.Sub>
 
-    <DropdownMenu.Separator />
+      <DropdownMenu.Separator />
 
-    <!-- Interface Settings Submenu -->
-    <DropdownMenu.Sub
-      open={activeSub === 'prefs'}
-      onOpenChange={(open) => {
-        if (open) activeSub = 'prefs';
-        else if (activeSub === 'prefs') activeSub = null;
-      }}
-    >
-      <DropdownMenu.SubTrigger>
-        <SlidersHorizontal class="size-4 text-muted-foreground" />
-        <span>{$LL.ui.uiPreferences()}</span>
-      </DropdownMenu.SubTrigger>
-      <DropdownMenu.SubContent class="w-56">
-        <DropdownMenu.CheckboxItem
-          checked={uiPrefs.glass}
-          onCheckedChange={(checked) => uiPrefs.setGlass(checked === true)}
-          closeOnSelect={false}
-        >
-          <span class="flex items-center gap-2">
-            <Sparkles class="size-4 text-muted-foreground" />
-            <span>{$LL.ui.glass()}</span>
-          </span>
-        </DropdownMenu.CheckboxItem>
-        <DropdownMenu.CheckboxItem
-          checked={uiPrefs.motion}
-          onCheckedChange={(checked) => uiPrefs.setMotion(checked === true)}
-          closeOnSelect={false}
-        >
-          <span class="flex items-center gap-2">
-            <Film class="size-4 text-muted-foreground" />
-            <span>{$LL.ui.motion()}</span>
-          </span>
-        </DropdownMenu.CheckboxItem>
-      </DropdownMenu.SubContent>
-    </DropdownMenu.Sub>
+      <DropdownMenu.Sub
+        open={activeSub === 'prefs'}
+        onOpenChange={(open) => {
+          if (open) activeSub = 'prefs';
+          else if (activeSub === 'prefs') activeSub = null;
+        }}
+      >
+        <DropdownMenu.SubTrigger>
+          <SlidersHorizontal class="size-4 text-muted-foreground" />
+          <span>{$LL.ui.uiPreferences()}</span>
+        </DropdownMenu.SubTrigger>
+        <DropdownMenu.SubContent class="w-56">
+          {@render prefsOptions()}
+        </DropdownMenu.SubContent>
+      </DropdownMenu.Sub>
+    {/if}
   </DropdownMenu.Content>
 </DropdownMenu.Root>

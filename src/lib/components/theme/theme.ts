@@ -3,6 +3,7 @@ import { browser } from '$app/environment';
 
 export type Theme = 'light' | 'dark' | 'system';
 const STORAGE_KEY = 'theme';
+const PWA_THEME_COLOR = { light: '#ececfe', dark: '#101015' } as const;
 
 function getInitial(): Theme {
   if (!browser) return 'system';
@@ -23,6 +24,15 @@ function apply(theme: Theme) {
   } else {
     root.classList.remove('dark');
   }
+
+  let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"][data-ui-theme]');
+  if (!meta) {
+    meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    meta.setAttribute('data-ui-theme', '');
+    document.head.appendChild(meta);
+  }
+  meta.content = isDark ? PWA_THEME_COLOR.dark : PWA_THEME_COLOR.light;
 }
 
 function createThemeStore() {
