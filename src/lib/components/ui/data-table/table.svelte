@@ -6,10 +6,10 @@
   import ArrowUpDown from '@lucide/svelte/icons/arrow-up-down';
   import ArrowUp from '@lucide/svelte/icons/arrow-up';
   import ArrowDown from '@lucide/svelte/icons/arrow-down';
-  import * as Card from '$lib/components/ui/card';
-  import { Button } from '$lib/components/ui/button';
-  import { cn } from '$lib/utils';
-  import { listFlipParams, listRowFade } from '$lib/list-motion';
+  import * as Card from '#lib/components/ui/card/index.ts';
+  import { Button } from '#lib/components/ui/button/index.ts';
+  import { cn } from '#lib/utils.ts';
+  import { listFlipParams, listRowFade } from '#lib/list-motion.ts';
   import { getColumnAlign, getColumnAlignClass } from './column-meta';
   import FlexRender from './flex-render.svelte';
   import TablePagination from './table-pagination.svelte';

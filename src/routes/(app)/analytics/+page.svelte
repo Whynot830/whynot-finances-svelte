@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { transactionsApi, categoriesApi, analyticsApi } from '$lib/api';
-  import * as Card from '$lib/components/ui/card';
-  import { Button } from '$lib/components/ui/button';
-  import * as Select from '$lib/components/ui/select';
-  import * as Chart from '$lib/components/ui/chart';
-  import { Skeleton } from '$lib/components/ui/skeleton';
+  import { transactionsApi, categoriesApi, analyticsApi } from '#lib/api/index.ts';
+  import * as Card from '#lib/components/ui/card/index.ts';
+  import { Button } from '#lib/components/ui/button/index.ts';
+  import * as Select from '#lib/components/ui/select/index.ts';
+  import * as Chart from '#lib/components/ui/chart/index.ts';
+  import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
   import { AreaChart, Area, BarChart, ChartClipPath, PieChart, Text } from 'layerchart';
   import { curveCatmullRom } from 'd3-shape';
   import { cubicInOut } from 'svelte/easing';
@@ -18,19 +18,19 @@
     formatDeltaKopecks,
     formatDeltaPercent,
     formatCompactNumber
-  } from '$lib/utils/format';
-  import { IconDisplay } from '$lib/components/ui/icon-picker';
-  import CategoryIcon from '$lib/components/category-icon.svelte';
-  import { readableColor } from '$lib/utils';
-  import { toIntlLocaleTag } from '$lib/i18n/locale-tag';
+  } from '#lib/utils/format.ts';
+  import { IconDisplay } from '#lib/components/ui/icon-picker/index.ts';
+  import CategoryIcon from '#lib/components/category-icon.svelte';
+  import { readableColor } from '#lib/utils.ts';
+  import { toIntlLocaleTag } from '#lib/i18n/locale-tag.ts';
   import ChevronLeft from '@lucide/svelte/icons/chevron-left';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import BrushCleaning from '@lucide/svelte/icons/brush-cleaning';
-  import { Input } from '$lib/components/ui/input';
+  import { Input } from '#lib/components/ui/input/index.ts';
   import { page } from '$app/state';
-  import LL, { locale } from '$lib/i18n';
-  import CountUp from '$lib/components/count-up.svelte';
-  import { uiPrefs } from '$lib/ui-prefs.svelte';
+  import LL, { locale } from '#lib/i18n/index.ts';
+  import CountUp from '#lib/components/count-up.svelte';
+  import { uiPrefs } from '#lib/ui-prefs.svelte.ts';
 
   let selectedMonth = $state('');
 

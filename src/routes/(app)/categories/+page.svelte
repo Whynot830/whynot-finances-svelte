@@ -1,16 +1,16 @@
 <script lang="ts">
-  import { categoriesApi, type CreateCategoryInput } from '$lib/api';
-  import { createDeleteCategoryHandler } from '$lib/actions/categories';
-  import { PRESET_COLORS } from '$lib/constants/colors';
-  import { Button } from '$lib/components/ui/button';
-  import { Badge } from '$lib/components/ui/badge';
-  import { Input } from '$lib/components/ui/input';
-  import * as Form from '$lib/components/ui/form';
-  import * as Dialog from '$lib/components/ui/dialog';
-  import * as Empty from '$lib/components/ui/empty';
-  import { IconPicker } from '$lib/components/ui/icon-picker';
-  import CategoryIcon from '$lib/components/category-icon.svelte';
-  import { createSvelteTable, DataTable, FlexRender } from '$lib/components/ui/data-table';
+  import { categoriesApi, type CreateCategoryInput } from '#lib/api/index.ts';
+  import { createDeleteCategoryHandler } from '#lib/actions/categories.ts';
+  import { PRESET_COLORS } from '#lib/constants/colors.ts';
+  import { Button } from '#lib/components/ui/button/index.ts';
+  import { Badge } from '#lib/components/ui/badge/index.ts';
+  import { Input } from '#lib/components/ui/input/index.ts';
+  import * as Form from '#lib/components/ui/form/index.ts';
+  import * as Dialog from '#lib/components/ui/dialog/index.ts';
+  import * as Empty from '#lib/components/ui/empty/index.ts';
+  import { IconPicker } from '#lib/components/ui/icon-picker/index.ts';
+  import CategoryIcon from '#lib/components/category-icon.svelte';
+  import { createSvelteTable, DataTable, FlexRender } from '#lib/components/ui/data-table/index.ts';
   import {
     createColumnHelper,
     getCoreRowModel,
@@ -23,18 +23,18 @@
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import Tags from '@lucide/svelte/icons/tags';
   import Loader2 from '@lucide/svelte/icons/loader-2';
-  import { readableColor } from '$lib/utils';
+  import { readableColor } from '#lib/utils.ts';
   import { toast } from 'svelte-sonner';
   import { superForm } from 'sveltekit-superforms';
   import { defaults } from 'sveltekit-superforms';
   import { zod4, zod4Client } from 'sveltekit-superforms/adapters';
-  import { categorySchema, type CategoryFormData } from '$lib/schemas/category';
-  import { Skeleton } from '$lib/components/ui/skeleton';
+  import { categorySchema, type CategoryFormData } from '#lib/schemas/category.ts';
+  import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
   import { beforeNavigate } from '$app/navigation';
-  import { openAddCategory } from '$lib/stores/header-store';
-  import type { Category } from '$lib/types';
-  import CategoryDeleteDialog from '$lib/components/category-delete-dialog.svelte';
-  import LL from '$lib/i18n';
+  import { openAddCategory } from '#lib/stores/header-store.ts';
+  import type { Category } from '#lib/types.ts';
+  import CategoryDeleteDialog from '#lib/components/category-delete-dialog.svelte';
+  import LL from '#lib/i18n/index.ts';
 
   const categoriesQuery = categoriesApi.queries.useCategoriesList();
   const createCategoryMutation = categoriesApi.mutations.useCreateCategory();
@@ -179,7 +179,9 @@
     }
   });
 
-  beforeNavigate(({ from }) => {
+  beforeNavigate(({ from, shallow, type }) => {
+    if (shallow && type === 'goto') return;
+
     if (from?.url.pathname === '/categories') {
       openAddCategory.set(false);
     }
@@ -347,9 +349,10 @@
       </div>
 
       <Dialog.Footer class="gap-2">
-        <Button type="button" variant="outline" onclick={() => (dialogOpen = false)}>
-          {$LL.common.cancel()}
-        </Button>
+        <Button type="button" variant="outline" onclick={() => (dialogOpen = false)}
+          >{$LL.common.cancel()}</Button
+        >
+
         <Button type="submit" disabled={saving}>
           {#if saving}
             <Loader2 class="animate-spin" />

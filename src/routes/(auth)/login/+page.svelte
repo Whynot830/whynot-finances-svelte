@@ -1,11 +1,11 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
   import type { ActionData } from './$types';
-  import { Button } from '$lib/components/ui/button';
-  import { Spinner } from '$lib/components/ui/spinner';
-  import * as Card from '$lib/components/ui/card';
-  import AppearanceMenu from '$lib/components/appearance-menu.svelte';
-  import LL from '$lib/i18n';
+  import { Button } from '#lib/components/ui/button/index.ts';
+  import { Spinner } from '#lib/components/ui/spinner/index.ts';
+  import * as Card from '#lib/components/ui/card/index.ts';
+  import AppearanceMenu from '#lib/components/appearance-menu.svelte';
+  import LL from '#lib/i18n/index.ts';
 
   let { form }: { form: ActionData } = $props();
   let loadingProvider = $state<'github' | 'google' | null>(null);

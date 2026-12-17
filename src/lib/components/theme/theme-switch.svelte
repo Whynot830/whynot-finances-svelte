@@ -5,9 +5,9 @@
   import Sun from '@lucide/svelte/icons/sun';
   import { theme } from './theme';
   import { getThemeModeLabel } from './theme-labels';
-  import { Button } from '$lib/components/ui/button';
-  import * as Tooltip from '$lib/components/ui/tooltip';
-  import LL from '$lib/i18n';
+  import { Button } from '#lib/components/ui/button/index.ts';
+  import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
+  import LL from '#lib/i18n/index.ts';
 
   let { class: className = '' } = $props();
   let mounted = $state(false);

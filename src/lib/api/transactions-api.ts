@@ -1,7 +1,7 @@
 import { createQuery, createMutation, useQueryClient } from '@tanstack/svelte-query';
 import { apiFetch } from './client';
 import { analyticsKeys } from './analytics-api';
-import type { Category, Transaction } from '$lib/types';
+import type { Category, Transaction } from '#lib/types.ts';
 
 export const transactionKeys = {
   all: ['transactions'] as const,

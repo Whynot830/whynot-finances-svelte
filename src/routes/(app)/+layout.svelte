@@ -1,14 +1,14 @@
 <script lang="ts">
-  import { browser } from '$app/environment';
+  import { browser } from '$app/env';
   import { page } from '$app/state';
   import { QueryClient, QueryClientProvider } from '@tanstack/svelte-query';
-  import * as Sidebar from '$lib/components/ui/sidebar';
-  import AppSidebar from '$lib/components/app-sidebar.svelte';
-  import { Toaster } from '$lib/components/ui/sonner';
-  import { Button } from '$lib/components/ui/button';
-  import { openAddExpense, openAddCategory, headerExtras } from '$lib/stores/header-store';
+  import * as Sidebar from '#lib/components/ui/sidebar/index.ts';
+  import AppSidebar from '#lib/components/app-sidebar.svelte';
+  import { Toaster } from '#lib/components/ui/sonner/index.ts';
+  import { Button } from '#lib/components/ui/button/index.ts';
+  import { openAddExpense, openAddCategory, headerExtras } from '#lib/stores/header-store.ts';
   import Plus from '@lucide/svelte/icons/plus';
-  import LL from '$lib/i18n';
+  import LL from '#lib/i18n/index.ts';
 
   const queryClient = new QueryClient({
     defaultOptions: {

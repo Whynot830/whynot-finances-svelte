@@ -1,13 +1,13 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { db } from '$lib/server/db';
-import { categories } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { categories } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
 
 // GET /api/categories - Get all categories for current user
 export const GET: RequestHandler = async ({ locals }) => {
   try {
-    if (!locals.user) return error(401, { message: 'Unauthorized' });
+    if (!locals.user) return error(401, 'Unauthorized');
     const userId = locals.user.id;
 
     const userCategories = await db
@@ -16,31 +16,31 @@ export const GET: RequestHandler = async ({ locals }) => {
       .where(eq(categories.userId, userId))
       .orderBy(categories.createdAt);
 
-    return json({
+    return Response.json({
       success: true,
       data: userCategories
     });
   } catch (err) {
     console.error('Error fetching categories:', err);
-    return error(500, { message: 'Failed to fetch categories' });
+    return error(500, 'Failed to fetch categories');
   }
 };
 
 // POST /api/categories - Create a new category
 export const POST: RequestHandler = async ({ request, locals }) => {
   try {
-    if (!locals.user) return error(401, { message: 'Unauthorized' });
+    if (!locals.user) return error(401, 'Unauthorized');
     const userId = locals.user.id;
 
     const body = await request.json();
     const { name, icon, color } = body;
 
     if (!name || typeof name !== 'string' || name.trim().length === 0) {
-      return error(400, { message: 'Category name is required' });
+      return error(400, 'Category name is required');
     }
 
     if (!color || typeof color !== 'string') {
-      return error(400, { message: 'Category color is required' });
+      return error(400, 'Category color is required');
     }
 
     const [existing] = await db
@@ -50,7 +50,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
       .limit(1);
 
     if (existing) {
-      return error(409, { message: 'A category with this name already exists' });
+      return error(409, 'A category with this name already exists');
     }
 
     const [newCategory] = await db
@@ -63,13 +63,13 @@ export const POST: RequestHandler = async ({ request, locals }) => {
       })
       .returning();
 
-    return json({
+    return Response.json({
       success: true,
       data: newCategory,
       message: 'Category created successfully'
     });
   } catch (err) {
     console.error('Error creating category:', err);
-    return error(500, { message: 'Failed to create category' });
+    return error(500, 'Failed to create category');
   }
 };

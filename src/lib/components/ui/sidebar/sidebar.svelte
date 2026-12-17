@@ -1,6 +1,6 @@
 <script lang="ts">
-  import * as Sheet from '$lib/components/ui/sheet/index';
-  import { cn, type WithElementRef } from '$lib/utils';
+  import * as Sheet from '#lib/components/ui/sheet/index.ts';
+  import { cn, type WithElementRef } from '#lib/utils.ts';
   import { SIDEBAR_WIDTH_MOBILE } from './constants';
   import { useSidebar } from './context.svelte';
   import type { HTMLAttributes } from 'svelte/elements';

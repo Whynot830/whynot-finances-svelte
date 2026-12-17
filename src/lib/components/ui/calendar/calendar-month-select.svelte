@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Calendar as CalendarPrimitive } from 'bits-ui';
-  import * as Select from '$lib/components/ui/select';
-  import { cn, type WithoutChildrenOrChild } from '$lib/utils';
+  import * as Select from '#lib/components/ui/select/index.ts';
+  import { cn, type WithoutChildrenOrChild } from '#lib/utils.ts';
 
   let {
     ref = $bindable(null),

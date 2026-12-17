@@ -1,18 +1,18 @@
 <script lang="ts">
   import { invalidateAll } from '$app/navigation';
   import { page } from '$app/state';
-  import * as Select from '$lib/components/ui/select';
-  import * as Tooltip from '$lib/components/ui/tooltip';
-  import type { Locales } from '$lib/i18n/i18n-types';
-  import { getLocaleEndonym } from '$lib/i18n/locale-labels';
-  import { isLocale, locales } from '$lib/i18n/i18n-util';
-  import { loadLocaleAsync } from '$lib/i18n/i18n-util.async';
-  import LL, { setLocale } from '$lib/i18n';
-  import { setFormatLocale } from '$lib/utils/format';
-  import { buttonVariants } from '$lib/components/ui/button';
-  import { Spinner } from '$lib/components/ui/spinner';
+  import * as Select from '#lib/components/ui/select/index.ts';
+  import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
+  import type { Locales } from '#lib/i18n/i18n-types.ts';
+  import { getLocaleEndonym } from '#lib/i18n/locale-labels.ts';
+  import { isLocale, locales } from '#lib/i18n/i18n-util.ts';
+  import { loadLocaleAsync } from '#lib/i18n/i18n-util.async.ts';
+  import LL, { setLocale } from '#lib/i18n/index.ts';
+  import { setFormatLocale } from '#lib/utils/format.ts';
+  import { buttonVariants } from '#lib/components/ui/button/index.ts';
+  import { Spinner } from '#lib/components/ui/spinner/index.ts';
   import Languages from '@lucide/svelte/icons/languages';
-  import { cn } from '$lib/utils';
+  import { cn } from '#lib/utils.ts';
 
   let {
     variant = 'default',

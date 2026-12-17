@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { cn, type WithElementRef } from '$lib/utils';
+  import { cn, type WithElementRef } from '#lib/utils.ts';
   import type { HTMLInputAttributes, HTMLInputTypeAttribute } from 'svelte/elements';
   import Calendar from '@lucide/svelte/icons/calendar';
 

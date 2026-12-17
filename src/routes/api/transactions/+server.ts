@@ -1,13 +1,13 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { db } from '$lib/server/db';
-import { transactions, categories } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { transactions, categories } from '#lib/server/db/schema.ts';
 import { eq, and, desc, gte, lte } from 'drizzle-orm';
 
 // GET /api/transactions - Get all transactions for current user (with optional filters)
 export const GET: RequestHandler = async ({ url, locals }) => {
   try {
-    if (!locals.user) return error(401, { message: 'Unauthorized' });
+    if (!locals.user) return error(401, 'Unauthorized');
     const userId = locals.user.id;
 
     const categoryId = url.searchParams.get('categoryId');
@@ -60,7 +60,7 @@ export const GET: RequestHandler = async ({ url, locals }) => {
       .from(transactions)
       .where(and(...whereConditions));
 
-    return json({
+    return Response.json({
       success: true,
       data: userTransactions,
       pagination: {
@@ -71,27 +71,25 @@ export const GET: RequestHandler = async ({ url, locals }) => {
     });
   } catch (err) {
     console.error('Error fetching transactions:', err);
-    return error(500, {
-      message: 'Failed to fetch transactions'
-    });
+    return error(500, 'Failed to fetch transactions');
   }
 };
 
 // POST /api/transactions - Create a new transaction
 export const POST: RequestHandler = async ({ request, locals }) => {
   try {
-    if (!locals.user) return error(401, { message: 'Unauthorized' });
+    if (!locals.user) return error(401, 'Unauthorized');
     const userId = locals.user.id;
 
     const body = await request.json();
     const { categoryId, amount, description, createdAt } = body;
 
     if (!categoryId || typeof categoryId !== 'number') {
-      return error(400, { message: 'Category ID is required and must be a number' });
+      return error(400, 'Category ID is required and must be a number');
     }
 
     if (!amount || typeof amount !== 'number' || amount <= 0) {
-      return error(400, { message: 'Amount is required and must be a positive number' });
+      return error(400, 'Amount is required and must be a positive number');
     }
 
     const [category] = await db
@@ -101,7 +99,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
       .limit(1);
 
     if (!category) {
-      return error(404, { message: 'Category not found' });
+      return error(404, 'Category not found');
     }
 
     const [newTransaction] = await db
@@ -115,15 +113,13 @@ export const POST: RequestHandler = async ({ request, locals }) => {
       })
       .returning();
 
-    return json({
+    return Response.json({
       success: true,
       data: newTransaction,
       message: 'Transaction created successfully'
     });
   } catch (err) {
     console.error('Error creating transaction:', err);
-    return error(500, {
-      message: 'Failed to create transaction'
-    });
+    return error(500, 'Failed to create transaction');
   }
 };

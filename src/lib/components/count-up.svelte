@@ -1,7 +1,7 @@
 <script lang="ts">
   import { animate } from 'motion';
-  import { uiPrefs } from '$lib/ui-prefs.svelte';
-  import { cn } from '$lib/utils';
+  import { uiPrefs } from '#lib/ui-prefs.svelte.ts';
+  import { cn } from '#lib/utils.ts';
 
   let {
     to,

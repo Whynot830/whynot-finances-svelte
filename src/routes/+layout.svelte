@@ -1,13 +1,13 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { page } from '$app/state';
-  import * as Tooltip from '$lib/components/ui/tooltip';
-  import AppAtmosphere from '$lib/components/app-atmosphere.svelte';
+  import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
+  import AppAtmosphere from '#lib/components/app-atmosphere.svelte';
   import '../styles/app.css';
 
   let { children } = $props();
   let webManifestLink = $state('');
-  let ReloadPrompt = $state<typeof import('$lib/ReloadPrompt.svelte').default | null>(null);
+  let ReloadPrompt = $state<typeof import('#lib/ReloadPrompt.svelte').default | null>(null);
 
   const seo = $derived(page.data?.seo ?? { title: 'WhyNot Finances', description: '' });
   const canonicalUrl = $derived(`${page.url.origin}${page.url.pathname}`);
@@ -15,7 +15,7 @@
   onMount(async () => {
     const [{ pwaInfo }, reloadPromptMod] = await Promise.all([
       import('virtual:pwa-info'),
-      import('$lib/ReloadPrompt.svelte')
+      import('#lib/ReloadPrompt.svelte')
     ]);
     if (pwaInfo?.webManifest?.linkTag) {
       webManifestLink = pwaInfo.webManifest.linkTag;

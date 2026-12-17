@@ -1,7 +1,7 @@
 import { get } from 'svelte/store';
-import type { Locales } from '$lib/i18n/i18n-types';
-import { locale } from '$lib/i18n';
-import { toIntlLocaleTag } from '$lib/i18n/locale-tag';
+import type { Locales } from '#lib/i18n/i18n-types.ts';
+import { locale } from '#lib/i18n/index.ts';
+import { toIntlLocaleTag } from '#lib/i18n/locale-tag.ts';
 import {
   formatRussianDayMonth,
   formatRussianDayMonthYear,

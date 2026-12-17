@@ -1,5 +1,5 @@
 import type { User, Session } from 'better-auth/minimal';
-import type { Locales } from '$lib/i18n/i18n-types';
+import type { Locales } from '#lib/i18n/i18n-types.ts';
 
 /// <reference types="vite-plugin-pwa/client" />
 /// <reference types="vite-plugin-pwa/info" />

@@ -587,7 +587,7 @@ export default {
 ## Project structure
 
 - **`src/` directory:**
-  - `lib/` for shared code (`$lib`), `lib/server/` for server‑only modules (`$lib/server`), `params/` for matchers, `routes/` for your pages/components, plus `app.html`, `error.html`, `hooks.client.js`, `hooks.server.js`, and `service-worker.js`.
+  - `lib/` for shared code (`#lib`), `lib/server/` for server‑only modules (`#lib/server`), `params/` for matchers, `routes/` for your pages/components, plus `app.html`, `error.html`, `hooks.client.js`, `hooks.server.js`, and `service-worker.js`.
   - Do **NOT** import server‑only code into client files
 - **Top‑level assets & configs:**
   - `static/` for public assets; `tests/` (if using Playwright); config files: `package.json` (with `@sveltejs/kit`, `svelte`, `vite` as devDeps), `svelte.config.js`, `tsconfig.json` (or `jsconfig.json`, extending `.svelte-kit/tsconfig.json`), and `vite.config.js`.
@@ -700,7 +700,7 @@ export const GET: RequestHandler = ({ url }) => {
 ### Other files
 
 - Any non‑`+` files in route folders are ignored by the router, use this to your advantage to colocate utilities or components.
-- For cross‑route imports, place modules under `src/lib` and import via `$lib`.
+- For cross‑route imports, place modules under `src/lib` and import via `#lib`.
 
 ## Loading data
 
@@ -1012,7 +1012,7 @@ Define:
 ```js
 // src/routes/blog/data.remote.js
 import { query } from '$app/server';
-import * as db from '$lib/server/database';
+import * as db from '#lib/server/database';
 
 export const getPosts = query(async () => {
   return db.posts();
@@ -1056,8 +1056,8 @@ Define:
 
 ```js
 import { form } from '$app/server';
-import * as db from '$lib/server/database';
-import * as auth from '$lib/server/auth';
+import * as db from '#lib/server/database';
+import * as auth from '#lib/server/auth';
 import { error, redirect } from '@sveltejs/kit';
 
 export const createPost = form(async (data) => {
@@ -1123,7 +1123,7 @@ Define:
 ```js
 import { command, query } from '$app/server';
 import * as v from 'valibot';
-import * as db from '$lib/server/database';
+import * as db from '#lib/server/database';
 
 export const getLikes = query(v.string(), async (id) => {
   return db.likes.get(id);
@@ -1157,7 +1157,7 @@ Define:
 
 ```js
 import { prerender } from '$app/server';
-import * as db from '$lib/server/database';
+import * as db from '#lib/server/database';
 
 export const getPosts = prerender(async () => {
   return db.sql`SELECT title, slug FROM post ORDER BY published_at DESC`;
@@ -1657,13 +1657,13 @@ The following are HTML attributes you can put on any HTML element.
   console.log(PUBLIC_WS_ENDPOINT);
   ```
 
-### `$lib` alias
+### `#lib` alias
 
 Alias for `src/lib` folder, e.g.
 
 ```svelte
 <script>
-  import Button from '$lib/Button.svelte';
+  import Button from '#lib/Button.svelte';
 </script>
 
 <Button>Click me</Button>

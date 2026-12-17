@@ -1,6 +1,6 @@
 <script lang="ts">
   import Box from '@lucide/svelte/icons/box';
-  import { pascalToKebab } from '$lib/utils/icon-utils';
+  import { pascalToKebab } from '#lib/utils/icon-utils.ts';
   import type { Component } from 'svelte';
 
   const iconModules = import.meta.glob<{ default: Component<{ class?: string }> }>(

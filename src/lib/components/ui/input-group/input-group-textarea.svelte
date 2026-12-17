@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { Textarea } from '$lib/components/ui/textarea/index';
-  import { cn } from '$lib/utils';
+  import { Textarea } from '#lib/components/ui/textarea/index.ts';
+  import { cn } from '#lib/utils.ts';
   import type { ComponentProps } from 'svelte';
 
   let {

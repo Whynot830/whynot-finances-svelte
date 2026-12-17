@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { cn, type WithElementRef } from '$lib/utils';
+  import { cn, type WithElementRef } from '#lib/utils.ts';
   import ChartStyle from './chart-style.svelte';
   import { setChartContext, type ChartConfig } from './chart-utils';
   import type { HTMLAttributes } from 'svelte/elements';

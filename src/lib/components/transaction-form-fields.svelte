@@ -1,14 +1,14 @@
 <script lang="ts">
-  import * as Dialog from '$lib/components/ui/dialog';
-  import { Button } from '$lib/components/ui/button';
-  import { Input } from '$lib/components/ui/input';
-  import { Textarea } from '$lib/components/ui/textarea';
-  import * as Form from '$lib/components/ui/form';
-  import * as Combobox from '$lib/components/ui/combobox';
-  import * as Command from '$lib/components/ui/command';
-  import * as Popover from '$lib/components/ui/popover';
-  import { Calendar } from '$lib/components/ui/calendar';
-  import { IconDisplay } from '$lib/components/ui/icon-picker';
+  import * as Dialog from '#lib/components/ui/dialog/index.ts';
+  import { Button } from '#lib/components/ui/button/index.ts';
+  import { Input } from '#lib/components/ui/input/index.ts';
+  import { Textarea } from '#lib/components/ui/textarea/index.ts';
+  import * as Form from '#lib/components/ui/form/index.ts';
+  import * as Combobox from '#lib/components/ui/combobox/index.ts';
+  import * as Command from '#lib/components/ui/command/index.ts';
+  import * as Popover from '#lib/components/ui/popover/index.ts';
+  import { Calendar } from '#lib/components/ui/calendar/index.ts';
+  import { IconDisplay } from '#lib/components/ui/icon-picker/index.ts';
   import Check from '@lucide/svelte/icons/check';
   import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';
   import CalendarIcon from '@lucide/svelte/icons/calendar';
@@ -18,12 +18,12 @@
   import { zod4, zod4Client } from 'sveltekit-superforms/adapters';
   import { CalendarDate, today, getLocalTimeZone } from '@internationalized/date';
   import { toast } from 'svelte-sonner';
-  import { cn } from '$lib/utils';
-  import type { Category, Transaction } from '$lib/types';
-  import { transactionSchema, type TransactionFormData } from '$lib/schemas/transaction';
-  import { formatDateLong } from '$lib/utils/format';
-  import { toIntlLocaleTag } from '$lib/i18n/locale-tag';
-  import LL, { locale } from '$lib/i18n';
+  import { cn } from '#lib/utils.ts';
+  import type { Category, Transaction } from '#lib/types.ts';
+  import { transactionSchema, type TransactionFormData } from '#lib/schemas/transaction.ts';
+  import { formatDateLong } from '#lib/utils/format.ts';
+  import { toIntlLocaleTag } from '#lib/i18n/locale-tag.ts';
+  import LL, { locale } from '#lib/i18n/index.ts';
 
   let {
     initialData,

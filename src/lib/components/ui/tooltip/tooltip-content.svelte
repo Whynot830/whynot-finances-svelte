@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Tooltip as TooltipPrimitive } from 'bits-ui';
-  import { cn } from '$lib/utils';
-  import type { WithoutChildrenOrChild } from '$lib/utils';
+  import { cn } from '#lib/utils.ts';
+  import type { WithoutChildrenOrChild } from '#lib/utils.ts';
   import TooltipPortal from './tooltip-portal.svelte';
   import type { ComponentProps } from 'svelte';
 

@@ -1,19 +1,19 @@
 <script lang="ts">
   import { beforeNavigate } from '$app/navigation';
-  import type { Transaction } from '$lib/types';
-  import { createSaveTransactionHandler } from '$lib/actions/transactions';
-  import { transactionsApi, categoriesApi, analyticsApi } from '$lib/api';
-  import { Button } from '$lib/components/ui/button';
-  import * as Card from '$lib/components/ui/card';
-  import { Progress } from '$lib/components/ui/progress';
+  import type { Transaction } from '#lib/types.ts';
+  import { createSaveTransactionHandler } from '#lib/actions/transactions.ts';
+  import { transactionsApi, categoriesApi, analyticsApi } from '#lib/api/index.ts';
+  import { Button } from '#lib/components/ui/button/index.ts';
+  import * as Card from '#lib/components/ui/card/index.ts';
+  import { Progress } from '#lib/components/ui/progress/index.ts';
   import {
     formatAmount,
     formatCount,
     formatMonth,
     formatDeltaKopecks,
     formatDeltaPercent
-  } from '$lib/utils/format';
-  import CategoryIcon from '$lib/components/category-icon.svelte';
+  } from '#lib/utils/format.ts';
+  import CategoryIcon from '#lib/components/category-icon.svelte';
   import ChartColumn from '@lucide/svelte/icons/chart-column';
   import List from '@lucide/svelte/icons/list';
   import ArrowRight from '@lucide/svelte/icons/arrow-right';
@@ -25,11 +25,11 @@
     startOfWeek,
     today
   } from '@internationalized/date';
-  import TransactionForm from '$lib/components/transaction-form.svelte';
-  import { Skeleton } from '$lib/components/ui/skeleton';
-  import CountUp from '$lib/components/count-up.svelte';
-  import { headerExtras, openAddExpense } from '$lib/stores/header-store';
-  import LL, { locale } from '$lib/i18n';
+  import TransactionForm from '#lib/components/transaction-form.svelte';
+  import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
+  import CountUp from '#lib/components/count-up.svelte';
+  import { headerExtras, openAddExpense } from '#lib/stores/header-store.ts';
+  import LL, { locale } from '#lib/i18n/index.ts';
 
   let {
     pagePath = '/',
@@ -134,7 +134,9 @@
     }
   });
 
-  beforeNavigate(({ from, to }) => {
+  beforeNavigate(({ from, to, shallow, type }) => {
+    if (shallow && type === 'goto') return;
+
     if (from?.url.pathname === pagePath && to?.url.pathname !== pagePath) {
       headerExtras.set({ showAddButton: false });
     }

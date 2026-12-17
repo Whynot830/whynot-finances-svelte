@@ -1,6 +1,6 @@
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
-import { auth } from '$lib/server/auth';
+import { auth } from '#lib/server/auth.ts';
 import { APIError } from 'better-auth/api';
 import { fail } from '@sveltejs/kit';
 
@@ -25,7 +25,8 @@ export const actions: Actions = {
       });
 
       if (result?.url) {
-        throw redirect(302, result.url);
+        const external = /^https?:\/\//.test(result.url);
+        throw redirect(302, result.url, external ? { external: true } : undefined);
       }
     } catch (error) {
       if (error instanceof Response || (error as { status?: number })?.status === 302) {

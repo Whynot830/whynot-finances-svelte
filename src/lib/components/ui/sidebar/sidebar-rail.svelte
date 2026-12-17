@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { cn, type WithElementRef } from '$lib/utils';
+  import { cn, type WithElementRef } from '#lib/utils.ts';
   import { useSidebar } from './context.svelte';
   import type { HTMLAttributes } from 'svelte/elements';
 

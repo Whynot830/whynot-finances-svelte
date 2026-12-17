@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { IconDisplay } from '$lib/components/ui/icon-picker';
-  import { cn } from '$lib/utils';
+  import { IconDisplay } from '#lib/components/ui/icon-picker/index.ts';
+  import { cn } from '#lib/utils.ts';
 
   let {
     icon,

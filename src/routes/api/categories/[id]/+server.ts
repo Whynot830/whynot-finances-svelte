@@ -1,7 +1,7 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { db } from '$lib/server/db';
-import { categories, transactions } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { categories, transactions } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
 
 // GET /api/categories/:id - Get a single category
@@ -9,10 +9,10 @@ export const GET: RequestHandler = async ({ params, locals }) => {
   try {
     const categoryId = parseInt(params.id);
     if (isNaN(categoryId)) {
-      return error(400, { message: 'Invalid category ID' });
+      return error(400, 'Invalid category ID');
     }
 
-    if (!locals.user) return error(401, { message: 'Unauthorized' });
+    if (!locals.user) return error(401, 'Unauthorized');
     const userId = locals.user.id;
 
     const [category] = await db
@@ -22,18 +22,16 @@ export const GET: RequestHandler = async ({ params, locals }) => {
       .limit(1);
 
     if (!category) {
-      return error(404, { message: 'Category not found' });
+      return error(404, 'Category not found');
     }
 
-    return json({
+    return Response.json({
       success: true,
       data: category
     });
   } catch (err) {
     console.error('Error fetching category:', err);
-    return error(500, {
-      message: 'Failed to fetch category'
-    });
+    return error(500, 'Failed to fetch category');
   }
 };
 
@@ -42,10 +40,10 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
   try {
     const categoryId = parseInt(params.id);
     if (isNaN(categoryId)) {
-      return error(400, { message: 'Invalid category ID' });
+      return error(400, 'Invalid category ID');
     }
 
-    if (!locals.user) return error(401, { message: 'Unauthorized' });
+    if (!locals.user) return error(401, 'Unauthorized');
     const userId = locals.user.id;
 
     const body = await request.json();
@@ -58,13 +56,13 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
       .limit(1);
 
     if (!existingCategory) {
-      return error(404, { message: 'Category not found' });
+      return error(404, 'Category not found');
     }
 
     const updateData: Partial<typeof categories.$inferInsert> = {};
     if (name !== undefined) {
       if (typeof name !== 'string' || name.trim().length === 0) {
-        return error(400, { message: 'Category name cannot be empty' });
+        return error(400, 'Category name cannot be empty');
       }
       const [duplicate] = await db
         .select({ id: categories.id })
@@ -73,7 +71,7 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
         .limit(1);
 
       if (duplicate && duplicate.id !== categoryId) {
-        return error(409, { message: 'A category with this name already exists' });
+        return error(409, 'A category with this name already exists');
       }
       updateData.name = name.trim();
     }
@@ -82,7 +80,7 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
     }
     if (color !== undefined) {
       if (typeof color !== 'string' || color.trim().length === 0) {
-        return error(400, { message: 'Category color cannot be empty' });
+        return error(400, 'Category color cannot be empty');
       }
       updateData.color = color.trim();
     }
@@ -93,16 +91,14 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
       .where(and(eq(categories.id, categoryId), eq(categories.userId, userId)))
       .returning();
 
-    return json({
+    return Response.json({
       success: true,
       data: updatedCategory,
       message: 'Category updated successfully'
     });
   } catch (err) {
     console.error('Error updating category:', err);
-    return error(500, {
-      message: 'Failed to update category'
-    });
+    return error(500, 'Failed to update category');
   }
 };
 
@@ -111,10 +107,10 @@ export const DELETE: RequestHandler = async ({ params, locals }) => {
   try {
     const categoryId = parseInt(params.id);
     if (isNaN(categoryId)) {
-      return error(400, { message: 'Invalid category ID' });
+      return error(400, 'Invalid category ID');
     }
 
-    if (!locals.user) return error(401, { message: 'Unauthorized' });
+    if (!locals.user) return error(401, 'Unauthorized');
     const userId = locals.user.id;
 
     const [existingCategory] = await db
@@ -124,7 +120,7 @@ export const DELETE: RequestHandler = async ({ params, locals }) => {
       .limit(1);
 
     if (!existingCategory) {
-      return error(404, { message: 'Category not found' });
+      return error(404, 'Category not found');
     }
 
     const [transaction] = await db
@@ -134,23 +130,19 @@ export const DELETE: RequestHandler = async ({ params, locals }) => {
       .limit(1);
 
     if (transaction) {
-      return error(400, {
-        message: 'Cannot delete category with existing transactions'
-      });
+      return error(400, 'Cannot delete category with existing transactions');
     }
 
     await db
       .delete(categories)
       .where(and(eq(categories.id, categoryId), eq(categories.userId, userId)));
 
-    return json({
+    return Response.json({
       success: true,
       message: 'Category deleted successfully'
     });
   } catch (err) {
     console.error('Error deleting category:', err);
-    return error(500, {
-      message: 'Failed to delete category'
-    });
+    return error(500, 'Failed to delete category');
   }
 };
