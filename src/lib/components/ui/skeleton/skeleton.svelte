@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { cn, type WithElementRef, type WithoutChildren } from '$lib/utils';
+  import { cn, type WithElementRef, type WithoutChildren } from '#lib/utils.ts';
   import { tv, type VariantProps } from 'tailwind-variants';
   import type { HTMLAttributes } from 'svelte/elements';
 

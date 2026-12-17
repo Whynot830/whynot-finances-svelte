@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { transactionsApi, categoriesApi, analyticsApi } from '$lib/api';
-  import * as Card from '$lib/components/ui/card';
-  import { Button } from '$lib/components/ui/button';
-  import * as Select from '$lib/components/ui/select';
-  import * as Chart from '$lib/components/ui/chart';
-  import { Skeleton } from '$lib/components/ui/skeleton';
+  import { transactionsApi, categoriesApi, analyticsApi } from '#lib/api/index.ts';
+  import * as Card from '#lib/components/ui/card/index.ts';
+  import { Button } from '#lib/components/ui/button/index.ts';
+  import * as Select from '#lib/components/ui/select/index.ts';
+  import * as Chart from '#lib/components/ui/chart/index.ts';
+  import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
   import { AreaChart, Area, BarChart, ChartClipPath, PieChart, Text } from 'layerchart';
   import { curveCatmullRom } from 'd3-shape';
   import { cubicInOut } from 'svelte/easing';
@@ -18,19 +18,19 @@
     formatDeltaKopecks,
     formatDeltaPercent,
     formatCompactNumber
-  } from '$lib/utils/format';
-  import { IconDisplay } from '$lib/components/ui/icon-picker';
-  import CategoryIcon from '$lib/components/category-icon.svelte';
-  import { readableColor } from '$lib/utils';
-  import { toIntlLocaleTag } from '$lib/i18n/locale-tag';
+  } from '#lib/utils/format.ts';
+  import { IconDisplay } from '#lib/components/ui/icon-picker/index.ts';
+  import CategoryIcon from '#lib/components/category-icon.svelte';
+  import { readableColor } from '#lib/utils.ts';
+  import { toIntlLocaleTag } from '#lib/i18n/locale-tag.ts';
   import ChevronLeft from '@lucide/svelte/icons/chevron-left';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import BrushCleaning from '@lucide/svelte/icons/brush-cleaning';
-  import { Input } from '$lib/components/ui/input';
+  import { Input } from '#lib/components/ui/input/index.ts';
   import { page } from '$app/state';
-  import LL, { locale } from '$lib/i18n';
-  import CountUp from '$lib/components/count-up.svelte';
-  import { uiPrefs } from '$lib/ui-prefs.svelte';
+  import LL, { locale } from '#lib/i18n/index.ts';
+  import CountUp from '#lib/components/count-up.svelte';
+  import { uiPrefs } from '#lib/ui-prefs.svelte.ts';
 
   let selectedMonth = $state('');
 
@@ -360,9 +360,9 @@
             {#if monthComparison}
               <p class="mt-2 text-xs {deltaClass(monthComparison.delta)}">
                 {formatDeltaKopecks(monthComparison.delta)}
-                <span class="text-muted-foreground"
-                  >({formatDeltaPercent(monthComparison.deltaPercent)})</span
-                >
+                <span class="text-muted-foreground">
+                  ({formatDeltaPercent(monthComparison.deltaPercent)})
+                </span>
               </p>
             {/if}
           {/if}
@@ -371,9 +371,9 @@
 
       <Card.Root variant="solid" class="[&&]:gap-0">
         <Card.Header>
-          <Card.Description class="text-xs tracking-wide uppercase"
-            >{$LL.lab.vsYear()}</Card.Description
-          >
+          <Card.Description class="text-xs tracking-wide uppercase">
+            {$LL.lab.vsYear()}
+          </Card.Description>
         </Card.Header>
         <Card.Content class={simpleStatCardClass}>
           {#if loading}
@@ -397,9 +397,9 @@
 
       <Card.Root variant="solid" class="[&&]:gap-0">
         <Card.Header>
-          <Card.Description class="text-xs tracking-wide uppercase"
-            >{$LL.analytics.topCategory()}</Card.Description
-          >
+          <Card.Description class="text-xs tracking-wide uppercase">
+            {$LL.analytics.topCategory()}
+          </Card.Description>
         </Card.Header>
         <Card.Content class={simpleStatCardClass}>
           {#if loading}
@@ -411,12 +411,12 @@
             <div class="flex flex-1 items-center gap-2">
               <CategoryIcon icon={topCategory.icon} color={topCategory.color} size="md" />
               <p class="flex items-center gap-1 text-muted-foreground">
-                <span class="truncate text-base font-semibold text-foreground"
-                  >{topCategory.name}</span
-                >
+                <span class="truncate text-base font-semibold text-foreground">
+                  {topCategory.name}
+                </span>
                 <span>&ndash;</span>
-                <span class="text-sm text-muted-foreground tabular-nums"
-                  >{formatAmount(topCategory.total)}
+                <span class="text-sm text-muted-foreground tabular-nums">
+                  {formatAmount(topCategory.total)}
                   {#if currentMonthTotal > 0}
                     • {Math.round((topCategory.total / currentMonthTotal) * 100)}%
                   {/if}
@@ -431,9 +431,9 @@
 
       <Card.Root variant="solid" class="[&&]:gap-0">
         <Card.Header>
-          <Card.Description class="text-xs tracking-wide uppercase"
-            >{$LL.lab.avgCheck()}</Card.Description
-          >
+          <Card.Description class="text-xs tracking-wide uppercase">
+            {$LL.lab.avgCheck()}
+          </Card.Description>
         </Card.Header>
         <Card.Content class={simpleStatCardClass}>
           {#if loading}
@@ -453,9 +453,9 @@
 
       <Card.Root variant="solid" class="col-span-2 [&&]:gap-0">
         <Card.Header>
-          <Card.Description class="text-xs tracking-wide uppercase"
-            >{$LL.lab.largest()}</Card.Description
-          >
+          <Card.Description class="text-xs tracking-wide uppercase">
+            {$LL.lab.largest()}
+          </Card.Description>
         </Card.Header>
         <Card.Content class={simpleStatCardClass}>
           {#if loading}
@@ -858,12 +858,12 @@
             <table class="w-full text-sm">
               <thead class="sticky top-0 z-10 border-b bg-muted">
                 <tr>
-                  <th class="px-3 py-2 text-left font-medium text-muted-foreground"
-                    >{$LL.analytics.colCategory()}</th
-                  >
-                  <th class="px-3 py-2 text-right font-medium text-muted-foreground"
-                    >{$LL.analytics.colDelta()}</th
-                  >
+                  <th class="px-3 py-2 text-left font-medium text-muted-foreground">
+                    {$LL.analytics.colCategory()}
+                  </th>
+                  <th class="px-3 py-2 text-right font-medium text-muted-foreground">
+                    {$LL.analytics.colDelta()}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -894,12 +894,12 @@
             <table class="w-full text-sm">
               <thead class="sticky top-0 z-10 border-b bg-muted">
                 <tr>
-                  <th class="px-3 py-2 text-left font-medium text-muted-foreground"
-                    >{$LL.analytics.colCategory()}</th
-                  >
-                  <th class="px-3 py-2 text-right font-medium text-muted-foreground"
-                    >{$LL.analytics.colDelta()}</th
-                  >
+                  <th class="px-3 py-2 text-left font-medium text-muted-foreground">
+                    {$LL.analytics.colCategory()}
+                  </th>
+                  <th class="px-3 py-2 text-right font-medium text-muted-foreground">
+                    {$LL.analytics.colDelta()}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -913,8 +913,8 @@
                           <p class="text-xs text-muted-foreground tabular-nums">
                             {formatAmount(row.currentTotal)}
                             <span class="text-muted-foreground/70">
-                              ← {formatAmount(row.previousTotal)}</span
-                            >
+                              ← {formatAmount(row.previousTotal)}
+                            </span>
                           </p>
                         </div>
                       </div>

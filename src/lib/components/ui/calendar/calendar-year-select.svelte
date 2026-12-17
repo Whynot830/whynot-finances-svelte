@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Calendar as CalendarPrimitive } from 'bits-ui';
-  import * as Select from '$lib/components/ui/select';
-  import { cn, type WithoutChildrenOrChild } from '$lib/utils';
+  import * as Select from '#lib/components/ui/select/index.ts';
+  import { cn, type WithoutChildrenOrChild } from '#lib/utils.ts';
 
   let {
     ref = $bindable(null),
@@ -14,7 +14,9 @@
     onValueChange?: (value: number) => void;
   } = $props();
 
-  function applyChange(next: string | undefined, bitsOnChange?: (event: Event) => void) {
+  type SelectChange = (event: Event & { currentTarget: EventTarget & HTMLSelectElement }) => void;
+
+  function applyChange(next: string | undefined, bitsOnChange?: SelectChange) {
     if (next == null) return;
     const parsed = Number.parseInt(next, 10);
     if (Number.isNaN(parsed)) return;
@@ -27,7 +29,7 @@
     const event = {
       target: { value: next },
       currentTarget: { value: next }
-    } as unknown as Event;
+    } as unknown as Parameters<SelectChange>[0];
     (onchange ?? bitsOnChange)?.(event);
   }
 </script>
@@ -38,8 +40,12 @@
     <Select.Root
       type="single"
       value={String(selected)}
-      onValueChange={(next) => applyChange(next, props.onchange)}
-      disabled={props.disabled}
+      onValueChange={(next) =>
+        applyChange(
+          next,
+          typeof props.onchange === 'function' ? (props.onchange as SelectChange) : undefined
+        )}
+      disabled={typeof props.disabled === 'boolean' ? props.disabled : undefined}
     >
       <Select.Trigger
         size="sm"

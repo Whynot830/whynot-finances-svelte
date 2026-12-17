@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { cn, type WithElementRef } from '$lib/utils';
+  import { cn, type WithElementRef } from '#lib/utils.ts';
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
 
@@ -15,7 +15,7 @@
   const mergedProps = $derived({
     ...restProps,
     class: cn(
-      "gap-2 rounded-lg border bg-muted px-2.5 text-sm font-medium [&_svg:not([class*='size-'])]:size-4 flex items-center [&_svg]:pointer-events-none",
+      "flex items-center gap-2 rounded-lg border bg-muted px-2.5 text-sm font-medium [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
       className
     ),
     'data-slot': 'button-group-text'

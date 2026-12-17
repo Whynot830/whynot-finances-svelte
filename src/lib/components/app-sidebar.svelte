@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { dev } from '$app/environment';
+  import { dev } from '$app/env';
   import { page } from '$app/state';
   import { enhance } from '$app/forms';
   import Tags from '@lucide/svelte/icons/tags';
@@ -8,14 +8,14 @@
   import LogOut from '@lucide/svelte/icons/log-out';
   import DollarSign from '@lucide/svelte/icons/dollar-sign';
   import Component from '@lucide/svelte/icons/component';
-  import * as Sidebar from '$lib/components/ui/sidebar';
-  import * as Tooltip from '$lib/components/ui/tooltip';
-  import * as AlertDialog from '$lib/components/ui/alert-dialog';
-  import AppearanceMenu from '$lib/components/appearance-menu.svelte';
-  import LL from '$lib/i18n';
-  import { Spinner } from '$lib/components/ui/spinner';
+  import * as Sidebar from '#lib/components/ui/sidebar/index.ts';
+  import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
+  import * as AlertDialog from '#lib/components/ui/alert-dialog/index.ts';
+  import AppearanceMenu from '#lib/components/appearance-menu.svelte';
+  import LL from '#lib/i18n/index.ts';
+  import { Spinner } from '#lib/components/ui/spinner/index.ts';
   import { buttonVariants } from './ui/button';
-  import { cn } from '$lib/utils';
+  import { cn } from '#lib/utils.ts';
 
   const sidebar = Sidebar.useSidebar();
   let logoutDialogOpen = $state(false);
@@ -31,7 +31,11 @@
     { title: $LL.nav.home(), url: '/', icon: LayoutGrid },
     { title: $LL.nav.transactions(), url: '/transactions', icon: DollarSign },
     { title: $LL.nav.categories(), url: '/categories', icon: Tags },
-    { title: $LL.nav.analytics(), url: '/analytics', icon: ChartColumn },
+    {
+      title: $LL.nav.analytics(),
+      url: '/analytics',
+      icon: ChartColumn
+    },
     ...(dev ? [{ title: 'UI', url: '/ui', icon: Component }] : [])
   ]);
 

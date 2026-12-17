@@ -1,4 +1,4 @@
-import { IsMobile } from '$lib/hooks/is-mobile.svelte';
+import { IsMobile } from '#lib/hooks/is-mobile.svelte.ts';
 import { getContext, setContext } from 'svelte';
 
 type Getter<T> = () => T;

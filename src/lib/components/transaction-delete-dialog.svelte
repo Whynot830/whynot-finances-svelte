@@ -1,10 +1,10 @@
 <script lang="ts">
-  import * as AlertDialog from '$lib/components/ui/alert-dialog';
+  import * as AlertDialog from '#lib/components/ui/alert-dialog/index.ts';
   import Loader2 from '@lucide/svelte/icons/loader-2';
-  import { formatAmount } from '$lib/utils/format';
-  import type { Transaction } from '$lib/types';
+  import { formatAmount } from '#lib/utils/format.ts';
+  import type { Transaction } from '#lib/types.ts';
   import { buttonVariants } from './ui/button';
-  import LL from '$lib/i18n';
+  import LL from '#lib/i18n/index.ts';
 
   let {
     open = $bindable(false),

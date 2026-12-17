@@ -1,8 +1,7 @@
-import type { Handle } from '@sveltejs/kit';
-import { sequence } from '@sveltejs/kit/hooks';
-import { building } from '$app/environment';
-import { auth } from '$lib/server/auth';
-import { resolveLocale } from '$lib/server/locale';
+import { sequence, type Handle } from '@sveltejs/kit/hooks';
+import { building } from '$app/env';
+import { auth } from '#lib/server/auth.ts';
+import { resolveLocale } from '#lib/server/locale.ts';
 import { svelteKitHandler } from 'better-auth/svelte-kit';
 
 const handleLocale: Handle = async ({ event, resolve }) => {

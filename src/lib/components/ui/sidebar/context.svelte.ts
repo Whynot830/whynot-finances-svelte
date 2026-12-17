@@ -1,6 +1,6 @@
 import { getContext, setContext } from 'svelte';
-import { sidebarFloating } from '$lib/hooks/breakpoints';
-import { IsMobile } from '$lib/hooks/is-mobile.svelte';
+import { sidebarFloating } from '#lib/hooks/breakpoints.ts';
+import { IsMobile } from '#lib/hooks/is-mobile.svelte.ts';
 import { SIDEBAR_KEYBOARD_SHORTCUT } from './constants';
 
 type Getter<T> = () => T;

@@ -4,6 +4,7 @@ import { includeIgnoreFile } from '@eslint/compat';
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier';
 import importPlugin from 'eslint-plugin-import';
+import oxlint from 'eslint-plugin-oxlint';
 import svelte from 'eslint-plugin-svelte';
 import unusedImports from 'eslint-plugin-unused-imports';
 import globals from 'globals';
@@ -97,5 +98,8 @@ export default defineConfig(
     rules: {
       '@typescript-eslint/no-explicit-any': 'off'
     }
-  }
+  },
+  ...oxlint.buildFromOxlintConfig({
+    ignorePatterns: ['**/*.svelte']
+  })
 );

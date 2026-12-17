@@ -1,6 +1,6 @@
 import { cubicOut } from 'svelte/easing';
 import type { TransitionConfig } from 'svelte/transition';
-import { uiPrefs } from '$lib/ui-prefs.svelte';
+import { uiPrefs } from '#lib/ui-prefs.svelte.ts';
 
 export function listFlip(distance: number) {
   if (!uiPrefs.motion) return 0;

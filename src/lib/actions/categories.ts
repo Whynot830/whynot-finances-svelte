@@ -1,5 +1,5 @@
 import { toast } from 'svelte-sonner';
-import type { Category } from '$lib/types';
+import type { Category } from '#lib/types.ts';
 
 type MutationWithMutateAsync<T> = { mutateAsync: (input: T) => Promise<unknown> };
 

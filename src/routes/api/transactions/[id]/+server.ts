@@ -1,7 +1,7 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { db } from '$lib/server/db';
-import { transactions, categories } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { transactions, categories } from '#lib/server/db/schema.ts';
 import { eq, and } from 'drizzle-orm';
 
 // GET /api/transactions/:id - Get a single transaction
@@ -9,10 +9,10 @@ export const GET: RequestHandler = async ({ params, locals }) => {
   try {
     const transactionId = parseInt(params.id);
     if (isNaN(transactionId)) {
-      return error(400, { message: 'Invalid transaction ID' });
+      return error(400, 'Invalid transaction ID');
     }
 
-    if (!locals.user) return error(401, { message: 'Unauthorized' });
+    if (!locals.user) return error(401, 'Unauthorized');
     const userId = locals.user.id;
 
     const [transaction] = await db
@@ -36,18 +36,16 @@ export const GET: RequestHandler = async ({ params, locals }) => {
       .limit(1);
 
     if (!transaction) {
-      return error(404, { message: 'Transaction not found' });
+      return error(404, 'Transaction not found');
     }
 
-    return json({
+    return Response.json({
       success: true,
       data: transaction
     });
   } catch (err) {
     console.error('Error fetching transaction:', err);
-    return error(500, {
-      message: 'Failed to fetch transaction'
-    });
+    return error(500, 'Failed to fetch transaction');
   }
 };
 
@@ -56,10 +54,10 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
   try {
     const transactionId = parseInt(params.id);
     if (isNaN(transactionId)) {
-      return error(400, { message: 'Invalid transaction ID' });
+      return error(400, 'Invalid transaction ID');
     }
 
-    if (!locals.user) return error(401, { message: 'Unauthorized' });
+    if (!locals.user) return error(401, 'Unauthorized');
     const userId = locals.user.id;
 
     const body = await request.json();
@@ -72,14 +70,14 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
       .limit(1);
 
     if (!existingTransaction) {
-      return error(404, { message: 'Transaction not found' });
+      return error(404, 'Transaction not found');
     }
 
     const updateData: Partial<typeof transactions.$inferInsert> = {};
 
     if (categoryId !== undefined) {
       if (typeof categoryId !== 'number') {
-        return error(400, { message: 'Category ID must be a number' });
+        return error(400, 'Category ID must be a number');
       }
       const [category] = await db
         .select()
@@ -88,14 +86,14 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
         .limit(1);
 
       if (!category) {
-        return error(404, { message: 'Category not found' });
+        return error(404, 'Category not found');
       }
       updateData.categoryId = categoryId;
     }
 
     if (amount !== undefined) {
       if (typeof amount !== 'number' || amount <= 0) {
-        return error(400, { message: 'Amount must be a positive number' });
+        return error(400, 'Amount must be a positive number');
       }
       updateData.amount = Math.round(amount);
     }
@@ -114,16 +112,14 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
       .where(and(eq(transactions.id, transactionId), eq(transactions.userId, userId)))
       .returning();
 
-    return json({
+    return Response.json({
       success: true,
       data: updatedTransaction,
       message: 'Transaction updated successfully'
     });
   } catch (err) {
     console.error('Error updating transaction:', err);
-    return error(500, {
-      message: 'Failed to update transaction'
-    });
+    return error(500, 'Failed to update transaction');
   }
 };
 
@@ -132,10 +128,10 @@ export const DELETE: RequestHandler = async ({ params, locals }) => {
   try {
     const transactionId = parseInt(params.id);
     if (isNaN(transactionId)) {
-      return error(400, { message: 'Invalid transaction ID' });
+      return error(400, 'Invalid transaction ID');
     }
 
-    if (!locals.user) return error(401, { message: 'Unauthorized' });
+    if (!locals.user) return error(401, 'Unauthorized');
     const userId = locals.user.id;
 
     const [existingTransaction] = await db
@@ -145,21 +141,19 @@ export const DELETE: RequestHandler = async ({ params, locals }) => {
       .limit(1);
 
     if (!existingTransaction) {
-      return error(404, { message: 'Transaction not found' });
+      return error(404, 'Transaction not found');
     }
 
     await db
       .delete(transactions)
       .where(and(eq(transactions.id, transactionId), eq(transactions.userId, userId)));
 
-    return json({
+    return Response.json({
       success: true,
       message: 'Transaction deleted successfully'
     });
   } catch (err) {
     console.error('Error deleting transaction:', err);
-    return error(500, {
-      message: 'Failed to delete transaction'
-    });
+    return error(500, 'Failed to delete transaction');
   }
 };

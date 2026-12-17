@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { Skeleton } from '$lib/components/ui/skeleton/index';
-  import { cn, type WithElementRef } from '$lib/utils';
+  import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
+  import { cn, type WithElementRef } from '#lib/utils.ts';
   import type { HTMLAttributes } from 'svelte/elements';
 
   let {

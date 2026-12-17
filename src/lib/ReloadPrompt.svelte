@@ -1,20 +1,20 @@
 <script lang="ts">
   import { useRegisterSW } from 'virtual:pwa-register/svelte';
-  import * as Card from '$lib/components/ui/card';
-  import { Button } from '$lib/components/ui/button';
+  import * as Card from '#lib/components/ui/card/index.ts';
+  import { Button } from '#lib/components/ui/button/index.ts';
   import RefreshCw from '@lucide/svelte/icons/refresh-cw';
   import Wifi from '@lucide/svelte/icons/wifi';
   import X from '@lucide/svelte/icons/x';
 
   const { needRefresh, updateServiceWorker, offlineReady } = useRegisterSW({
-    onRegistered(r) {
-      r &&
-        setInterval(
-          () => {
-            r.update();
-          },
-          60 * 60 * 1000
-        );
+    onRegisteredSW(_swScriptUrl, registration) {
+      if (!registration) return;
+      setInterval(
+        () => {
+          registration.update();
+        },
+        60 * 60 * 1000
+      );
     },
     onRegisterError(error) {
       console.error('SW registration error', error);
@@ -26,7 +26,7 @@
     needRefresh.set(false);
   }
 
-  $: toast = $offlineReady || $needRefresh;
+  const toast = $derived($offlineReady || $needRefresh);
 </script>
 
 {#if toast}
@@ -51,7 +51,7 @@
 
     <Card.Footer class="flex flex-row justify-end [&&]:gap-2">
       {#if $needRefresh}
-        <Button size="sm" onclick={() => updateServiceWorker(true)}>
+        <Button size="sm" onclick={() => updateServiceWorker()}>
           <RefreshCw class="size-3.5" />
           Reload
         </Button>

@@ -1,14 +1,14 @@
 <script lang="ts">
   import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';
   import X from '@lucide/svelte/icons/x';
-  import * as Combobox from '$lib/components/ui/combobox';
-  import { Button, buttonVariants } from '$lib/components/ui/button';
-  import { Input } from '$lib/components/ui/input';
-  import * as Tooltip from '$lib/components/ui/tooltip';
-  import { iconsData } from '$lib/data/icons-data';
-  import { kebabToPascal } from '$lib/utils/icon-utils';
+  import * as Combobox from '#lib/components/ui/combobox/index.ts';
+  import { Button, buttonVariants } from '#lib/components/ui/button/index.ts';
+  import { Input } from '#lib/components/ui/input/index.ts';
+  import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
+  import { iconsData } from '#lib/data/icons-data.ts';
+  import { kebabToPascal } from '#lib/utils/icon-utils.ts';
   import IconDisplay from './icon-display.svelte';
-  import { cn } from '$lib/utils';
+  import { cn } from '#lib/utils.ts';
   import Fuse from 'fuse.js';
   import { createVirtualizer } from '@tanstack/svelte-virtual';
   import { get, type Readable } from 'svelte/store';

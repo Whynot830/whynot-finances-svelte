@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { Button } from '$lib/components/ui/button';
-  import * as Select from '$lib/components/ui/select';
+  import { Button } from '#lib/components/ui/button/index.ts';
+  import * as Select from '#lib/components/ui/select/index.ts';
   import ChevronsLeft from '@lucide/svelte/icons/chevrons-left';
   import ChevronLeft from '@lucide/svelte/icons/chevron-left';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
-  import LL from '$lib/i18n';
-  import { cn } from '$lib/utils';
+  import LL from '#lib/i18n/index.ts';
+  import { cn } from '#lib/utils.ts';
 
   interface PaginationTable {
     getRowModel: () => { rows: { length: number } };

@@ -1,6 +1,6 @@
 import { toast } from 'svelte-sonner';
-import type { Transaction } from '$lib/types';
-import type { CreateTransactionInput } from '$lib/api';
+import type { Transaction } from '#lib/types.ts';
+import type { CreateTransactionInput } from '#lib/api/index.ts';
 
 type MutationWithMutateAsync<T> = { mutateAsync: (input: T) => Promise<unknown> };
 

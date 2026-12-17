@@ -23,3 +23,15 @@ vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
 scripts
+
+# Local bank-import workspace
+/new-payload/
+/data/
+/categories.json
+/*.csv
+/seed*.sql
+/exp.txt
+/db.txt
+
+# Agent skills
+/.cursor/

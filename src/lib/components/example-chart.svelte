@@ -1,5 +1,5 @@
 <script lang="ts">
-  import * as Chart from '$lib/components/ui/chart';
+  import * as Chart from '#lib/components/ui/chart/index.ts';
   import { BarChart, AreaChart } from 'layerchart';
 
   const chartData = [

@@ -1,6 +1,5 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 import { sql } from 'drizzle-orm';
 
 export const GET: RequestHandler = async () => {
@@ -8,7 +7,7 @@ export const GET: RequestHandler = async () => {
     const result = await db.execute(sql`SELECT NOW() as current_time, version() as pg_version`);
     const row = result[0] as { current_time: Date; pg_version: string } | undefined;
 
-    return json({
+    return Response.json({
       success: true,
       message: 'Database connection successful',
       data: {
@@ -18,7 +17,7 @@ export const GET: RequestHandler = async () => {
     });
   } catch (error) {
     console.error('Database connection error:', error);
-    return json(
+    return Response.json(
       {
         success: false,
         message: 'Database connection failed',

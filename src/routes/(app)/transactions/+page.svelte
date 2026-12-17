@@ -2,17 +2,17 @@
   import { untrack } from 'svelte';
   import { beforeNavigate } from '$app/navigation';
   import { page } from '$app/state';
-  import { transactionsApi, categoriesApi, type CreateTransactionInput } from '$lib/api';
+  import { transactionsApi, categoriesApi, type CreateTransactionInput } from '#lib/api/index.ts';
   import {
     createDeleteTransactionHandler,
     createSaveTransactionHandler
-  } from '$lib/actions/transactions';
-  import * as Card from '$lib/components/ui/card';
-  import { Button } from '$lib/components/ui/button';
-  import { Badge } from '$lib/components/ui/badge';
-  import { Input } from '$lib/components/ui/input';
-  import { IconDisplay } from '$lib/components/ui/icon-picker';
-  import { createSvelteTable, DataTable, FlexRender } from '$lib/components/ui/data-table';
+  } from '#lib/actions/transactions.ts';
+  import * as Card from '#lib/components/ui/card/index.ts';
+  import { Button } from '#lib/components/ui/button/index.ts';
+  import { Badge } from '#lib/components/ui/badge/index.ts';
+  import { Input } from '#lib/components/ui/input/index.ts';
+  import { IconDisplay } from '#lib/components/ui/icon-picker/index.ts';
+  import { createSvelteTable, DataTable, FlexRender } from '#lib/components/ui/data-table/index.ts';
   import {
     createColumnHelper,
     getCoreRowModel,
@@ -30,11 +30,11 @@
   import X from '@lucide/svelte/icons/x';
   import Pencil from '@lucide/svelte/icons/pencil';
   import Trash2 from '@lucide/svelte/icons/trash-2';
-  import * as Popover from '$lib/components/ui/popover';
-  import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
-  import * as Combobox from '$lib/components/ui/combobox';
-  import * as Command from '$lib/components/ui/command';
-  import { Calendar } from '$lib/components/ui/calendar';
+  import * as Popover from '#lib/components/ui/popover/index.ts';
+  import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
+  import * as Combobox from '#lib/components/ui/combobox/index.ts';
+  import * as Command from '#lib/components/ui/command/index.ts';
+  import { Calendar } from '#lib/components/ui/calendar/index.ts';
   import {
     CalendarDate,
     endOfMonth,
@@ -46,16 +46,16 @@
     type CalendarDate as CalendarDateType
   } from '@internationalized/date';
   import Fuse from 'fuse.js';
-  import { cn } from '$lib/utils';
-  import { formatAmount, formatDate, formatDateLong } from '$lib/utils/format';
-  import { toIntlLocaleTag } from '$lib/i18n/locale-tag';
-  import LL, { locale } from '$lib/i18n';
-  import CategoryIcon from '$lib/components/category-icon.svelte';
-  import type { Category, Transaction } from '$lib/types';
-  import TransactionForm from '$lib/components/transaction-form.svelte';
-  import TransactionDeleteDialog from '$lib/components/transaction-delete-dialog.svelte';
-  import { Skeleton } from '$lib/components/ui/skeleton';
-  import { openAddExpense } from '$lib/stores/header-store';
+  import { cn } from '#lib/utils.ts';
+  import { formatAmount, formatDate, formatDateLong } from '#lib/utils/format.ts';
+  import { toIntlLocaleTag } from '#lib/i18n/locale-tag.ts';
+  import LL, { locale } from '#lib/i18n/index.ts';
+  import CategoryIcon from '#lib/components/category-icon.svelte';
+  import type { Category, Transaction } from '#lib/types.ts';
+  import TransactionForm from '#lib/components/transaction-form.svelte';
+  import TransactionDeleteDialog from '#lib/components/transaction-delete-dialog.svelte';
+  import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
+  import { openAddExpense } from '#lib/stores/header-store.ts';
 
   const transactionsQuery = transactionsApi.queries.useTransactionsList({ limit: 500 });
   const categoriesQuery = categoriesApi.queries.useCategoriesList();
@@ -262,7 +262,9 @@
     }
   });
 
-  beforeNavigate(({ from }) => {
+  beforeNavigate(({ from, shallow, type }) => {
+    if (shallow && type === 'goto') return;
+
     if (from?.url.pathname === '/transactions') {
       openAddExpense.set(false);
     }

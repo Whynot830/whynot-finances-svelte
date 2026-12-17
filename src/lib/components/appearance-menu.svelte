@@ -1,19 +1,19 @@
 <script lang="ts">
   import { invalidateAll } from '$app/navigation';
   import { page } from '$app/state';
-  import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
-  import { Button } from '$lib/components/ui/button';
-  import { theme } from '$lib/components/theme/theme';
-  import { getThemeModeLabel, THEME_MODE_KEYS } from '$lib/components/theme/theme-labels';
-  import type { Locales } from '$lib/i18n/i18n-types';
-  import { getLocaleEndonym } from '$lib/i18n/locale-labels';
-  import { isLocale, locales } from '$lib/i18n/i18n-util';
-  import { loadLocaleAsync } from '$lib/i18n/i18n-util.async';
-  import LL, { setLocale } from '$lib/i18n';
-  import { setFormatLocale } from '$lib/utils/format';
-  import { uiPrefs } from '$lib/ui-prefs.svelte';
-  import { cn } from '$lib/utils';
-  import { IsMobile } from '$lib/hooks/is-mobile.svelte';
+  import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
+  import { Button } from '#lib/components/ui/button/index.ts';
+  import { theme } from '#lib/components/theme/theme.ts';
+  import { getThemeModeLabel, THEME_MODE_KEYS } from '#lib/components/theme/theme-labels.ts';
+  import type { Locales } from '#lib/i18n/i18n-types.ts';
+  import { getLocaleEndonym } from '#lib/i18n/locale-labels.ts';
+  import { isLocale, locales } from '#lib/i18n/i18n-util.ts';
+  import { loadLocaleAsync } from '#lib/i18n/i18n-util.async.ts';
+  import LL, { setLocale } from '#lib/i18n/index.ts';
+  import { setFormatLocale } from '#lib/utils/format.ts';
+  import { uiPrefs } from '#lib/ui-prefs.svelte.ts';
+  import { cn } from '#lib/utils.ts';
+  import { IsMobile } from '#lib/hooks/is-mobile.svelte.ts';
   import Settings2 from '@lucide/svelte/icons/settings-2';
   import Sun from '@lucide/svelte/icons/sun';
   import Moon from '@lucide/svelte/icons/moon';
@@ -22,7 +22,7 @@
   import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
   import Sparkles from '@lucide/svelte/icons/sparkles';
   import Film from '@lucide/svelte/icons/film';
-  import type { Theme } from '$lib/components/theme/theme';
+  import type { Theme } from '#lib/components/theme/theme.ts';
 
   let { class: className = '' }: { class?: string } = $props();
 

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Dialog as DialogPrimitive } from 'bits-ui';
   import XIcon from '@lucide/svelte/icons/x';
-  import { cn, type WithoutChildrenOrChild } from '$lib/utils';
+  import { cn, type WithoutChildrenOrChild } from '#lib/utils.ts';
   import * as Dialog from './index';
   import DialogPortal from './dialog-portal.svelte';
   import type { Snippet } from 'svelte';

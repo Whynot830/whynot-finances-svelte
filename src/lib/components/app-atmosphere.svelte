@@ -5,7 +5,7 @@
 <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
   <div class="bg-silk-fallback absolute inset-0"></div>
   <img
-    src={asset('/liquid.webp')}
+    src={asset('liquid.webp')}
     alt=""
     decoding="async"
     class="absolute inset-0 size-full object-cover"

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { cn, type WithElementRef } from '$lib/utils';
+  import { cn, type WithElementRef } from '#lib/utils.ts';
   import type { HTMLAnchorAttributes } from 'svelte/elements';
   import { badgeVariants, type BadgeVariant } from './badge-variants';
 

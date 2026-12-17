@@ -1,7 +1,7 @@
 <script lang="ts">
   import { animate } from 'motion';
-  import { uiPrefs } from '$lib/ui-prefs.svelte';
-  import { cn } from '$lib/utils';
+  import { uiPrefs } from '#lib/ui-prefs.svelte.ts';
+  import { cn } from '#lib/utils.ts';
 
   let {
     to,
@@ -57,6 +57,6 @@
   });
 </script>
 
-<span bind:this={spanEl} class={cn('tabular-nums', className)}
-  >{format(uiPrefs.motion ? from : to)}</span
->
+<span bind:this={spanEl} class={cn('tabular-nums', className)}>
+  {format(uiPrefs.motion ? from : to)}
+</span>

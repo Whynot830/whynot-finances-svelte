@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { Label } from '$lib/components/ui/label/index';
-  import { cn } from '$lib/utils';
+  import { Label } from '#lib/components/ui/label/index.ts';
+  import { cn } from '#lib/utils.ts';
   import type { ComponentProps } from 'svelte';
 
   let {

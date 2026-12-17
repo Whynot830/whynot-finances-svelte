@@ -1,14 +1,14 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { db } from '$lib/server/db';
-import { transactions, categories } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { transactions, categories } from '#lib/server/db/schema.ts';
 import {
   buildPeriodSpending,
   endOfCalendarDay,
   endOfCalendarWeek,
   startOfCalendarDay,
   startOfCalendarWeek
-} from '$lib/server/analytics-period';
+} from '#lib/server/analytics-period.ts';
 import { eq, and, gte, lte, sql } from 'drizzle-orm';
 
 const START_HIST = new Date(2020, 0, 1);
@@ -123,7 +123,7 @@ function buildMonthComparison(
 
 export const GET: RequestHandler = async ({ url, locals }) => {
   try {
-    if (!locals.user) return error(401, { message: 'Unauthorized' });
+    if (!locals.user) return error(401, 'Unauthorized');
     const userId = locals.user.id;
 
     const monthParam = url.searchParams.get('month');
@@ -194,7 +194,7 @@ export const GET: RequestHandler = async ({ url, locals }) => {
       )
       .orderBy(sql`to_char(${transactions.createdAt}, 'YYYY-MM')`);
 
-    return json({
+    return Response.json({
       success: true,
       data: {
         monthlyTotals: monthlyRows.map((r) => ({
@@ -215,6 +215,6 @@ export const GET: RequestHandler = async ({ url, locals }) => {
     });
   } catch (err) {
     console.error('Error fetching analytics:', err);
-    return error(500, { message: 'Failed to fetch analytics' });
+    return error(500, 'Failed to fetch analytics');
   }
 };
