@@ -360,9 +360,9 @@
             {#if monthComparison}
               <p class="mt-2 text-xs {deltaClass(monthComparison.delta)}">
                 {formatDeltaKopecks(monthComparison.delta)}
-                <span class="text-muted-foreground"
-                  >({formatDeltaPercent(monthComparison.deltaPercent)})</span
-                >
+                <span class="text-muted-foreground">
+                  ({formatDeltaPercent(monthComparison.deltaPercent)})
+                </span>
               </p>
             {/if}
           {/if}
@@ -371,9 +371,9 @@
 
       <Card.Root variant="solid" class="[&&]:gap-0">
         <Card.Header>
-          <Card.Description class="text-xs tracking-wide uppercase"
-            >{$LL.lab.vsYear()}</Card.Description
-          >
+          <Card.Description class="text-xs tracking-wide uppercase">
+            {$LL.lab.vsYear()}
+          </Card.Description>
         </Card.Header>
         <Card.Content class={simpleStatCardClass}>
           {#if loading}
@@ -397,9 +397,9 @@
 
       <Card.Root variant="solid" class="[&&]:gap-0">
         <Card.Header>
-          <Card.Description class="text-xs tracking-wide uppercase"
-            >{$LL.analytics.topCategory()}</Card.Description
-          >
+          <Card.Description class="text-xs tracking-wide uppercase">
+            {$LL.analytics.topCategory()}
+          </Card.Description>
         </Card.Header>
         <Card.Content class={simpleStatCardClass}>
           {#if loading}
@@ -411,12 +411,12 @@
             <div class="flex flex-1 items-center gap-2">
               <CategoryIcon icon={topCategory.icon} color={topCategory.color} size="md" />
               <p class="flex items-center gap-1 text-muted-foreground">
-                <span class="truncate text-base font-semibold text-foreground"
-                  >{topCategory.name}</span
-                >
+                <span class="truncate text-base font-semibold text-foreground">
+                  {topCategory.name}
+                </span>
                 <span>&ndash;</span>
-                <span class="text-sm text-muted-foreground tabular-nums"
-                  >{formatAmount(topCategory.total)}
+                <span class="text-sm text-muted-foreground tabular-nums">
+                  {formatAmount(topCategory.total)}
                   {#if currentMonthTotal > 0}
                     • {Math.round((topCategory.total / currentMonthTotal) * 100)}%
                   {/if}
@@ -431,9 +431,9 @@
 
       <Card.Root variant="solid" class="[&&]:gap-0">
         <Card.Header>
-          <Card.Description class="text-xs tracking-wide uppercase"
-            >{$LL.lab.avgCheck()}</Card.Description
-          >
+          <Card.Description class="text-xs tracking-wide uppercase">
+            {$LL.lab.avgCheck()}
+          </Card.Description>
         </Card.Header>
         <Card.Content class={simpleStatCardClass}>
           {#if loading}
@@ -453,9 +453,9 @@
 
       <Card.Root variant="solid" class="col-span-2 [&&]:gap-0">
         <Card.Header>
-          <Card.Description class="text-xs tracking-wide uppercase"
-            >{$LL.lab.largest()}</Card.Description
-          >
+          <Card.Description class="text-xs tracking-wide uppercase">
+            {$LL.lab.largest()}
+          </Card.Description>
         </Card.Header>
         <Card.Content class={simpleStatCardClass}>
           {#if loading}
@@ -858,12 +858,12 @@
             <table class="w-full text-sm">
               <thead class="sticky top-0 z-10 border-b bg-muted">
                 <tr>
-                  <th class="px-3 py-2 text-left font-medium text-muted-foreground"
-                    >{$LL.analytics.colCategory()}</th
-                  >
-                  <th class="px-3 py-2 text-right font-medium text-muted-foreground"
-                    >{$LL.analytics.colDelta()}</th
-                  >
+                  <th class="px-3 py-2 text-left font-medium text-muted-foreground">
+                    {$LL.analytics.colCategory()}
+                  </th>
+                  <th class="px-3 py-2 text-right font-medium text-muted-foreground">
+                    {$LL.analytics.colDelta()}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -894,12 +894,12 @@
             <table class="w-full text-sm">
               <thead class="sticky top-0 z-10 border-b bg-muted">
                 <tr>
-                  <th class="px-3 py-2 text-left font-medium text-muted-foreground"
-                    >{$LL.analytics.colCategory()}</th
-                  >
-                  <th class="px-3 py-2 text-right font-medium text-muted-foreground"
-                    >{$LL.analytics.colDelta()}</th
-                  >
+                  <th class="px-3 py-2 text-left font-medium text-muted-foreground">
+                    {$LL.analytics.colCategory()}
+                  </th>
+                  <th class="px-3 py-2 text-right font-medium text-muted-foreground">
+                    {$LL.analytics.colDelta()}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -913,8 +913,8 @@
                           <p class="text-xs text-muted-foreground tabular-nums">
                             {formatAmount(row.currentTotal)}
                             <span class="text-muted-foreground/70">
-                              ← {formatAmount(row.previousTotal)}</span
-                            >
+                              ← {formatAmount(row.previousTotal)}
+                            </span>
                           </p>
                         </div>
                       </div>

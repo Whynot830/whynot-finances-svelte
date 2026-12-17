@@ -28,8 +28,9 @@
       <h1 class="text-2xl font-bold tracking-tight">
         Why<span
           style="color: color-mix(in oklab, var(--color-accent) 60%, var(--color-foreground))"
-          >Not</span
         >
+          Not
+        </span>
         Finances
       </h1>
       <p class="mt-1 text-sm text-muted-foreground">{$LL.auth.signInSubtitle()}</p>

@@ -531,8 +531,9 @@
           </Command.List>
         </Command.Root>
         <div class="space-y-2">
-          <Button variant="outline" onclick={() => (commandOpen = true)}>Open Command.Dialog</Button
-          >
+          <Button variant="outline" onclick={() => (commandOpen = true)}>
+            Open Command.Dialog
+          </Button>
           <Command.Dialog bind:open={commandOpen}>
             <Command.Input placeholder="Type a command…" />
             <Command.List>
@@ -1085,8 +1086,9 @@
       <Card.Root>
         <Card.Header>
           <Card.Title class="text-base">TablePagination</Card.Title>
-          <Card.Description>Select inside this one has no Group — same as the app.</Card.Description
-          >
+          <Card.Description>
+            Select inside this one has no Group — same as the app.
+          </Card.Description>
         </Card.Header>
         <Card.Content class="[&&]:p-0">
           <TablePagination table={mockTable} itemLabel="rows" />

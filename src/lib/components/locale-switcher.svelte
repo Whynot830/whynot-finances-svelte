@@ -51,8 +51,8 @@
   const iconTriggerClass = $derived(
     cn(
       buttonVariants({ variant: 'ghost', size: 'icon' }),
-      'size-9 shrink-0 border-0 dark:bg-transparent hover:bg-muted dark:hover:bg-muted/50 shadow-none',
-      "[&>svg:last-child]:hidden [&_svg:not([class*='stroke-'])]:stroke-foreground",
+      'size-9 shrink-0 border-0 shadow-none hover:bg-muted dark:bg-transparent dark:hover:bg-muted/50',
+      "[&_svg:not([class*='stroke-'])]:stroke-foreground [&>svg:last-child]:hidden",
       className
     )
   );

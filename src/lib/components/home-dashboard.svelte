@@ -279,9 +279,9 @@
               <p>
                 <span class="font-medium {deltaClass(yearOverYearHome.delta)}">
                   {formatDeltaKopecks(yearOverYearHome.delta)}
-                  <span class="font-normal"
-                    >({formatDeltaPercent(yearOverYearHome.deltaPercent)})</span
-                  >
+                  <span class="font-normal">
+                    ({formatDeltaPercent(yearOverYearHome.deltaPercent)})
+                  </span>
                 </span>
                 <span class="ms-1 text-muted-foreground">{$LL.lab.vsYear()}</span>
               </p>
@@ -290,25 +290,25 @@
               <p>
                 <span class="font-medium {deltaClass(monthComparisonHome.delta)}">
                   {formatDeltaKopecks(monthComparisonHome.delta)}
-                  <span class="font-normal"
-                    >({formatDeltaPercent(monthComparisonHome.deltaPercent)})</span
-                  >
+                  <span class="font-normal">
+                    ({formatDeltaPercent(monthComparisonHome.deltaPercent)})
+                  </span>
                 </span>
                 <span class="ms-1 text-muted-foreground">{$LL.lab.vsMonth()}</span>
               </p>
             {/if}
             {#if monthTxCount > 0}
               <p class="text-muted-foreground">
-                <span class="font-medium text-foreground tabular-nums"
-                  >{formatCount(monthTxCount)}</span
-                >
+                <span class="font-medium text-foreground tabular-nums">
+                  {formatCount(monthTxCount)}
+                </span>
                 <span class="ms-1">{$LL.lab.payments({ count: monthTxCount })}</span>
               </p>
               <p class="text-muted-foreground">
                 {$LL.lab.avgCheck().toLowerCase()}
-                <span class="ms-1 font-medium text-foreground tabular-nums"
-                  >{formatAmount(avgCheck)}</span
-                >
+                <span class="ms-1 font-medium text-foreground tabular-nums">
+                  {formatAmount(avgCheck)}
+                </span>
               </p>
             {/if}
             {#if periodSpending && periodSpending.week > 0}
@@ -412,9 +412,9 @@
                       </div>
                       <div class="mt-1 flex items-center gap-2">
                         <Progress value={pct} color={cat.color} class="min-w-0 flex-1" />
-                        <span class="w-8 text-right text-sm text-muted-foreground tabular-nums"
-                          >{pct}%</span
-                        >
+                        <span class="w-8 text-right text-sm text-muted-foreground tabular-nums">
+                          {pct}%
+                        </span>
                       </div>
                     </div>
                   </a>

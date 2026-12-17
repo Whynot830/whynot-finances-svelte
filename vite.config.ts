@@ -15,7 +15,7 @@ export default defineConfig({
       },
       {
         registerType: 'prompt',
-        workbox: {
+        generateSW: {
           globStrict: false
         },
         manifest: {

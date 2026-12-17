@@ -57,6 +57,6 @@
   });
 </script>
 
-<span bind:this={spanEl} class={cn('tabular-nums', className)}
-  >{format(uiPrefs.motion ? from : to)}</span
->
+<span bind:this={spanEl} class={cn('tabular-nums', className)}>
+  {format(uiPrefs.motion ? from : to)}
+</span>

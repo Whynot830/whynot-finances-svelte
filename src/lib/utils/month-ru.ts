@@ -1,6 +1,10 @@
 /** Russian month names by grammatical case (index 0 = January). */
 export type MonthGrammaticalCase =
-  'nominative' | 'genitive' | 'dative' | 'prepositional' | 'instrumental';
+  | 'nominative'
+  | 'genitive'
+  | 'dative'
+  | 'prepositional'
+  | 'instrumental';
 
 const RU_MONTHS: Record<MonthGrammaticalCase, readonly string[]> = {
   nominative: [

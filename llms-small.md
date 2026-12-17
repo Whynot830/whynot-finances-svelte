@@ -1142,7 +1142,8 @@ Use:
   let { item } = $props();
 </script>
 
-<button onclick={() => addLike(item.id)}>add like</button><p>likes: {await getLikes(item.id)}</p>
+<button onclick={() => addLike(item.id)}>add like</button>
+<p>likes: {await getLikes(item.id)}</p>
 ```
 
 - **Update queries**:

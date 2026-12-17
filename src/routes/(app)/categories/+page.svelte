@@ -349,9 +349,9 @@
       </div>
 
       <Dialog.Footer class="gap-2">
-        <Button type="button" variant="outline" onclick={() => (dialogOpen = false)}
-          >{$LL.common.cancel()}</Button
-        >
+        <Button type="button" variant="outline" onclick={() => (dialogOpen = false)}>
+          {$LL.common.cancel()}
+        </Button>
 
         <Button type="submit" disabled={saving}>
           {#if saving}
