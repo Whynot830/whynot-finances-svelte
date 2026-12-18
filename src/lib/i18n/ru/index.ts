@@ -152,7 +152,8 @@ const ru = {
     categoryBreakdownByMonth: 'Разбивка по категориям и месяцам',
     noData: 'Нет данных',
     totalAllTime: 'Всего потрачено',
-    monthlyAverage: 'В среднем за месяц'
+    monthlyAverage: 'В среднем за месяц',
+    openTransactions: 'Открыть в транзакциях'
   },
   home: {
     quickAccess: 'Быстрый доступ',

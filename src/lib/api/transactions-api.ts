@@ -36,12 +36,22 @@ export type CreateTransactionInput = {
 
 export type UpdateTransactionInput = CreateTransactionInput & { id: number };
 
+export type TransactionListParams = {
+  limit?: number;
+  categoryId?: number;
+  startDate?: string;
+  endDate?: string;
+};
+
 export const queries = {
-  useTransactionsList: (params?: { limit?: number; categoryId?: number }) =>
-    createQuery(() => ({
-      queryKey: transactionKeys.list(params),
-      queryFn: () => fetchTransactions(params)
-    })),
+  useTransactionsList: (paramsOrGet?: TransactionListParams | (() => TransactionListParams)) =>
+    createQuery(() => {
+      const params = typeof paramsOrGet === 'function' ? paramsOrGet() : paramsOrGet;
+      return {
+        queryKey: transactionKeys.list(params),
+        queryFn: () => fetchTransactions(params)
+      };
+    }),
 
   useTransaction: (id: number | undefined, enabled = true) =>
     createQuery(() => ({
