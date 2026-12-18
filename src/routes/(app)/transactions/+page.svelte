@@ -1,7 +1,8 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { beforeNavigate } from '$app/navigation';
+  import { beforeNavigate, goto } from '$app/navigation';
   import { page } from '$app/state';
+  import { localDayRangeIso } from '#lib/transactions-href.ts';
   import { transactionsApi, categoriesApi, type CreateTransactionInput } from '#lib/api/index.ts';
   import {
     createDeleteTransactionHandler,
@@ -57,7 +58,17 @@
   import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
   import { openAddExpense } from '#lib/stores/header-store.ts';
 
-  const transactionsQuery = transactionsApi.queries.useTransactionsList({ limit: 500 });
+  const transactionsQuery = transactionsApi.queries.useTransactionsList(() => {
+    const params = page.url.searchParams;
+    const categoryRaw = params.get('categoryId');
+    const categoryId = categoryRaw ? Number(categoryRaw) : undefined;
+    const range = localDayRangeIso(params.get('from'), params.get('to'));
+    return {
+      limit: 500,
+      categoryId: categoryId != null && !Number.isNaN(categoryId) ? categoryId : undefined,
+      ...range
+    };
+  });
   const categoriesQuery = categoriesApi.queries.useCategoriesList();
   const createTransactionMutation = transactionsApi.mutations.useCreateTransaction();
   const updateTransactionMutation = transactionsApi.mutations.useUpdateTransaction();
@@ -215,26 +226,61 @@
     getPaginationRowModel: getPaginationRowModel()
   });
 
+  function parseYmd(value: string | null) {
+    if (!value) return undefined;
+    const parts = value.split('-').map(Number);
+    if (parts.length !== 3 || parts.some((part) => Number.isNaN(part))) return undefined;
+    return new CalendarDate(parts[0], parts[1], parts[2]);
+  }
+
+  function sameDay(a: CalendarDateType | undefined, b: CalendarDateType | undefined) {
+    if (!a || !b) return a == b;
+    return a.year === b.year && a.month === b.month && a.day === b.day;
+  }
+
   $effect(() => {
-    if (loading || categories.length === 0) return;
     const params = page.url.searchParams;
-    if (params.has('categoryId')) {
-      const id = Number(params.get('categoryId'));
-      selectedCategory = categories.find((c) => c.id === id) ?? null;
+    const from = parseYmd(params.get('from'));
+    const to = parseYmd(params.get('to'));
+    if (!sameDay(dateFrom, from)) dateFrom = from;
+    if (!sameDay(dateTo, to)) dateTo = to;
+
+    if (!params.has('categoryId')) {
+      if (selectedCategory) selectedCategory = null;
+      return;
     }
-    if (params.has('from')) {
-      const parts = params.get('from')!.split('-').map(Number);
-      if (parts.length === 3 && parts.every((n) => !Number.isNaN(n))) {
-        dateFrom = new CalendarDate(parts[0], parts[1], parts[2]);
-      }
-    }
-    if (params.has('to')) {
-      const parts = params.get('to')!.split('-').map(Number);
-      if (parts.length === 3 && parts.every((n) => !Number.isNaN(n))) {
-        dateTo = new CalendarDate(parts[0], parts[1], parts[2]);
-      }
-    }
+    if (categories.length === 0) return;
+    const id = Number(params.get('categoryId'));
+    const next = categories.find((category) => category.id === id) ?? null;
+    if (selectedCategory?.id !== next?.id) selectedCategory = next;
   });
+
+  function publishFilters(
+    next: {
+      category?: Category | null;
+      from?: CalendarDateType;
+      to?: CalendarDateType;
+    } = {}
+  ) {
+    const category = 'category' in next ? next.category : selectedCategory;
+    const from = 'from' in next ? next.from : dateFrom;
+    const to = 'to' in next ? next.to : dateTo;
+    const params = new URLSearchParams();
+    if (category) params.set('categoryId', String(category.id));
+    if (from) params.set('from', toYmd(from));
+    if (to) params.set('to', toYmd(to));
+    const current = new URLSearchParams();
+    const currentCategory = page.url.searchParams.get('categoryId');
+    const currentFrom = page.url.searchParams.get('from');
+    const currentTo = page.url.searchParams.get('to');
+    if (currentCategory) current.set('categoryId', currentCategory);
+    if (currentFrom) current.set('from', currentFrom);
+    if (currentTo) current.set('to', currentTo);
+    const search = params.toString();
+    if (search === current.toString()) return;
+    const url = search ? `/transactions?${search}` : '/transactions';
+    void goto(url, { replace: true, shallow: true, reset: false });
+  }
 
   $effect(() => {
     const from = dateFrom;
@@ -307,15 +353,18 @@
     const [from, to] = periodRanges[period];
     dateFrom = from;
     dateTo = to;
+    publishFilters({ from, to });
   }
 
   function clearQuickFilter() {
     dateFrom = undefined;
     dateTo = undefined;
+    publishFilters({ from: undefined, to: undefined });
   }
 
   function clearCategoryFilter() {
     selectedCategory = null;
+    publishFilters({ category: null });
   }
 
   const quickFilterLabel = $derived.by(() => {
@@ -389,6 +438,7 @@
                     onSelect={() => {
                       selectedCategory = null;
                       categoryComboOpen = false;
+                      publishFilters({ category: null });
                     }}
                     aria-checked={selectedCategory == null}
                     class="flex items-center justify-between"
@@ -404,6 +454,7 @@
                       onSelect={() => {
                         selectedCategory = cat;
                         categoryComboOpen = false;
+                        publishFilters({ category: cat });
                       }}
                       class="flex items-center justify-between"
                     >
@@ -493,7 +544,13 @@
                 <Calendar
                   type="single"
                   locale={calendarLocale}
-                  bind:value={dateFrom}
+                  bind:value={
+                    () => dateFrom,
+                    (value) => {
+                      dateFrom = value;
+                      publishFilters({ from: value });
+                    }
+                  }
                   maxValue={dateTo ?? today(getLocalTimeZone())}
                   captionLayout="dropdown"
                 />
@@ -505,7 +562,13 @@
                 <Calendar
                   type="single"
                   locale={calendarLocale}
-                  bind:value={dateTo}
+                  bind:value={
+                    () => dateTo,
+                    (value) => {
+                      dateTo = value;
+                      publishFilters({ to: value });
+                    }
+                  }
                   minValue={dateFrom}
                   maxValue={today(getLocalTimeZone())}
                   captionLayout="dropdown"
@@ -520,6 +583,7 @@
                   onclick={() => {
                     dateFrom = undefined;
                     dateTo = undefined;
+                    publishFilters({ from: undefined, to: undefined });
                   }}
                 >
                   <X />

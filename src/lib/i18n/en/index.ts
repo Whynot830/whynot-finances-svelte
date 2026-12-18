@@ -152,7 +152,8 @@ const en = {
     categoryBreakdownByMonth: 'Category breakdown by month',
     noData: 'No data',
     totalAllTime: 'Total spent (all time)',
-    monthlyAverage: 'Monthly average'
+    monthlyAverage: 'Monthly average',
+    openTransactions: 'Open in transactions'
   },
   home: {
     quickAccess: 'Quick access',

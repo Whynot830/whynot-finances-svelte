@@ -564,6 +564,10 @@ type RootTranslation = {
 		 * M​o​n​t​h​l​y​ ​a​v​e​r​a​g​e
 		 */
 		monthlyAverage: string
+		/**
+		 * O​p​e​n​ ​i​n​ ​t​r​a​n​s​a​c​t​i​o​n​s
+		 */
+		openTransactions: string
 	}
 	home: {
 		/**
@@ -1370,6 +1374,10 @@ export type TranslationFunctions = {
 		 * Monthly average
 		 */
 		monthlyAverage: () => LocalizedString
+		/**
+		 * Open in transactions
+		 */
+		openTransactions: () => LocalizedString
 	}
 	home: {
 		/**
